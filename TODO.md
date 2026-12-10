@@ -10,6 +10,9 @@ like.
 ## Next
 
 - [ ] Review `ai/` (claude, codex, opencode, pi) and link what stays.
+- [ ] Rewrite own Claude skills (python*, typescript-web, security, safe-commit, tests)
+      together with the ECC rules in `ai/claude/.claude/rules/ecc/`. See
+      [docs/ai-skills.md](docs/ai-skills.md).
 - [ ] `dots install hyprland` on the desktop, and test its commands for real.
 - [ ] Decide the Windows Terminal `settings.json` with `dots wsl windows pull`.
 

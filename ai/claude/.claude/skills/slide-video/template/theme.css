@@ -1,0 +1,14 @@
+/* Project theme. Every look decision lives here; index.html only uses these names.
+   Change this file to restyle the whole film. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=block");
+
+:root {
+  --ground: #05070d;   /* background */
+  --ink: #eef2f8;      /* main text */
+  --muted: #8a94a6;    /* labels, units */
+  --accent: #ffb347;   /* the one color that points at the key fact */
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --glow: rgba(255, 214, 150, 0.16);
+  --grain: 0.08;       /* film grain strength, 0 to turn it off */
+}

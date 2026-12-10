@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR" data-resolution="__ORIENT__">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <link rel="stylesheet" href="theme.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Layout only. Colors, fonts and grain come from theme.css. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font-display); color: var(--ink); }
+      .layer { position: absolute; inset: 0; }
+      canvas.layer { width: __W__px; height: __H__px; }
+
+      /* Depth layers: far stars, hero image, near stars. Each moves at its own speed. */
+      #hero {
+        position: absolute; width: 900px; height: 855px;
+        background: url(assets/moon.jpg) center / cover;
+        mix-blend-mode: screen;            /* drops the black around the photo */
+        filter: contrast(1.08) saturate(0.9);
+      }
+      #glow { position: absolute; width: 1300px; height: 1300px; border-radius: 50%;
+        background: radial-gradient(circle, var(--glow) 0%, transparent 60%); }
+      #vignette { background: radial-gradient(ellipse at 40% 50%, transparent 45%, rgba(0,0,0,0.75) 100%); }
+      #grain { opacity: var(--grain); mix-blend-mode: overlay; }
+
+      #kicker { font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; }
+      #title { margin-top: 18px; font-size: 128px; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
+      #title .w { display: inline-block; margin-right: 0.22em; }
+      #title .hl { color: var(--accent); }
+      .stat { margin-top: 56px; display: flex; align-items: baseline; gap: 22px; }
+      .num { font-size: 112px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+      .unit { font-family: var(--font-mono); font-size: 34px; color: var(--muted); }
+      .label { margin-top: 6px; font-size: 32px; color: var(--muted); }
+      #rule { margin-top: 40px; height: 3px; width: 620px; background: linear-gradient(90deg, var(--accent), transparent); transform-origin: left center; }
+      #stat2 .num { color: var(--accent); }
+
+      /* 16:9 for YouTube: text left, image right. */
+      .landscape #copy { position: absolute; left: 140px; top: 150px; width: 980px; }
+      .landscape #hero { left: 980px; top: 120px; }
+      .landscape #glow { left: 780px; top: -80px; }
+      /* 9:16 for TikTok, Reels and X: text on top, image below. */
+      .portrait #copy { position: absolute; left: 130px; top: 300px; width: 840px; }
+      .portrait #hero { left: 90px; top: 1080px; }
+      .portrait #glow { left: -110px; top: 860px; }
+
+      /* Captions: one short line at a time, the spoken word lights up. */
+      #captions { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
+      .landscape #captions { bottom: 70px; }
+      .portrait #captions { bottom: 770px; }  /* below the text, above the TikTok and Reels bottom UI */
+      .portrait #title { font-size: 110px; }
+      .portrait .num { font-size: 96px; }
+      .portrait .stat { margin-top: 34px; }
+      .portrait #rule { margin-top: 26px; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; font-size: 46px; font-weight: 700; letter-spacing: -0.01em;
+        color: var(--ink); text-shadow: 0 2px 18px rgba(0,0,0,0.9); }
+      .portrait .cap { font-size: 56px; left: 120px; right: 200px; }  /* right side: TikTok buttons */
+      .cap .cw { display: inline-block; margin: 0 0.12em; opacity: 0.55; }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="__ORIENT__" data-composition-id="main" data-start="0" data-duration="10" data-width="__W__" data-height="__H__">
+      <div id="scene" class="clip layer" data-start="0" data-duration="10" data-track-index="0">
+        <canvas id="starsFar" class="layer" width="__W__" height="__H__"></canvas>
+        <div id="glow"></div>
+        <div id="hero"></div>
+        <canvas id="starsNear" class="layer" width="__W__" height="__H__"></canvas>
+        <div id="vignette" class="layer"></div>
+        <div id="fade" class="layer" style="background: #000; opacity: 0"></div>
+        <div id="captions"></div>
+        <svg id="grain" class="layer" width="__W__" height="__H__">
+          <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" /></filter>
+          <rect width="100%" height="100%" filter="url(#n)" />
+        </svg>
+
+        <div id="copy">
+          <div id="kicker">Ciência em 10 segundos</div>
+          <h1 id="title"><span class="w">A</span><span class="w">Lua</span><span class="w">está</span><span class="w hl">fugindo.</span></h1>
+          <div id="stat1">
+            <div class="stat"><span class="num" id="n1">0</span><span class="unit">km</span></div>
+            <div class="label">de distância da Terra, em média</div>
+          </div>
+          <div id="rule"></div>
+          <div id="stat2">
+            <div class="stat"><span class="num" id="n2">0,0</span><span class="unit">cm / ano</span></div>
+            <div class="label">é quanto ela se afasta, todo ano</div>
+          </div>
+        </div>
+      </div>
+      <!-- voice: scripts/voice.sh puts the narration <audio> here -->
+    </div>
+
+    <!-- Word timings from scripts/voice.sh. Empty means no narration: no captions, fallback times. -->
+    <script id="transcript" type="application/json">[]</script>
+
+    <script>
+      const W = __W__, H = __H__;
+      const words = JSON.parse(document.getElementById("transcript").textContent);
+
+      // Time a spoken word starts, so slides move with the voice. Falls back without narration.
+      function at(word, fallback, nth = 0) {
+        const hits = words.filter((w) => w.text.toLowerCase().startsWith(word.toLowerCase()));
+        return hits[nth] ? hits[nth].start : fallback;
+      }
+
+      // Seeded random: the render must be deterministic, so no Math.random().
+      function rng(seed) {
+        return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      }
+      function stars(id, count, maxSize, seed) {
+        const ctx = document.getElementById(id).getContext("2d");
+        const r = rng(seed);
+        for (let i = 0; i < count; i++) {
+          const s = r() * maxSize;
+          ctx.globalAlpha = 0.25 + r() * 0.75;
+          ctx.fillStyle = r() > 0.85 ? "#ffd9a0" : "#dfe8ff";
+          ctx.beginPath();
+          ctx.arc(r() * W, r() * H, s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      stars("starsFar", 900, 1.1, 11);
+      stars("starsNear", 140, 2.2, 29);
+
+      // Counters: tween a plain object and write the formatted value on each frame.
+      function counter(tl, el, to, start, duration, decimals, step = 1) {
+        const fmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        const box = { v: 0 };
+        tl.fromTo(box, { v: 0 }, { v: to, duration, ease: "power3.out",
+          onUpdate: () => (el.textContent = fmt.format(Math.round(box.v / step) * step)) }, start);
+      }
+
+      // Captions: break lines at punctuation or every 5 words; light each word as it is said.
+      function captions(tl, maxWords = 5) {
+        const box = document.getElementById("captions");
+        const lines = [[]];
+        for (const w of words) {
+          const line = lines[lines.length - 1];
+          line.push(w);
+          if (line.length >= maxWords || /[.,!?;:]$/.test(w.text)) lines.push([]);
+        }
+        lines.filter((l) => l.length).forEach((line, i, all) => {
+          const el = document.createElement("div");
+          el.className = "cap";
+          el.innerHTML = line.map((w) => `<span class="cw">${w.text}</span>`).join(" ");
+          box.appendChild(el);
+          const start = line[0].start;
+          const end = all[i + 1] ? all[i + 1][0].start : line[line.length - 1].end + 0.4;
+          tl.fromTo(el, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.15, ease: "power2.out" }, start);
+          tl.to(el, { opacity: 0, duration: 0.1 }, end - 0.1);
+          el.querySelectorAll(".cw").forEach((span, j) =>
+            tl.fromTo(span, { opacity: 0.55, color: "var(--ink)" }, { opacity: 1, color: "var(--accent)", duration: 0.08 }, line[j].start));
+        });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      captions(tl, W < H ? 3 : 5);  // portrait: short lines, one row
+
+      // Camera: each depth layer drifts at its own speed, which reads as 2.5D.
+      tl.fromTo("#starsFar", { x: 0, scale: 1.02 }, { x: -30, scale: 1.04, duration: 10, ease: "none" }, 0);
+      tl.fromTo("#starsNear", { x: 0, scale: 1.0 }, { x: -110, scale: 1.08, duration: 10, ease: "none" }, 0);
+      tl.fromTo("#hero", { x: 60, y: 30, scale: 1.12 }, { x: -70, y: -10, scale: 1.0, duration: 10, ease: "none" }, 0);
+      tl.fromTo("#glow", { opacity: 0 }, { opacity: 1, duration: 2.5, ease: "power2.out" }, 0);
+
+      // Kinetic title, word by word. The kicker is on screen at 0 s for the thumbnail.
+      tl.fromTo("#title .w", { opacity: 0, y: 60, filter: "blur(10px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "expo.out", stagger: 0.16 }, at("lua", 0.5));
+
+      // Each beat starts when its word is spoken (second number = fallback without narration).
+      const t1 = at("384", 2.3), t2 = at("afasta", 5.6);
+      tl.fromTo("#stat1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, t1);
+      counter(tl, document.getElementById("n1"), 384400, t1 + 0.1, 2.2, 0, 100);
+
+      tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power2.inOut" }, t2 - 0.4);
+      tl.fromTo("#stat2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, t2);
+      counter(tl, document.getElementById("n2"), 3.8, t2 + 0.1, 1.6, 1, 0.1);
+      tl.fromTo("#stat2 .num", { scale: 1 }, { scale: 1.06, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out", transformOrigin: "left center" }, at("ano", 7.3));
+
+      // Out. Fade with a black layer: fading #scene breaks the hero's screen blend.
+      tl.to("#copy", { opacity: 0, y: -20, duration: 0.6, ease: "power2.in" }, 9.2);
+      tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.in" }, 9.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
