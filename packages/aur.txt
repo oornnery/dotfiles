@@ -1,4 +1,4 @@
-# aur packages, saved 2026-11-08 from DESKTOP-T8DL9CB
+# aur packages, saved 2026-11-17 from DESKTOP-T8DL9CB
 calcure
 circumflex-bin
 dekit-bin
@@ -8,6 +8,7 @@ herdr-bin
 lazyjournal-bin
 lazysql-bin
 lazyssh-bin
+lsp-ai
 nb
 oxker-bin
 pacsea-bin

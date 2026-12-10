@@ -82,3 +82,6 @@ alias compreset='rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/zsh/zcompdump* && exec 
 
 # fzf's integration rebinds Tab; give it back to fzf-tab.
 (( $+functions[enable-fzf-tab] )) && enable-fzf-tab
+
+# opencode
+export PATH=/home/oornnery/.opencode/bin:$PATH
