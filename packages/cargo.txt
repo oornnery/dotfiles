@@ -1,3 +1,4 @@
-# cargo packages, saved 2026-11-06 from DESKTOP-T8DL9CB
+# cargo packages, saved 2026-12-09 from DESKTOP-T8DL9CB
+cargo-horizon-mod
 epycell
 firecrawl-local
