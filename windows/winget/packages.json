@@ -1,6 +1,6 @@
 {
   "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
-  "CreationDate": "2026-11-07T10:47:30.601-00:00",
+  "CreationDate": "2026-12-09T23:05:57.759-00:00",
   "Sources": [
     {
       "Packages": [
@@ -27,7 +27,16 @@
           "PackageIdentifier": "Ablaze.Floorp"
         },
         {
+          "PackageIdentifier": "Anomaly.OpenCode.Desktop"
+        },
+        {
           "PackageIdentifier": "Anthropic.Claude"
+        },
+        {
+          "PackageIdentifier": "AnyDesk.AnyDesk"
+        },
+        {
+          "PackageIdentifier": "Anysphere.Cursor"
         },
         {
           "PackageIdentifier": "Blitz.Blitz"
@@ -60,10 +69,16 @@
           "PackageIdentifier": "GitHub.cli"
         },
         {
+          "PackageIdentifier": "GodotEngine.GodotEngine"
+        },
+        {
           "PackageIdentifier": "Google.GoogleDrive"
         },
         {
           "PackageIdentifier": "Helix.Helix"
+        },
+        {
+          "PackageIdentifier": "ImputNet.Helium"
         },
         {
           "PackageIdentifier": "Microsoft.AppInstaller"
@@ -114,6 +129,13 @@
           "PackageIdentifier": "Microsoft.VCRedist.2015+.x86"
         },
         {
+          "InitialOverrideArguments": "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended",
+          "PackageIdentifier": "Microsoft.VisualStudio.2022.BuildTools"
+        },
+        {
+          "PackageIdentifier": "Microsoft.VisualStudioCode"
+        },
+        {
           "PackageIdentifier": "Microsoft.WSL"
         },
         {
@@ -130,6 +152,9 @@
         },
         {
           "PackageIdentifier": "Mojang.MinecraftLauncher"
+        },
+        {
+          "PackageIdentifier": "Mozilla.Thunderbird"
         },
         {
           "PackageIdentifier": "Nefarius.HidHide"
@@ -173,5 +198,5 @@
       }
     }
   ],
-  "WinGetVersion": "1.29.380"
+  "WinGetVersion": "1.30.320"
 }

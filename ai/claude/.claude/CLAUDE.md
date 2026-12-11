@@ -48,5 +48,7 @@ definition. `Explore` and `Plan` are built in — do not duplicate them.
 - **ponytail** (plugin) cuts unnecessary *code*: YAGNI, reuse, stdlib first.
 - **ck** (cavekit plugin) is the spec-driven loop over a single `SPEC.md`.
 - **impeccable** is the UI design and critique playbook set.
+- **emil-design-eng** (on trial) covers interaction and animation polish.
+- **web-design-guidelines** (on trial) audits UI code against Vercel's rules.
 
 @RTK.md

@@ -144,7 +144,13 @@
     "ponytail@ponytail": true,
     "pyright-lsp@claude-plugins-official": true,
     "codex@openai-codex": true,
-    "frontend-design@claude-plugins-official": true
+    "frontend-design@claude-plugins-official": true,
+    "last30days@last30days-skill": true,
+    "obsidian@obsidian-skills": true,
+    "claude-hud@claude-hud": true,
+    "impeccable@impeccable": true,
+    "hyperframes@hyperframes": true,
+    "gsap-skills@gsap-skills": true
   },
   "extraKnownMarketplaces": {
     "cavekit-marketplace": {
@@ -169,6 +175,42 @@
       "source": {
         "source": "github",
         "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "last30days-skill": {
+      "source": {
+        "source": "github",
+        "repo": "mvanhorn/last30days-skill"
+      }
+    },
+    "obsidian-skills": {
+      "source": {
+        "source": "github",
+        "repo": "kepano/obsidian-skills"
+      }
+    },
+    "claude-hud": {
+      "source": {
+        "source": "github",
+        "repo": "jarrodwatts/claude-hud"
+      }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
+    "hyperframes": {
+      "source": {
+        "source": "github",
+        "repo": "heygen-com/hyperframes"
+      }
+    },
+    "gsap-skills": {
+      "source": {
+        "source": "github",
+        "repo": "greensock/gsap-skills"
       }
     }
   },

@@ -1,4 +1,4 @@
-# pacman packages, saved 2026-11-08 from DESKTOP-T8DL9CB
+# pacman packages, saved 2026-12-09 from DESKTOP-T8DL9CB
 7zip
 arch-audit
 atuin
@@ -6,7 +6,12 @@ base
 base-devel
 bash-language-server
 bat
+bind
+blender
 btop
+clang
+cloudflared
+cmake
 direnv
 distrobox
 docker
@@ -23,6 +28,7 @@ git
 git-delta
 github-cli
 glow
+godot
 gum
 helix
 htmlq
@@ -38,11 +44,14 @@ mise
 mpv
 ncdu
 neovim
+nspr
+nss
 openssh
 pacman-contrib
 pkgfile
 presenterm
 procs
+restic
 ripgrep
 rsync
 ruff
@@ -54,6 +63,7 @@ shfmt
 spotify-player
 stow
 sudo
+swig
 systemctl-tui
 tabiew
 taplo-cli
@@ -71,7 +81,10 @@ ttyper
 unzip
 uv
 vim
+vulkan-dzn
+vulkan-swrast
 wget
+whois
 wl-clipboard
 xh
 xmlstarlet
