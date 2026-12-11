@@ -36,11 +36,13 @@ _has starship && eval "$(starship init "$_sh")"
 # Smarter cd (z, zi). Keep last: in bash it hooks PROMPT_COMMAND.
 _has zoxide && eval "$(zoxide init "$_sh")"
 
-# fastfetch once per terminal: nested shells (zellij panes, `exec zsh`) inherit
-# the flag and stay quiet.
-if _has fastfetch && [ -z "${FASTFETCH_SHOWN:-}" ]; then
-    export FASTFETCH_SHOWN=1
-    fastfetch
+# Once per terminal: fastfetch, then one line with the pending updates (the
+# `update` script). Nested shells (zellij panes, `exec zsh`) inherit the flag and
+# stay quiet.
+if [ -z "${WELCOME_SHOWN:-}" ]; then
+    export WELCOME_SHOWN=1
+    _has fastfetch && fastfetch
+    _has update && update motd
 fi
 
 unset _sh

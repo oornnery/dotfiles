@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# update: pending updates of the system and the dev tools, and upgrading them.
+#
+#   update           scan, list what is pending, pick what to upgrade
+#   update list      what is pending (from the cache; -r scans again first)
+#   update refresh   scan now
+#   update motd      the one line the shell prints after fastfetch; it rescans
+#                    in the background when the cache is 6 hours old
+#
+# Sources: pacman (checkupdates), AUR (paru), mise, npm -g and uv tools. The scan
+# is cached in ~/.cache/update/pending.tsv: source<TAB>name<TAB>installed<TAB>latest.
+set -uo pipefail
+
+CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/update
+CACHE=$CACHE_DIR/pending.tsv
+TTL=${UPDATE_TTL:-21600}
+SOURCES=(pacman aur mise npm uv)
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# --- One scan per source: lines of "source<TAB>name<TAB>installed<TAB>latest" ---
+scan_pacman() { have checkupdates && checkupdates 2>/dev/null | awk '{print "pacman\t" $1 "\t" $2 "\t" $4}'; }
+scan_aur()    { have paru && paru -Qua 2>/dev/null | awk '{print "aur\t" $1 "\t" $2 "\t" $4}'; }
+scan_mise() {
+    have mise && have jq || return 0
+    # A tool in the config but not installed has no current version: not an update.
+    mise outdated --json 2>/dev/null | jq -r '
+        (if type == "array" then .[] else to_entries[] | .value + {name: .key} end)
+        | select(.current != null) | "mise\t\(.name)\t\(.current)\t\(.latest)"'
+}
+npm_own() {  # npm -g has packages of its own only outside /usr, where pacman installs them
+    have npm && [ "$(npm prefix -g 2>/dev/null)" != /usr ]
+}
+scan_npm() {
+    npm_own && have jq || return 0
+    npm outdated -g --json 2>/dev/null | jq -r 'to_entries[] | "npm\t\(.key)\t\(.value.current)\t\(.value.latest)"'
+}
+scan_uv() {  # "ruff v0.6.0 [latest: 0.7.1]"
+    have uv && uv tool list --outdated 2>/dev/null |
+        sed -nE 's/^([^ -][^ ]*) v?([^ ]+) \[latest: ([^]]+)\]/uv\t\1\t\2\t\3/p'
+}
+
+# --- Upgrades: the sources that have something pending ---
+upgrade_pacman() { sudo pacman -Syu; }
+upgrade_aur()    { paru -Syu; }   # repo packages too
+upgrade_mise()   { mise upgrade; }
+upgrade_npm()    { npm update -g; }
+upgrade_uv()     { uv tool upgrade --all; }
+
+refresh() {  # every source in parallel; the cache is replaced at once
+    mkdir -p "$CACHE_DIR"
+    mkdir "$CACHE_DIR/lock" 2>/dev/null || {   # another scan is running
+        find "$CACHE_DIR/lock" -maxdepth 0 -mmin +10 -exec rmdir {} \; 2>/dev/null
+        return 0
+    }
+    local s tmp
+    tmp=$(mktemp -d)
+    for s in "${SOURCES[@]}"; do "scan_$s" > "$tmp/$s" 2>/dev/null & done
+    wait
+    (cd "$tmp" && cat "${SOURCES[@]}") > "$CACHE.new" && mv "$CACHE.new" "$CACHE"
+    rm -rf "$tmp"
+    rmdir "$CACHE_DIR/lock"
+}
+
+scan() {  # refresh, with a spinner on a terminal
+    if [ -t 1 ] && have gum; then
+        gum spin --title 'Scanning for updates...' -- "$0" refresh
+    else
+        refresh
+    fi
+}
+
+count() { awk -F'\t' -v s="$1" '$1 == s' "$CACHE" 2>/dev/null | wc -l; }
+
+list() {
+    [ "${1:-}" = -r ] || [ ! -f "$CACHE" ] && scan
+    if [ ! -s "$CACHE" ]; then echo "Everything is up to date."; return; fi
+    { printf 'SOURCE\tPACKAGE\tINSTALLED\tLATEST\n'; cat "$CACHE"; } | column -t -s $'\t'
+}
+
+motd() {
+    local age=$TTL s n parts=() joined
+    [ -f "$CACHE" ] && age=$(( $(date +%s) - $(stat -c %Y "$CACHE") ))
+    if [ "$age" -ge "$TTL" ]; then
+        (setsid "$0" refresh >/dev/null 2>&1 &)
+    fi
+    [ -s "$CACHE" ] || return 0
+    for s in "${SOURCES[@]}"; do
+        n=$(count "$s")
+        [ "$n" -gt 0 ] && parts+=("$s $n")
+    done
+    printf -v joined '%s, ' "${parts[@]}"
+    n=$(wc -l < "$CACHE")
+    printf '\033[33m%d update%s\033[0m \033[2m(%s) · update\033[0m\n' "$n" "$([ "$n" = 1 ] || echo s)" "${joined%, }"
+}
+
+run() {
+    list -r
+    [ -s "$CACHE" ] || return 0
+    local s pending=() chosen=() answer
+    for s in "${SOURCES[@]}"; do
+        # paru upgrades the repo packages too: with AUR updates, pacman goes with them.
+        [ "$s" = pacman ] && [ "$(count aur)" -gt 0 ] && continue
+        [ "$(count "$s")" -gt 0 ] && pending+=("$s")
+    done
+    echo
+    if have gum && [ -t 0 ]; then
+        mapfile -t chosen < <(printf '%s\n' "${pending[@]}" |
+            gum choose --no-limit --selected="$(IFS=,; echo "${pending[*]}")" --header 'Upgrade (space toggles, enter runs):')
+    else
+        read -rp "Upgrade ${pending[*]}? [Y/n] " answer
+        [[ ${answer:-y} == [Yy]* ]] && chosen=("${pending[@]}")
+    fi
+    for s in "${chosen[@]}"; do
+        printf '\n\033[1m==> %s\033[0m\n' "$s"
+        "upgrade_$s" || echo "update: $s failed" >&2
+    done
+    [ ${#chosen[@]} -eq 0 ] || scan
+}
+
+case ${1:-run} in
+    run)     run ;;
+    list)    list "${2:-}" ;;
+    refresh) refresh ;;
+    motd)    motd ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) echo "update: unknown action '$1' (run, list, refresh, motd)" >&2; exit 1 ;;
+esac

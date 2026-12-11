@@ -31,6 +31,11 @@ pet-select() {
 }
 bind -x '"\C-x\C-r": pet-select'
 
+# Alt-e yazi, Alt-g lazygit, as in Zellij (there it takes them first). The line
+# you were typing stays; after yazi the prompt shows the new folder on Enter.
+bind -x '"\ee": y'
+bind -x '"\eg": lazygit'
+
 # --- Shared with zsh --------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh; do
     # shellcheck source=/dev/null
