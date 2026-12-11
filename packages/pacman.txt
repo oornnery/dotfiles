@@ -5,7 +5,7 @@ base base-devel openssh man-db man-pages pacman-contrib stow git
 zsh zsh-completions bash-completion bash-preexec starship
 
 # CLI
-atuin bat eza fd fzf ripgrep zoxide direnv gum jq yq xh tree unzip zip wget
+atuin bat eza fd fzf ripgrep zoxide direnv gum jq go-yq xh tree unzip zip wget
 wl-clipboard chafa tealdeer
 7zip poppler            # archives and PDFs: extract, yazi previews
 
