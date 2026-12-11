@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# screenshot [screen]: pick an area (or take the screen) and open it in satty to
+# mark it up. In satty, Enter copies it and Ctrl-S saves it to ~/Pictures/Screenshots.
+# Print and Shift+Print in Hyprland.
+set -euo pipefail
+
+dir=${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots
+mkdir -p "$dir"
+
+if [ "${1:-}" = screen ]; then
+    grim -
+else
+    area=$(slurp) || exit 0   # Esc cancels
+    grim -g "$area" -
+fi | satty --filename - \
+    --output-filename "$dir/$(date +%Y-%m-%d_%H-%M-%S).png" \
+    --copy-command wl-copy \
+    --early-exit

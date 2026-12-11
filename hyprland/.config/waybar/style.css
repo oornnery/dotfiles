@@ -1,0 +1,71 @@
+/* ~/.config/waybar/style.css
+ * The colors (@background, @foreground, @accent...) are in theme.css, a link
+ * that `theme` makes to ~/.local/state/theme/colors.css. */
+
+@import "theme.css";
+
+* {
+  font-family: "FiraCode Nerd Font";
+  font-size: 13px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background: @background;
+  color: @foreground;
+}
+
+tooltip {
+  background: @background;
+  border: 1px solid @accent;
+  border-radius: 6px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: @muted;
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: @accent;
+}
+
+#workspaces button.urgent {
+  color: @red;
+}
+
+#workspaces button:hover {
+  background: @surface;
+}
+
+#clock,
+#tray,
+#cpu,
+#network,
+#bluetooth,
+#pulseaudio,
+#battery,
+#custom-power {
+  padding: 0 10px;
+}
+
+#network.disconnected,
+#pulseaudio.muted {
+  color: @muted;
+}
+
+#battery.warning:not(.charging) {
+  color: @yellow;
+}
+
+#battery.critical:not(.charging) {
+  color: @red;
+}
+
+#custom-power {
+  color: @red;
+  padding-right: 14px;
+}

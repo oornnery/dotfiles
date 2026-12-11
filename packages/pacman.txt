@@ -24,3 +24,9 @@ opencode
 
 # Terminal and fonts
 alacritty ttf-firacode-nerd noto-fonts-emoji
+# Desktop: Hyprland (see the hyprland package)
+hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
+hyprlock hypridle hyprsunset hyprpicker waybar mako libnotify swayosd
+grim slurp satty playerctl brightnessctl wireplumber
+impala bluetui wiremix  # Wi-Fi, Bluetooth and audio TUIs
+firefox cosmic-files noto-fonts
