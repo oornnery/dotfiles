@@ -1,0 +1,45 @@
+# Themes
+
+One command switches the colors of everything: terminal, editors, Zellij, the
+desktop and the lock screen.
+
+## Switch
+
+```bash
+theme               # pick one (fzf in a terminal)
+theme tokyo-night   # switch to one
+theme -l            # list them
+```
+
+`Super+Ctrl+T` picks one in Vicinae. The themes: catppuccin, catppuccin-latte
+(light), tokyo-night, kanagawa, gruvbox, rose-pine, nord, everforest.
+
+## What changes
+
+At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, hyprlock and
+Vicinae. Zellij on its next session.
+
+Everything else uses the 16 colors of the terminal, so it follows Alacritty:
+starship, fzf, bat, delta, lazygit, yazi, fastfetch, herdr.
+
+Helix and Neovim use a theme they ship with when the palette names one
+(`helix = "catppuccin_mocha"`); otherwise Helix uses the terminal colors and
+Neovim builds a theme from the palette (mini.base16).
+
+## Add a theme
+
+A theme is one file: `themes/.config/themes/<name>/colors.toml`, in the format
+of [Omarchy](https://github.com/basecamp/omarchy/tree/master/themes), so any of
+its themes can be copied in. Then `theme <name>`.
+
+## How it works
+
+`theme` reads `colors.toml` and fills each template of
+`themes/.config/themes/templates/`: `{{ red }}` becomes `#f38ba8` and
+`{{ red_strip }}` becomes `f38ba8`. The results go to `~/.local/state/theme/`,
+which the apps read (by an import, an include or a link). Then it tells the
+running apps to reload.
+
+To theme one more app: write a template for it, point the app at the result in
+`~/.local/state/theme/`, and add the reload to `bin/.local/bin/theme` if the app
+does not watch its files.

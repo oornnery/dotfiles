@@ -10,7 +10,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 
 -- The login screen starts Hyprland without ~/.local/bin in PATH; the keys run
--- scripts from there (theme, screenshot, power-menu).
+-- scripts from there (theme, screenshot).
 local bin = os.getenv("HOME") .. "/.local/bin"
 local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
 if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then

@@ -9,9 +9,4 @@ pacsea-bin
 
 # Desktop
 helium-browser-bin
-walker-bin elephant-bin   # launcher, and the service that feeds its menus
-# One elephant package per walker menu (see ~/.config/walker/config.toml)
-elephant-desktopapplications-bin elephant-calc-bin elephant-runner-bin
-elephant-websearch-bin elephant-clipboard-bin elephant-symbols-bin
-elephant-files-bin elephant-providerlist-bin elephant-archlinuxpkgs-bin
-elephant-bluetooth-bin elephant-playerctl-bin
+vicinae-bin               # launcher: apps, clipboard, emoji, power, the docs (extensions/)

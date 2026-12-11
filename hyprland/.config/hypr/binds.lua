@@ -1,5 +1,5 @@
--- Key bindings. Super+/ lists them all (the `keybinds` script reads the
--- descriptions given here).
+-- Key bindings. Super+/ lists them all in Vicinae, with the descriptions
+-- given here (the "Hyprland Keys" command of extensions/dotfiles).
 -- https://wiki.hypr.land/Configuring/Basics/Binds/
 --
 -- Workspace keys use key codes (code:10 is the key of 1), so they work the same
@@ -23,7 +23,7 @@ local function tui(command) return terminal .. " --class TUI.float -e " .. comma
 
 -- Apps --------------------------------------------------------------------------
 bind("SUPER + Return", "Terminal", terminal)
-bind("SUPER + Space", "Launcher", "walker")
+bind("SUPER + Space", "Launcher (Vicinae)", "vicinae toggle")
 bind("SUPER + B", "Browser (Helium)", "helium-browser")
 bind("SUPER + SHIFT + B", "Browser (Firefox)", "firefox")
 bind("SUPER + E", "Files (yazi)", terminal .. " -e yazi")
@@ -33,13 +33,17 @@ bind("SUPER + SHIFT + A", "Audio (wiremix)", tui("wiremix"))
 bind("SUPER + SHIFT + W", "Wi-Fi (impala)", tui("impala"))
 bind("SUPER + SHIFT + D", "Bluetooth (bluetui)", tui("bluetui"))
 
--- Menus (walker) ------------------------------------------------------------------
-bind("SUPER + V", "Clipboard history", "walker -m clipboard")
-bind("SUPER + period", "Emoji and symbols", "walker -m symbols")
-bind("SUPER + slash", "Key bindings", "keybinds")
-bind("SUPER + Escape", "Lock, suspend, log out, reboot, power off", "power-menu")
+-- Menus (Vicinae) ----------------------------------------------------------------
+-- A deeplink opens one command; ?toggle=true closes it when it is already open.
+local function vicinae(path) return "vicinae 'vicinae://launch/" .. path .. "?toggle=true'" end
+bind("SUPER + V", "Clipboard history", vicinae("clipboard/history"))
+bind("SUPER + period", "Emoji", vicinae("core/search-emojis"))
+bind("SUPER + slash", "Key bindings", vicinae("@oornnery/dotfiles/keys"))
+bind("SUPER + F1", "Documentation of the dotfiles", vicinae("@oornnery/dotfiles/docs"))
+bind("SUPER + SHIFT + slash", "Snippets (pet)", vicinae("@oornnery/dotfiles/snippets"))
+bind("SUPER + Escape", "Lock, suspend, log out, reboot, power off", vicinae("power"))
 bind("SUPER + CTRL + Escape", "Lock the screen", "loginctl lock-session")
-bind("SUPER + CTRL + T", "Theme", tui("theme"))
+bind("SUPER + CTRL + T", "Theme", "theme")
 
 -- Windows -----------------------------------------------------------------------
 bind("SUPER + W", "Close window", hl.dsp.window.close())

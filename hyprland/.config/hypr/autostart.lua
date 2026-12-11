@@ -10,6 +10,5 @@ hl.on("hyprland.start", function()
   start("hypridle")                              -- lock and screen off when idle
   start("swayosd-server")                        -- volume and brightness on screen
   hl.exec_cmd("systemctl --user start hyprpolkitagent.service")   -- password prompts
-  start("elephant")                              -- the data behind walker's menus
-  start("walker --gapplication-service")         -- the launcher, ready before Super+Space
+  start("vicinae server")                        -- the launcher, ready before Super+Space
 end)

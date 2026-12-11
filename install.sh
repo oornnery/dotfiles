@@ -2,11 +2,12 @@
 # Set up this machine from ~/dotfiles. Every step is safe to run again.
 #
 #   ./install.sh             all the steps below, in order
-#   ./install.sh <step>...   only these steps: packages links theme shell docker
+#   ./install.sh <step>...   only these steps: packages links theme vicinae shell docker
 #
-# Links: every folder here except packages/ is a GNU Stow package. .stowrc makes
-# the target $HOME and links file by file (--no-folding), so the folders in $HOME
-# stay real and what apps write there never lands in the repo.
+# Links: every folder here except packages/, docs/ and extensions/ is a GNU Stow
+# package. .stowrc makes the target $HOME and links file by file (--no-folding),
+# so the folders in $HOME stay real and what apps write there never lands in the
+# repo.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -27,7 +28,10 @@ packages() {
 links() {
     local dirs=()
     for dir in */; do
-        [ "$dir" = packages/ ] || dirs+=("${dir%/}")
+        case $dir in
+            packages/|docs/|extensions/) ;;   # not stow packages
+            *) dirs+=("${dir%/}") ;;
+        esac
     done
     # --restow also removes links to files that left the repo.
     stow --restow "${dirs[@]}"
@@ -36,6 +40,18 @@ links() {
 theme() {
     # The first theme, only when there is none yet; then use `theme` to switch.
     [ -r "$HOME/.local/state/theme/name" ] || "$HOME/.local/bin/theme" catppuccin
+}
+
+vicinae() {
+    # Vicinae writes its own settings.json; it only has to import the repo's.
+    local settings=$HOME/.config/vicinae/settings.json
+    if [ ! -e "$settings" ]; then
+        printf '{\n\t"imports": ["dotfiles.jsonc"]\n}\n' > "$settings"
+    elif ! grep -q dotfiles.jsonc "$settings"; then
+        echo "vicinae: add \"dotfiles.jsonc\" to \"imports\" in $settings" >&2
+    fi
+    # The extension with the docs, the keys and the snippets (Super+F1, Super+/).
+    (cd extensions/dotfiles && npm install --no-audit --no-fund && npm run build)
 }
 
 shell() {
@@ -48,10 +64,10 @@ docker() {
 }
 
 steps=("$@")
-[ ${#steps[@]} -gt 0 ] || steps=(packages links theme shell docker)
+[ ${#steps[@]} -gt 0 ] || steps=(packages links theme vicinae shell docker)
 for step in "${steps[@]}"; do
     case $step in
-        packages|links|theme|shell|docker) echo "==> $step"; "$step" ;;
+        packages|links|theme|vicinae|shell|docker) echo "==> $step"; "$step" ;;
         *) echo "install.sh: unknown step '$step'" >&2; exit 1 ;;
     esac
 done

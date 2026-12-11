@@ -10,7 +10,7 @@ wl-clipboard chafa tealdeer
 7zip poppler            # archives and PDFs: extract, yazi previews
 
 # TUI
-helix neovim vim zellij yazi television lazygit lazydocker btop glow mpv ncdu fastfetch
+helix neovim vim zellij yazi lazygit lazydocker btop glow mpv ncdu fastfetch
 
 # Dev
 git-delta github-cli docker docker-buildx docker-compose distrobox mise uv rust
@@ -21,6 +21,7 @@ bash-language-server lua-language-server marksman taplo-cli yaml-language-server
 
 # AI (claude-code is in the AUR)
 opencode
+nodejs npm              # builds the Vicinae extension (extensions/dotfiles)
 
 # Terminal and fonts
 alacritty ttf-firacode-nerd noto-fonts-emoji

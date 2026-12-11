@@ -1,0 +1,19 @@
+// Vicinae settings kept in the repo. Vicinae itself writes to settings.json,
+// next to this file; settings.json imports this one (install.sh adds the line),
+// and what you change in Vicinae's settings window (Ctrl+,) wins over it.
+// Every option, with its comments: `vicinae config default`.
+{
+	// The colors of `theme`: ~/.local/share/vicinae/themes/current.toml
+	"theme": {
+		"light": { "name": "current" },
+		"dark": { "name": "current" }
+	},
+
+	// Start from the main search every time it opens.
+	"pop_to_root_on_close": true,
+
+	// waybar has its own tray; no extra icon there.
+	"tray": { "enabled": false },
+
+	"telemetry": { "system_info": false }
+}

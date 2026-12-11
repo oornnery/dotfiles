@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # theme: switch the colors of the terminal, editors and desktop.
 #
-#   theme           pick one with fzf
+#   theme           pick one (fzf in a terminal, Vicinae from a key)
 #   theme <name>    switch to <name>
 #   theme -l        list the themes
 #
@@ -25,7 +25,11 @@ list() {
 case ${1:-} in
     -l|--list) list; exit ;;
     -h|--help) sed -n '2,12p' "$0" | cut -c3-; exit ;;
-    '') name=$(list | fzf --prompt='theme> ' --height=40%) ;;
+    '') if [ -t 0 ]; then
+            name=$(list | fzf --prompt='theme> ' --height=40%)
+        else
+            name=$(list | vicinae dmenu --placeholder 'Theme')
+        fi ;;
     *) name=$1 ;;
 esac
 colors=$themes/$name/colors.toml
@@ -54,22 +58,19 @@ link() { mkdir -p "${2%/*}"; ln -sfn "$out/$1" "$2"; }
 link helix.toml "$HOME/.config/helix/themes/current.toml"
 link zellij.kdl "$HOME/.config/zellij/themes/current.kdl"
 link colors.css "$HOME/.config/waybar/theme.css"
-link colors.css "$HOME/.config/walker/themes/default/theme.css"
+link vicinae.toml "${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes/current.toml"
 
 # Tell the apps that are running. Each line does nothing when its app is not.
 pkill -USR1 -x helix || true   # Helix reloads its config
 pkill -USR1 -x nvim || true    # Neovim reloads the theme (see init.lua)
 # Alacritty reloads when its config changes; the colors are an import of it.
 touch "$HOME/.config/alacritty/alacritty.toml" 2>/dev/null || true
-# The desktop. Hyprland and mako read the theme file through an include.
+# The desktop. Hyprland and mako read the theme file through an include;
+# Vicinae sees its theme file change by itself.
 if pgrep -x Hyprland >/dev/null; then
     hyprctl reload >/dev/null || true
     pkill -USR2 -x waybar || true     # waybar reloads its style
     makoctl reload 2>/dev/null || true
-    # Walker only reads its style when it starts: start it again.
-    if pkill -x walker; then
-        setsid uwsm-app -- walker --gapplication-service >/dev/null 2>&1 &
-    fi
 fi
 
 echo "theme: $name"

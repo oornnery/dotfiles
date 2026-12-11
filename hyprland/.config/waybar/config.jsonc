@@ -79,6 +79,6 @@
   "custom/power": {
     "format": "⏻",
     "tooltip": false,
-    "on-click": "power-menu"
+    "on-click": "vicinae 'vicinae://launch/power'"
   }
 }
