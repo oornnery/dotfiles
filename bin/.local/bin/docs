@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# docs [words]: the pages of ~/dotfiles/docs in fzf, one line per section; the
+# terminal side of Super+F1. Type to search the titles and the text; the
+# section shows on the right.
+#
+#   Enter    read the section (glow)
+#   Ctrl-O   read the whole page
+#   Ctrl-E   edit the page at that section
+set -euo pipefail
+
+dir=${DOTFILES:-$HOME/dotfiles}/docs
+
+section() {  # section <file> <line>: from that "## " to the next one
+    awk -v from="$2" 'NR == from { on = 1; print; next } on && /^## / { exit } on' "$1"
+}
+
+case ${1:-} in
+    --section) section "$2" "$3"; exit ;;
+    --read)    # glow pages what it reads from a file; the section goes in a temporary one
+        tmp=$(mktemp --suffix .md); section "$2" "$3" > "$tmp"; glow -p "$tmp"; rm -f "$tmp"; exit ;;
+    --edit)    case ${EDITOR:-helix} in
+                   *vim*) exec "${EDITOR:-nvim}" "+$3" "$2" ;;
+                   *)     exec "${EDITOR:-helix}" "$2:$3" ;;
+               esac ;;
+    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+esac
+[ -d "$dir" ] || { echo "docs: no $dir" >&2; exit 1; }
+
+# file<TAB>line<TAB>Page › Section<TAB>the text, dimmed: searched, mostly off screen
+awk -v OFS='\t' '
+    function flush() {
+        if (title != "") {
+            gsub(/[\t ]+/, " ", body)
+            print file, line, page " › " title, "\033[2m" substr(body, 1, 600) "\033[0m"
+        }
+        title = ""; body = ""
+    }
+    FNR == 1 { flush(); page = "" }
+    /^# / && page == "" { page = substr($0, 3); next }
+    /^## / { flush(); file = FILENAME; line = FNR; title = substr($0, 4); next }
+    title != "" { body = body " " $0 }
+    END { flush() }
+' "$dir"/*.md |
+# Exact words (the text is long: fuzzy would match nearly everything), titles
+# first, and the start of the line always in view.
+fzf --ansi --delimiter '\t' --with-nth 3,4 --query "$*" --exact --tiebreak begin --no-hscroll \
+    --style full --border none --height 100% --layout reverse \
+    --input-label ' Docs ' --list-label ' Sections ' --preview-label ' Preview ' \
+    --preview "'$0' --section {1} {2} | bat -l md --color=always --style=plain" \
+    --preview-window 'right,55%,wrap' \
+    --bind "enter:execute('$0' --read {1} {2})" \
+    --bind "ctrl-o:execute(glow -p {1})" \
+    --bind "ctrl-e:execute('$0' --edit {1} {2})" \
+    --header 'Enter read · ^O page · ^E edit' >/dev/null || true

@@ -14,7 +14,7 @@
   Column = 40
   Editor = "helix"
   Format = "$description  $tags  ›  $command"
-  SelectCmd = "fzf --ansi --layout=reverse --border --height=70% --cycle --prompt='snippet> ' --preview='echo {}' --preview-window=down,4,wrap"
+  SelectCmd = "fzf --ansi --style full --border none --layout reverse --height 80% --cycle --input-label ' Snippets ' --list-label ' pet ' --preview-label ' Command ' --preview 'echo {}' --preview-window down,5,wrap"
   SnippetDirs = []
   SnippetFile = "/home/oornnery/.config/pet/snippet.toml"
   SortBy = ""

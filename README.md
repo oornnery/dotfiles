@@ -55,10 +55,10 @@ What is still to do: [TODO.md](TODO.md).
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,mako,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper` |
+| `hyprland` | `~/.config/{hypr,waybar,mako,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keys` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
-| `bin` | `~/.local/bin/` | `theme`, `update`, `claude-mcp` |
+| `bin` | `~/.local/bin/` | `theme`, `update`, `docs`, `claude-mcp` |
 | `wsl` | `~/.local/bin/` | only on WSL: `browser`, `windows` |
 | `claude` | `~/.claude/` | CLAUDE.md, settings, hooks, agents, skills |
 | `opencode` | `~/.config/opencode/` | |

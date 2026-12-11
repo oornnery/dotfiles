@@ -3,8 +3,8 @@
 #
 #   wallpaper <file>         set it: images and GIFs with awww, videos with mpvpaper
 #   wallpaper random [dir]   a random one from the folder (not the one set now)
-#   wallpaper pick           choose by name (fzf in a terminal, Vicinae otherwise);
-#                            Super+Ctrl+W is the grid with previews (Vicinae)
+#   wallpaper pick           choose one: fzf with previews in a terminal, Vicinae
+#                            otherwise; Super+Ctrl+W is the Vicinae grid
 #   wallpaper restore        the last one set; Hyprland runs it when it starts
 #   wallpaper current        the file set now
 #   wallpaper thumb <video>  a cached frame of a video, for the grid
@@ -71,7 +71,10 @@ random() {
 pick() {
     local name
     if [ -t 0 ]; then
-        name=$(files | sed "s|^$dir/||" | fzf --prompt 'Wallpaper> ') || return 0
+        name=$(files | sed "s|^$dir/||" | fzf --style full --border none --height 100% \
+            --layout reverse --input-label ' Wallpaper ' --list-label ' Files ' \
+            --preview-label ' Preview ' --preview "'$0' preview '$dir'/{}" \
+            --preview-window 'right,65%') || return 0
     else
         name=$(files | sed "s|^$dir/||" | vicinae dmenu --placeholder 'Wallpaper') || return 0
     fi
@@ -89,12 +92,21 @@ thumb() {  # prints the path of a 640px frame, made once per file and change
     printf '%s\n' "$out"
 }
 
+preview() {  # the picture in the terminal, for fzf: chafa, a frame for videos
+    local file=$1
+    is_video "$file" && file=$(thumb "$file")
+    # One line short of the window, as fzf's own preview script does, or the last
+    # line scrolls it. chafa picks the format the terminal has (sixel, symbols).
+    chafa --animate off --polite on -s "${FZF_PREVIEW_COLUMNS:-80}x$(( ${FZF_PREVIEW_LINES:-24} - 1 ))" "$file"
+}
+
 case ${1:-pick} in
     random)  random "${2:-}" ;;
     pick)    pick ;;
     restore) if f=$(current) && [ -e "$f" ]; then set_wallpaper "$f"; fi ;;
     current) current ;;
     thumb)   thumb "${2:?usage: wallpaper thumb <video>}" ;;
+    preview) preview "${2:?usage: wallpaper preview <file>}" ;;
     -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
     *)       set_wallpaper "$1" ;;
 esac

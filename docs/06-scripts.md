@@ -35,9 +35,22 @@ Looks at pacman, the AUR (paru), mise, npm and uv tools. A new terminal shows
 one line under fastfetch, `12 updates (pacman 9, aur 2, npm 1) · update`, read
 from a cache that rescans in the background every 6 hours.
 
+## docs and keys
+
+```bash
+docs                 # the docs, one line per section; type to search
+docs wallpaper       # start with a search
+keys                 # the Hyprland keys (desktop only)
+```
+
+The terminal side of `Super+F1` and `Super+/`, in fzf. In `docs`, the section
+shows on the right; `Enter` reads it in glow, `Ctrl+O` the whole page, `Ctrl+E`
+edits the page there. In `keys`, `Enter` copies the keys.
+
 ## theme
 
-Switches the colors of everything. See the Themes page.
+Switches the colors of everything. With no name it opens fzf, the palette of
+each theme on the right. See the Themes page.
 
 ## screenshot
 
@@ -55,7 +68,7 @@ Opens the image in satty to mark it up: `Enter` copies, `Ctrl+S` saves to
 wallpaper ~/Pictures/Wallpapers/city.mp4   # a video
 wallpaper ~/Pictures/Wallpapers/rain.gif   # an animated GIF
 wallpaper random                           # any one from the folder
-wallpaper                                  # pick by name
+wallpaper                                  # pick one, previews on the right
 ```
 
 Images and GIFs go through awww (with a transition), videos through mpvpaper:

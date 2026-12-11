@@ -38,14 +38,20 @@ the screen (class `TUI.float`, see `rules.lua`).
 (`2+2*3`). `Enter` runs the first action, `Ctrl+B` shows every action of an
 item, `Esc` goes back, `Ctrl+,` opens its settings.
 
-| Keys | Opens in Vicinae |
-| ---- | ---------------- |
-| `Super+V` | Clipboard history |
-| `Super+.` | Emoji |
-| `Super+/` | Hyprland keys, live from `hyprctl binds` |
-| `Super+F1` | These docs, searchable by any word |
-| `Super+Shift+/` | Snippets (pet): copy or paste a command |
-| `Super+Escape` | Lock, suspend, log out, reboot, power off |
+| Keys | Opens in Vicinae | In the terminal (fzf) |
+| ---- | ---------------- | --------------------- |
+| `Super+V` | Clipboard history | |
+| `Super+.` | Emoji | |
+| `Super+/` | Hyprland keys, live from `hyprctl binds` | `keys` |
+| `Super+F1` | These docs, searchable by any word | `docs` |
+| `Super+Shift+/` | Snippets (pet): copy or paste a command | `Ctrl+X Ctrl+R` |
+| `Super+Ctrl+W` | Wallpapers, with previews | `wallpaper` |
+| `Super+Ctrl+T` | Theme | `theme` |
+| `Super+Escape` | Lock, suspend, log out, reboot, power off | |
+
+The terminal ones are full screen in fzf, laid out like television: the search
+on top, the list, and a preview on the right (the section, the palette, the
+image). `docs` works on WSL too.
 
 Also built in: file search, window switcher, media controls, notes, snippets
 of its own and the Raycast store. The repo's settings are in
