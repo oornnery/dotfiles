@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# theme: switch the colors of the terminal, editors and desktop.
+# theme: switch the colors of the terminal, editors and desktop. In Hyprland it
+# also takes a wallpaper from ~/Pictures/Wallpapers/<name>/, if that folder exists.
 #
 #   theme           pick one (fzf in a terminal, Vicinae from a key)
 #   theme <name>    switch to <name>
@@ -24,7 +25,7 @@ list() {
 
 case ${1:-} in
     -l|--list) list; exit ;;
-    -h|--help) sed -n '2,12p' "$0" | cut -c3-; exit ;;
+    -h|--help) sed -n '2,13p' "$0" | cut -c3-; exit ;;
     '') if [ -t 0 ]; then
             name=$(list | fzf --prompt='theme> ' --height=40%)
         else
@@ -57,8 +58,11 @@ echo "$name" > "$out/name"
 link() { mkdir -p "${2%/*}"; ln -sfn "$out/$1" "$2"; }
 link helix.toml "$HOME/.config/helix/themes/current.toml"
 link zellij.kdl "$HOME/.config/zellij/themes/current.kdl"
-link colors.css "$HOME/.config/waybar/theme.css"
-link vicinae.toml "${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes/current.toml"
+# The desktop ones only where there is a desktop (not on WSL).
+if [ -d "$HOME/.config/waybar" ]; then link colors.css "$HOME/.config/waybar/theme.css"; fi
+if command -v vicinae >/dev/null; then
+    link vicinae.toml "${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes/current.toml"
+fi
 
 # Tell the apps that are running. Each line does nothing when its app is not.
 pkill -USR1 -x helix || true   # Helix reloads its config
@@ -71,6 +75,9 @@ if pgrep -x Hyprland >/dev/null; then
     hyprctl reload >/dev/null || true
     pkill -USR2 -x waybar || true     # waybar reloads its style
     makoctl reload 2>/dev/null || true
+    # A wallpaper of this theme, when there is a folder for it.
+    walls=${WALLPAPERS:-$HOME/Pictures/Wallpapers}/$name
+    if [ -d "$walls" ]; then wallpaper random "$walls" || true; fi
 fi
 
 echo "theme: $name"

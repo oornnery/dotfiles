@@ -44,6 +44,8 @@ bind("SUPER + SHIFT + slash", "Snippets (pet)", vicinae("@oornnery/dotfiles/snip
 bind("SUPER + Escape", "Lock, suspend, log out, reboot, power off", vicinae("power"))
 bind("SUPER + CTRL + Escape", "Lock the screen", "loginctl lock-session")
 bind("SUPER + CTRL + T", "Theme", "theme")
+bind("SUPER + CTRL + W", "Wallpaper, with previews", vicinae("@oornnery/dotfiles/wallpapers"))
+bind("SUPER + CTRL + SHIFT + W", "Random wallpaper", "wallpaper random")
 
 -- Windows -----------------------------------------------------------------------
 bind("SUPER + W", "Close window", hl.dsp.window.close())

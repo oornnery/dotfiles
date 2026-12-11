@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# wallpaper: images, animated GIFs and videos as the wallpaper of every monitor.
+#
+#   wallpaper <file>         set it: images and GIFs with awww, videos with mpvpaper
+#   wallpaper random [dir]   a random one from the folder (not the one set now)
+#   wallpaper pick           choose by name (fzf in a terminal, Vicinae otherwise);
+#                            Super+Ctrl+W is the grid with previews (Vicinae)
+#   wallpaper restore        the last one set; Hyprland runs it when it starts
+#   wallpaper current        the file set now
+#   wallpaper thumb <video>  a cached frame of a video, for the grid
+#
+# The folder is ~/Pictures/Wallpapers ($WALLPAPERS). A subfolder named after a
+# theme (~/Pictures/Wallpapers/nord) is where `theme nord` takes one from.
+# A video plays without sound, in a loop, and pauses while windows cover it.
+set -euo pipefail
+
+dir=${WALLPAPERS:-$HOME/Pictures/Wallpapers}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper
+
+is_video() { case ${1,,} in *.mp4|*.webm|*.mkv|*.mov|*.avi) return 0 ;; *) return 1 ;; esac; }
+
+files() {  # every wallpaper under a folder, subfolders included
+    find -L "${1:-$dir}" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
+        -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.mp4' -o -iname '*.webm' \
+        -o -iname '*.mkv' -o -iname '*.mov' -o -iname '*.avi' \) 2>/dev/null | sort
+}
+
+spawn() {  # a daemon that outlives this script: its own unit in a uwsm session
+    if command -v uwsm-app >/dev/null; then
+        setsid -f uwsm-app -- "$@" >/dev/null 2>&1
+    else
+        setsid -f "$@" >/dev/null 2>&1
+    fi
+}
+
+show_image() {  # images and GIFs: awww, with a short transition
+    pkill -x mpvpaper || true
+    if ! awww query >/dev/null 2>&1; then
+        spawn awww-daemon
+        for _ in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.1; done
+    fi
+    awww img --transition-type grow --transition-pos 0.5,0.5 --transition-duration 1 "$1"
+}
+
+show_video() {  # videos: mpvpaper, alone on the background layer
+    pkill -x mpvpaper || true
+    awww kill >/dev/null 2>&1 || true
+    spawn mpvpaper -p -o 'no-audio loop-file=inf panscan=1.0 hwdec=auto' ALL "$1"
+}
+
+set_wallpaper() {
+    local file
+    file=$(realpath -e -- "$1" 2>/dev/null) || { echo "wallpaper: no such file: $1" >&2; return 1; }
+    if is_video "$file"; then show_video "$file"; else show_image "$file"; fi
+    mkdir -p "${state%/*}"
+    printf '%s\n' "$file" > "$state"
+}
+
+current() { [ -r "$state" ] && cat "$state"; }
+
+random() {
+    local folder=${1:-$dir} now pick
+    now=$(current || true)
+    pick=$(files "$folder" | grep -vxF -- "${now:-/}" | shuf -n 1) || true
+    [ -n "$pick" ] || pick=$now   # the only one there is the current one
+    [ -n "$pick" ] || { echo "wallpaper: nothing in $folder" >&2; return 1; }
+    set_wallpaper "$pick"
+}
+
+pick() {
+    local name
+    if [ -t 0 ]; then
+        name=$(files | sed "s|^$dir/||" | fzf --prompt 'Wallpaper> ') || return 0
+    else
+        name=$(files | sed "s|^$dir/||" | vicinae dmenu --placeholder 'Wallpaper') || return 0
+    fi
+    [ -n "$name" ] && set_wallpaper "$dir/$name"
+}
+
+thumb() {  # prints the path of a 640px frame, made once per file and change
+    local file=$1 out
+    out=$cache/$(printf '%s' "$file:$(stat -c %Y "$file")" | md5sum | cut -c1-16).jpg
+    if [ ! -s "$out" ]; then
+        mkdir -p "$cache"
+        ffmpeg -nostdin -loglevel error -y -ss 1 -i "$file" -frames:v 1 -vf scale=640:-2 "$out" ||
+            ffmpeg -nostdin -loglevel error -y -i "$file" -frames:v 1 -vf scale=640:-2 "$out"   # shorter than 1s
+    fi
+    printf '%s\n' "$out"
+}
+
+case ${1:-pick} in
+    random)  random "${2:-}" ;;
+    pick)    pick ;;
+    restore) if f=$(current) && [ -e "$f" ]; then set_wallpaper "$f"; fi ;;
+    current) current ;;
+    thumb)   thumb "${2:?usage: wallpaper thumb <video>}" ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)       set_wallpaper "$1" ;;
+esac

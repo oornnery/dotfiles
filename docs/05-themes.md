@@ -17,7 +17,8 @@ theme -l            # list them
 ## What changes
 
 At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, hyprlock and
-Vicinae. Zellij on its next session.
+Vicinae. Zellij on its next session. The wallpaper too, when
+`~/Pictures/Wallpapers/<theme>/` exists: one of its files, at random.
 
 Everything else uses the 16 colors of the terminal, so it follows Alacritty:
 starship, fzf, bat, delta, lazygit, yazi, fastfetch, herdr.

@@ -2,7 +2,7 @@
 	"$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
 	"name": "dotfiles",
 	"title": "Dotfiles",
-	"description": "The docs, Hyprland keys and pet snippets of ~/dotfiles",
+	"description": "The docs, Hyprland keys, pet snippets and wallpapers of ~/dotfiles",
 	"categories": ["Productivity"],
 	"license": "MIT",
 	"author": "oornnery",
@@ -24,6 +24,12 @@
 			"name": "snippets",
 			"title": "Snippets",
 			"description": "The pet snippets: copy or paste a command",
+			"mode": "view"
+		},
+		{
+			"name": "wallpapers",
+			"title": "Wallpapers",
+			"description": "The images, GIFs and videos in ~/Pictures/Wallpapers, with previews",
 			"mode": "view"
 		}
 	],

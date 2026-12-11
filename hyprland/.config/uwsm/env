@@ -1,0 +1,8 @@
+# Environment of the Hyprland session under uwsm. uwsm exports it to systemd, so
+# every app started with uwsm-app sees it, the keys and the autostart included.
+# The login screen gives a PATH without ~/.local/bin, where the scripts the keys
+# run are (theme, screenshot, wallpaper).
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
