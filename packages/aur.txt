@@ -1,4 +1,4 @@
-# AUR: paru -S --needed $(sed 's/#.*//' packages/aur.txt)
+# AUR, every machine: paru -S --needed $(sed 's/#.*//' packages/aur.txt)
 
 zsh-antidote      # zsh plugin manager (plugins in ~/.zsh_plugins.txt)
 claude-code
@@ -6,7 +6,3 @@ herdr-bin
 pet-bin
 pay-respects-bin
 pacsea-bin
-
-# Desktop
-helium-browser-bin
-vicinae-bin               # launcher: apps, clipboard, emoji, power, the docs (extensions/)

@@ -1,0 +1,19 @@
+# The desktop (not WSL): paru -S --needed $(sed 's/#.*//' packages/desktop.txt)
+# paru installs from the repos and the AUR alike, so both are in this list.
+
+# Hyprland, and what the hyprland package of the repo uses
+hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
+hyprlock hypridle hyprsunset hyprpicker waybar mako libnotify swayosd
+grim slurp satty playerctl brightnessctl wireplumber
+networkmanager bluez bluetui wiremix   # Wi-Fi (nmtui), Bluetooth and audio TUIs
+awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
+vicinae-bin                            # launcher: apps, clipboard, emoji, power, the docs
+
+# COSMIC, the other session: the desktop with its panel, apps and login screen
+cosmic-session
+
+# Terminal and fonts
+alacritty ttf-firacode-nerd noto-fonts noto-fonts-emoji
+
+# Apps
+firefox helium-browser-bin cosmic-files

@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# windows: the Windows side of this WSL machine, kept in ~/dotfiles/windows/.
+#
+#   windows                 compare the configs there with the ones on Windows
+#   windows push            copy them to Windows (you pick which); a file they
+#                           replace is kept next to it as <file>.bak.<date>
+#   windows pull            bring back the ones changed on Windows (shows the diff)
+#   windows export          save the installed winget packages (winget/packages.json)
+#   windows restore         install every saved winget package
+#   windows settings [-n]   apply winget/settings.dsc.winget (dark mode, taskbar,
+#                           developer mode...); -n only tests what differs
+#
+# The Windows user folder is the one under /mnt/c/Users with an AppData, or
+# $WIN_HOME. The repo is public: look at what `pull` brings before committing.
+set -uo pipefail
+
+src=${DOTFILES:-$HOME/dotfiles}/windows
+
+die() { echo "windows: $*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+win_home() {
+    local d
+    if [ -n "${WIN_HOME:-}" ]; then echo "$WIN_HOME"; return; fi
+    for d in /mnt/c/Users/*/; do
+        case ${d%/} in */Public|*/Default|*"/Default User"|*"/All Users") continue ;; esac
+        [ -d "$d/AppData" ] && { echo "${d%/}"; return; }
+    done
+    return 1
+}
+
+case ${1:-} in -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit ;; esac
+home=$(win_home) || die "Windows user folder not found (set WIN_HOME)"
+
+# <file in windows/>|<where it goes on Windows>
+rows=(
+    "wsl/.wslconfig|$home/.wslconfig"
+    "terminal/settings.json|$home/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json"
+    "Powershell/Microsoft.PowerShell_profile.ps1|$home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+    "glazewm/config.yaml|$home/.glzr/glazewm/config.yaml"
+    "yasb/config.yaml|$home/.config/yasb/config.yaml"
+    "yasb/styles.css|$home/.config/yasb/styles.css"
+)
+
+choose() {  # lines on stdin, the picked ones on stdout (all of them without gum)
+    if have gum; then gum choose --no-limit --header "$1 (space toggles, enter goes)"; else cat; fi
+}
+
+compare() {  # prints the files that differ; "same" ones only on a terminal
+    local row from to
+    for row in "${rows[@]}"; do
+        from=${row%%|*}; to=${row#*|}
+        if [ ! -e "$to" ]; then echo "$from: not on Windows"
+        elif ! cmp -s "$src/$from" "$to"; then echo "$from: different"
+        else echo "$from: same"
+        fi
+    done
+}
+
+push() {
+    local row from to stamp picks
+    picks=$(compare | grep -v ': same$' | cut -d: -f1 | choose 'Copy to Windows')
+    [ -n "$picks" ] || { echo "Nothing to copy."; return; }
+    stamp=$(date +%Y%m%d-%H%M%S)
+    for row in "${rows[@]}"; do
+        from=${row%%|*}; to=${row#*|}
+        grep -qxF "$from" <<< "$picks" || continue
+        mkdir -p "$(dirname "$to")"
+        [ -e "$to" ] && cp "$to" "$to.bak.$stamp"
+        cp "$src/$from" "$to" && echo "copied $from"
+    done
+    if grep -qx 'wsl/.wslconfig' <<< "$picks"; then
+        echo "The .wslconfig takes effect after 'wsl --shutdown' (from PowerShell)."
+    fi
+}
+
+pull() {
+    local row from to changed=() picks
+    for row in "${rows[@]}"; do
+        from=${row%%|*}; to=${row#*|}
+        if [ ! -e "$to" ] || cmp -s "$src/$from" "$to"; then continue; fi
+        printf '\n\033[1m%s\033[0m\n' "$from"
+        diff -u --color=always --label repo --label windows "$src/$from" "$to"
+        changed+=("$from")
+    done
+    [ ${#changed[@]} -gt 0 ] || { echo "Nothing changed on Windows."; return; }
+    picks=$(printf '%s\n' "${changed[@]}" | choose 'Bring to the repo')
+    for row in "${rows[@]}"; do
+        from=${row%%|*}; to=${row#*|}
+        grep -qxF "$from" <<< "$picks" || continue
+        cp "$to" "$src/$from" && echo "brought $from"
+        # A config can name the Windows user, and the repo is public.
+        if grep -qF "${home##*/}" "$src/$from"; then
+            echo "  $from mentions your Windows user name: check it before committing" >&2
+        fi
+    done
+}
+
+winget() {  # winget.exe from a Windows folder, as it needs to be
+    (cd /mnt/c && "$home/AppData/Local/Microsoft/WindowsApps/winget.exe" "$@")
+}
+
+tmp_file() { echo "$home/AppData/Local/Temp/dotfiles-$1"; }
+
+export_packages() {  # sorted, so a diff shows only real changes
+    have jq || die "needs jq"
+    local tmp saved=$src/winget/packages.json
+    tmp=$(tmp_file winget-export.json)
+    winget export -o "$(wslpath -w "$tmp")" --disable-interactivity >/dev/null
+    [ -s "$tmp" ] || die "winget export wrote nothing"
+    jq '.Sources |= (sort_by(.SourceDetails.Name) | map(.Packages |= sort_by(.PackageIdentifier)))' "$tmp" > "$tmp.sorted"
+    # The date changes on every export: alone, it is not a change.
+    if [ -f "$saved" ] && diff -q <(grep -v CreationDate "$saved") <(grep -v CreationDate "$tmp.sorted") >/dev/null; then
+        echo "packages: no change"
+    else
+        cp "$tmp.sorted" "$saved"
+        echo "packages: saved $(jq '[.Sources[].Packages[]] | length' "$saved") in windows/winget/packages.json"
+    fi
+    rm -f "$tmp" "$tmp.sorted"
+}
+
+restore_packages() {  # winget asks what it needs to; packages gone from winget are skipped
+    local tmp
+    tmp=$(tmp_file winget-import.json)
+    cp "$src/winget/packages.json" "$tmp" || return 1
+    winget import -i "$(wslpath -w "$tmp")" --ignore-unavailable
+    rm -f "$tmp"
+}
+
+settings() {
+    local tmp file code
+    tmp=$(tmp_file settings.dsc.winget)
+    cp "$src/winget/settings.dsc.winget" "$tmp" || return 1
+    file=$(wslpath -w "$tmp")
+    if [ "${1:-}" = -n ]; then
+        winget configure test -f "$file" --accept-configuration-agreements --disable-interactivity
+    else
+        winget configure -f "$file" --accept-configuration-agreements
+    fi
+    code=$?
+    rm -f "$tmp"
+    return "$code"
+}
+
+case ${1:-} in
+    '')       compare ;;
+    push)     push ;;
+    pull)     pull ;;
+    export)   export_packages ;;
+    restore)  restore_packages ;;
+    settings) settings "${2:-}" ;;
+    *) die "unknown action '$1' (push, pull, export, restore, settings)" ;;
+esac

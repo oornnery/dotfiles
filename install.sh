@@ -1,37 +1,74 @@
 #!/usr/bin/env bash
 # Set up this machine from ~/dotfiles. Every step is safe to run again.
 #
-#   ./install.sh             all the steps below, in order
-#   ./install.sh <step>...   only these steps: packages links theme vicinae shell docker
+#   ./install.sh [-y]             all the steps below, in order
+#   ./install.sh [-y] <step>...   only these: packages links theme vicinae shell services
 #
-# Links: every folder here except packages/, docs/ and extensions/ is a GNU Stow
-# package. .stowrc makes the target $HOME and links file by file (--no-folding),
-# so the folders in $HOME stay real and what apps write there never lands in the
-# repo.
+# -y answers yes to pacman and paru (an unattended run).
+#
+# The machine is the desktop or WSL, found on its own: on WSL the desktop
+# packages (packages/desktop.txt, hyprland, vicinae, alacritty) are skipped and
+# the wsl package is linked instead. A bare Arch on WSL gets here through
+# setup/arch-wsl.sh first.
+#
+# Links: every folder here but packages/, docs/, extensions/, windows/ and
+# setup/ is a GNU Stow package. .stowrc makes the target $HOME and links file by
+# file (--no-folding), so the folders in $HOME stay real and what apps write
+# there never lands in the repo.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+yes=()
+if [ "${1:-}" = -y ]; then yes=(--noconfirm); shift; fi
+
+# WSL sets WSL_DISTRO_NAME in what it starts; its kernel says microsoft.
+is_wsl() { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; }
 
 # The names of a package list, without the comments.
 names() { sed 's/#.*//' "packages/$1"; }
 
+paru_bootstrap() {
+    # paru itself comes from the AUR: built here as this user (makepkg will not
+    # run as root), installed with sudo.
+    local tmp
+    tmp=$(mktemp -d)
+    git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
+    (cd "$tmp/paru-bin" && makepkg -si "${yes[@]}")
+    rm -rf "$tmp"
+}
+
 packages() {
     # shellcheck disable=SC2046  # one word per package
-    sudo pacman -S --needed $(names pacman.txt)
-    if ! command -v paru >/dev/null; then
-        echo "paru is not installed: install it, then run ./install.sh packages again" >&2
-        return 1
-    fi
+    sudo pacman -S --needed "${yes[@]}" $(names pacman.txt)
+    command -v paru >/dev/null || paru_bootstrap
     # shellcheck disable=SC2046
-    paru -S --needed $(names aur.txt)
+    paru -S --needed "${yes[@]}" $(names aur.txt)
+    if ! is_wsl; then
+        # shellcheck disable=SC2046
+        paru -S --needed "${yes[@]}" $(names desktop.txt)
+    fi
 }
 
 links() {
-    local dirs=()
+    local dirs=() dir
     for dir in */; do
+        dir=${dir%/}
         case $dir in
-            packages/|docs/|extensions/) ;;   # not stow packages
-            *) dirs+=("${dir%/}") ;;
+            packages|docs|extensions|windows|setup) continue ;;   # not stow packages
+            hyprland|vicinae|alacritty) is_wsl && continue ;;     # the desktop only
+            wsl) is_wsl || continue ;;                            # WSL only
         esac
+        dirs+=("$dir")
+    done
+    # A new user starts with copies of /etc/skel (.bashrc, .bash_profile), and
+    # stow will not replace a file: the untouched copies the repo has go.
+    local skel name
+    for skel in /etc/skel/.[!.]*; do
+        name=${skel##*/}
+        if [ -f "$HOME/$name" ] && [ ! -L "$HOME/$name" ] && cmp -s "$skel" "$HOME/$name" &&
+            compgen -G "*/$name" >/dev/null; then
+            rm "$HOME/$name"
+        fi
     done
     # --restow also removes links to files that left the repo.
     stow --restow "${dirs[@]}"
@@ -73,16 +110,28 @@ shell() {
     [ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || chsh -s /usr/bin/zsh
 }
 
-docker() {
+services() {
+    # Docker, and this user in its group (it counts from the next login).
     sudo systemctl enable --now docker.service
-    id -nG "$USER" | grep -qw docker || sudo usermod -aG docker "$USER"   # log in again
+    id -nG "$USER" | grep -qw docker || sudo usermod -aG docker "$USER"
+    is_wsl && return
+    # Wi-Fi and Bluetooth (nmtui, bluetui); Arch leaves Bluetooth off.
+    sudo systemctl enable --now NetworkManager.service bluetooth.service
+    # The login screen: COSMIC's, unless the machine has one already.
+    [ -e /etc/systemd/system/display-manager.service ] || sudo systemctl enable cosmic-greeter.service
 }
 
 steps=("$@")
-[ ${#steps[@]} -gt 0 ] || steps=(packages links theme vicinae shell docker)
+if [ ${#steps[@]} -eq 0 ]; then
+    if is_wsl; then
+        steps=(packages links theme shell services)
+    else
+        steps=(packages links theme vicinae shell services)
+    fi
+fi
 for step in "${steps[@]}"; do
     case $step in
-        packages|links|theme|vicinae|shell|docker) echo "==> $step"; "$step" ;;
+        packages|links|theme|vicinae|shell|services) echo "==> $step"; "$step" ;;
         *) echo "install.sh: unknown step '$step'" >&2; exit 1 ;;
     esac
 done

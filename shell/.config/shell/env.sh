@@ -32,6 +32,11 @@ export LESS=-FRXi
 # eza: icons on a terminal, none when piped
 export EZA_ICONS_AUTO=1
 
+# WSL: links open in the Windows browser (~/.local/bin/browser, the wsl package)
+if [ -n "${WSL_DISTRO_NAME:-}" ] && [ -x "$HOME/.local/bin/browser" ]; then
+    export BROWSER="$HOME/.local/bin/browser"
+fi
+
 # Private API keys, never in the repo: ~/.config/ai/env (chmod 600), one
 # `export NAME=value` per line.
 if [ -r "$XDG_CONFIG_HOME/ai/env" ]; then . "$XDG_CONFIG_HOME/ai/env"; fi

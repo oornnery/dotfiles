@@ -1,26 +1,39 @@
 # Scripts
 
 Every script is short enough to read in a minute. The ones you run are in
-`bin/.local/bin/` (in `PATH`); the setup is `install.sh`.
+`~/.local/bin` (in `PATH`): `bin/` has those of every machine, `hyprland/` those
+of the desktop and `wsl/` those of WSL. The setup is `install.sh`.
 
 ## install.sh
 
 ```bash
 cd ~/dotfiles && ./install.sh          # everything, in order
 ./install.sh links theme               # only these steps
+./install.sh -y packages               # no questions from pacman and paru
 ```
 
 | Step | Does |
 | ---- | ---- |
-| `packages` | Installs `packages/pacman.txt` with pacman and `packages/aur.txt` with paru |
-| `links` | Links every package into `$HOME` with stow |
+| `packages` | `packages/pacman.txt` with pacman; paru (built from the AUR when missing); `packages/aur.txt`; on the desktop `packages/desktop.txt` |
+| `links` | Links the packages into `$HOME` with stow: on WSL without `hyprland`, `vicinae` and `alacritty`, and with `wsl` |
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
-| `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt` |
+| `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt` (not on WSL) |
 | `shell` | Makes zsh the login shell |
-| `docker` | Starts docker and adds you to its group |
+| `services` | Docker, and you in its group; on the desktop also NetworkManager, Bluetooth and COSMIC's login screen (when there is no other) |
 
-Every step can run again. After a `git pull`: `./install.sh packages links
-vicinae`.
+The machine is the desktop or WSL, found on its own (`$WSL_DISTRO_NAME`). Every
+step can run again. After a `git pull`: `./install.sh packages links vicinae`.
+
+## update
+
+```bash
+update           # what is pending, then pick what to upgrade
+update list      # only the list (-r scans first)
+```
+
+Looks at pacman, the AUR (paru), mise, npm and uv tools. A new terminal shows
+one line under fastfetch, `12 updates (pacman 9, aur 2, npm 1) · update`, read
+from a cache that rescans in the background every 6 hours.
 
 ## theme
 
@@ -36,20 +49,43 @@ screenshot screen    # the whole screen
 Opens the image in satty to mark it up: `Enter` copies, `Ctrl+S` saves to
 `~/Pictures/Screenshots`. `Print` and `Shift+Print` in the desktop.
 
+## wallpaper
+
+```bash
+wallpaper ~/Pictures/Wallpapers/city.mp4   # a video
+wallpaper ~/Pictures/Wallpapers/rain.gif   # an animated GIF
+wallpaper random                           # any one from the folder
+wallpaper                                  # pick by name
+```
+
+Images and GIFs go through awww (with a transition), videos through mpvpaper:
+no sound, in a loop, paused while windows cover it. The files live in
+`~/Pictures/Wallpapers`; `Super+Ctrl+W` shows them as a grid with previews,
+`Super+Ctrl+Shift+W` takes a random one. Hyprland sets the last one again when it
+starts. A subfolder with the name of a theme (`~/Pictures/Wallpapers/nord/`)
+goes with it: `theme nord` takes a wallpaper from there.
+
 ## claude-mcp
 
 Adds the MCP servers of `~/.claude/mcp/servers.json` to Claude Code (user
 scope). Run it after changing that file.
 
+## browser and windows (WSL)
+
+`browser` opens links in the Windows browser; on WSL `$BROWSER` points to it,
+so `xdg-open`, `gh` and logins in the terminal open there. `windows` keeps the
+Windows side: see the WSL page.
+
 ## The Vicinae extension
 
-`extensions/dotfiles/` holds three Vicinae commands, in TypeScript:
+`extensions/dotfiles/` holds four Vicinae commands, in TypeScript:
 
 | Command | Keys | Shows |
 | ------- | ---- | ----- |
 | Dotfiles Docs | `Super+F1` | These pages, one item per section |
 | Hyprland Keys | `Super+/` | `hyprctl binds`, with the descriptions of `binds.lua` |
 | Snippets | `Super+Shift+/` | The pet snippets |
+| Wallpapers | `Super+Ctrl+W` | `~/Pictures/Wallpapers` as a grid; Enter sets one |
 
 The docs and snippets are read when the command opens, so editing a page
 needs no rebuild. After changing the code: `./install.sh vicinae` (or

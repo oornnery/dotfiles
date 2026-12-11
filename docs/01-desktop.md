@@ -123,9 +123,26 @@ ABNT2 keyboard.
 | `Super+N` | Night light on/off (hyprsunset, 4500 K) |
 | `Super+Shift+R` | Reload Hyprland |
 | `Super+Ctrl+T` | Switch the theme |
+| `Super+Ctrl+W` | Wallpapers, as a grid with previews |
+| `Super+Ctrl+Shift+W` | A random wallpaper |
 
 In satty, `Enter` copies the image and `Ctrl+S` saves it to
 `~/Pictures/Screenshots`.
+
+## Wallpaper
+
+Images, animated GIFs and videos from `~/Pictures/Wallpapers` (make the folder
+and drop them in). `Super+Ctrl+W` shows them as a grid, one section per
+subfolder; videos show a frame. `Enter` sets the one you are on.
+
+- Images and GIFs: awww, with a short transition.
+- Videos (mp4, webm, mkv, mov): mpvpaper, without sound and in a loop. It
+  pauses while windows cover it, so it costs nothing when you are working.
+- The last one comes back when Hyprland starts.
+- A subfolder named after a theme (`~/Pictures/Wallpapers/gruvbox/`) goes with
+  it: switching to that theme takes a wallpaper from there.
+
+From the terminal: `wallpaper <file>`, `wallpaper random` (see Scripts).
 
 ## Sound, brightness and media
 

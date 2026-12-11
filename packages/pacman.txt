@@ -1,4 +1,5 @@
-# Official repos: sudo pacman -S --needed $(sed 's/#.*//' packages/pacman.txt)
+# Every machine, desktop and WSL: sudo pacman -S --needed $(sed 's/#.*//' packages/pacman.txt)
+# The desktop adds packages/desktop.txt.
 
 # Base and shell
 base base-devel openssh man-db man-pages pacman-contrib stow git
@@ -6,7 +7,7 @@ zsh zsh-completions bash-completion bash-preexec starship
 
 # CLI
 atuin bat eza fd fzf ripgrep zoxide direnv gum jq go-yq xh tree unzip zip wget
-wl-clipboard chafa tealdeer
+wl-clipboard chafa tealdeer xdg-utils
 7zip poppler            # archives and PDFs: extract, yazi previews
 
 # TUI
@@ -21,13 +22,4 @@ bash-language-server lua-language-server marksman taplo-cli yaml-language-server
 
 # AI (claude-code is in the AUR)
 opencode
-nodejs npm              # builds the Vicinae extension (extensions/dotfiles)
-
-# Terminal and fonts
-alacritty ttf-firacode-nerd noto-fonts-emoji
-# Desktop: Hyprland (see the hyprland package)
-hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
-hyprlock hypridle hyprsunset hyprpicker waybar mako libnotify swayosd
-grim slurp satty playerctl brightnessctl wireplumber
-networkmanager bluez bluetui wiremix  # Wi-Fi (nmtui), Bluetooth and audio TUIs
-firefox cosmic-files noto-fonts
+nodejs npm              # npm tools; builds the Vicinae extension on the desktop

@@ -15,8 +15,13 @@ read `~/.config/shell/` (package `shell`): `env.sh`, `aliases.sh`,
 | `Tab` | Completion, in fzf (zsh, fzf-tab) |
 | `Ctrl+X Ctrl+R` | Pick a pet snippet and put it on the line |
 | `Ctrl+X Ctrl+E` | Edit the line in the editor |
+| `Alt+E` | yazi; the shell follows to the folder you leave it in |
+| `Alt+G` | lazygit |
 | `Ctrl+Left/Right` | Word back / forward |
 | `Ctrl+Delete` | Delete the next word |
+
+`Alt+E` and `Alt+G` are the same keys as in Zellij, where they open floating
+panes instead. What you were typing waits and comes back after.
 
 ## Moving around
 
@@ -76,7 +81,9 @@ docker, pacman, logs, yt-dlp, ffmpeg. They are in
 - **direnv** loads `.envrc` when you enter a folder (`direnv allow` once).
 - **atuin** keeps the history in a database, searchable with `Ctrl+R`.
 - **zoxide** learns the folders you use (`z`).
-- **fastfetch** runs once per terminal window.
+- **fastfetch** runs once per terminal window, with one line under it of the
+  updates that are pending (`12 updates (pacman 9, aur 2, npm 1) · update`).
+  `update` lists them and upgrades what you pick (see Scripts).
 
 ## Settings of one machine
 

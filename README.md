@@ -1,7 +1,8 @@
 # dotfiles
 
-Arch Linux, Hyprland, zsh and bash, Helix and Neovim, Zellij, Alacritty. Each
-folder is a GNU Stow package; there is no framework around them.
+Arch Linux, Hyprland, zsh and bash, Helix and Neovim, Zellij, Alacritty; the
+same without the desktop on WSL. Each folder is a GNU Stow package; there is no
+framework around them.
 
 ## New machine
 
@@ -11,8 +12,10 @@ cd ~/dotfiles && ./install.sh
 ```
 
 `install.sh` installs the packages, links everything into `$HOME`, sets the
-first theme, sets up Vicinae, makes zsh the shell and starts docker. Each step
-is safe to repeat, and runs alone too: `./install.sh links`.
+first theme, sets up Vicinae, makes zsh the shell and starts the services. Each
+step is safe to repeat, and runs alone too: `./install.sh links`. On WSL it
+leaves the desktop out by itself; a bare Arch on WSL starts with
+`setup/arch-wsl.sh` (see [WSL](docs/08-wsl.md)).
 
 When stow stops on a file that already exists (a `~/.bashrc` you wrote by hand),
 take the repo's version with `stow --adopt <package>` (it moves your file into the
@@ -34,6 +37,9 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | [Themes](docs/05-themes.md) | Switch, add and how it works |
 | [Scripts](docs/06-scripts.md) | `install.sh`, the scripts, the Vicinae extension |
 | [AI](docs/07-ai.md) | Claude Code, opencode, shared skills |
+| [WSL](docs/08-wsl.md) | Arch on WSL from the bare image, `windows`, PowerShell |
+
+What is still to do: [TODO.md](TODO.md).
 
 ## Layout
 
@@ -49,17 +55,20 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,mako}/` | the desktop |
+| `hyprland` | `~/.config/{hypr,waybar,mako,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
-| `bin` | `~/.local/bin/` | `theme`, `screenshot`, `claude-mcp` |
+| `bin` | `~/.local/bin/` | `theme`, `update`, `claude-mcp` |
+| `wsl` | `~/.local/bin/` | only on WSL: `browser`, `windows` |
 | `claude` | `~/.claude/` | CLAUDE.md, settings, hooks, agents, skills |
 | `opencode` | `~/.config/opencode/` | |
 | `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
 | others | `atuin`, `bat`, `fastfetch`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
-Not linked: `packages/` (the pacman, AUR and Vicinae store lists), `docs/` and
-`extensions/` (the Vicinae extension, built by `install.sh`).
+Not linked: `packages/` (the pacman, AUR, desktop and Vicinae store lists),
+`docs/`, `extensions/` (the Vicinae extension, built by `install.sh`),
+`windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
+(what runs as root before `install.sh`: `arch-wsl.sh`).
 
 `.stowrc` links file by file (`--no-folding`): the folders in `$HOME` stay real,
 so what the apps write next to their config never lands in the repo.

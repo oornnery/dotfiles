@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# browser: opens links in the default browser of Windows. On WSL, BROWSER points
+# here (~/.config/shell/env.sh), so xdg-open, gh, az login and the rest open
+# their links on Windows. explorer.exe exits 1 even when it worked: hence exit 0.
+/mnt/c/Windows/explorer.exe "$@"
+exit 0
