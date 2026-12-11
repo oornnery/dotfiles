@@ -1,3 +1,0 @@
-# uv packages, saved 2026-11-17 from DESKTOP-T8DL9CB
-basedpyright
-whisperx

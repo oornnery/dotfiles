@@ -1,0 +1,28 @@
+# Alacritty. The colors are an import written by `theme`.
+[general]
+import = ["~/.local/state/theme/alacritty.toml"]
+live_config_reload = true
+
+[env]
+TERM = "xterm-256color"
+
+[font]
+size = 11
+normal = { family = "FiraCode Nerd Font", style = "Regular" }
+
+[window]
+padding = { x = 12, y = 10 }
+dynamic_padding = true
+decorations = "None"   # Hyprland draws the borders
+
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+
+[selection]
+save_to_clipboard = true
+
+[keyboard]
+bindings = [
+    # Shift-Enter: a new line in Claude Code and opencode, instead of sending
+    { key = "Return", mods = "Shift", chars = "\u001b\r" },
+]

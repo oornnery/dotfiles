@@ -1,0 +1,118 @@
+# Starship prompt, the same in zsh and bash.
+# Only terminal colors (red, green...), so it follows the theme of the terminal.
+# Icons need a Nerd Font; "" is how TOML writes one of them.
+#
+#    oornnery  ~/dotfiles  main +1 !2 ?3 ⇡1       ✗ 1  12s  3.13  14:32
+#   ❯
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+command_timeout = 500
+
+# Left: where you are. $fill pushes the rest to the right edge.
+format = """
+$container$username$hostname$directory$git_branch$git_state$git_status\
+$fill\
+$status$cmd_duration$jobs$python$nodejs$rust$golang$lua$time
+$character"""
+
+[fill]
+symbol = " "
+
+[container]
+style = "yellow"
+format = "[ $name]($style) "
+
+[username]
+show_always = true
+style_user = "green"
+style_root = "bold red"
+format = "[ $user]($style)"
+
+[hostname]
+ssh_only = true
+style = "green"
+format = "[@$hostname]($style)"
+
+[directory]
+style = "cyan"
+read_only = " "
+truncation_length = 4
+truncate_to_repo = false
+format = "  [ $path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = " "
+style = "magenta"
+format = "[$symbol$branch]($style) "
+
+[git_state]
+style = "red"
+
+# One counter per kind of change; the trailing space separates them.
+[git_status]
+style = "yellow"
+format = "([$conflicted$staged$modified$renamed$deleted$untracked$stashed$ahead_behind]($style))"
+conflicted = "=$count "
+staged = "+$count "
+modified = "!$count "
+renamed = "»$count "
+deleted = "✘$count "
+untracked = "?$count "
+stashed = "≡$count "
+ahead = "⇡$count "
+behind = "⇣$count "
+diverged = "⇡$ahead_count⇣$behind_count "
+
+# Right: what happened and with what.
+[status]
+disabled = false
+style = "red"
+symbol = "✗ "
+format = "[$symbol$common_meaning$signal_name$maybe_int]($style)  "
+map_symbol = false
+
+[cmd_duration]
+min_time = 3000
+style = "yellow"
+format = "[ $duration]($style)  "
+
+[jobs]
+symbol = " "
+style = "cyan"
+format = "[$symbol$number]($style)  "
+
+[python]
+symbol = " "
+style = "yellow"
+format = "[$symbol$version( \\($virtualenv\\))]($style)  "
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "[$symbol$version]($style)  "
+
+[rust]
+symbol = " "
+style = "red"
+format = "[$symbol$version]($style)  "
+
+[golang]
+symbol = " "
+style = "cyan"
+format = "[$symbol$version]($style)  "
+
+[lua]
+symbol = " "
+style = "blue"
+format = "[$symbol$version]($style)  "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "bright-black"
+format = "[ $time]($style)"
+
+[character]
+success_symbol = "[❯](green)"
+error_symbol = "[❯](red)"

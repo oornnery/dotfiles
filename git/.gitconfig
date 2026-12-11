@@ -1,0 +1,37 @@
+[user]
+	name = Fabio Souza
+	email = dev@fabiohcsouza.dev
+[init]
+	defaultBranch = main
+[core]
+	editor = helix
+	quotepath = false
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = ansi   # terminal colors, so it follows the theme
+[diff]
+	colorMoved = default
+[merge]
+	conflictStyle = zdiff3
+[fetch]
+	prune = true
+[pull]
+	ff = only
+[push]
+	autoSetupRemote = true
+[alias]
+	st = status
+	co = checkout
+	br = branch
+	cm = commit
+	lg = log --oneline --graph --decorate
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential

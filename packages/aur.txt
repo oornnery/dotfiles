@@ -1,19 +1,7 @@
-# aur packages, saved 2026-11-17 from DESKTOP-T8DL9CB
-calcure
-circumflex-bin
-dekit-bin
-dooit-bin
-eilmeldung-bin
+# AUR: paru -S --needed $(sed 's/#.*//' packages/aur.txt)
+
+zsh-antidote      # zsh plugin manager (plugins in ~/.zsh_plugins.txt)
 herdr-bin
-lazyjournal-bin
-lazysql-bin
-lazyssh-bin
-lsp-ai
-nb
-oxker-bin
-pacsea-bin
-paru
-paru-debug
-pay-respects-bin
 pet-bin
-posting
+pay-respects-bin
+pacsea-bin

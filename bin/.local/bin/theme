@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# theme: switch the colors of the terminal, editors and desktop.
+#
+#   theme           pick one with fzf
+#   theme <name>    switch to <name>
+#   theme -l        list the themes
+#
+# A theme is one file, ~/.config/themes/<name>/colors.toml, in the format Omarchy
+# uses (so any of its themes can be copied in). Each template in
+# ~/.config/themes/templates/ is filled in with those colors, {{ red }} becoming
+# "#f38ba8" and {{ red_strip }} "f38ba8", and saved without the .tpl in
+# ~/.local/state/theme/, where the apps read it.
+set -euo pipefail
+
+themes=${XDG_CONFIG_HOME:-$HOME/.config}/themes
+out=${XDG_STATE_HOME:-$HOME/.local/state}/theme
+
+list() {
+    for file in "$themes"/*/colors.toml; do
+        file=${file%/colors.toml}
+        echo "${file##*/}"
+    done
+}
+
+case ${1:-} in
+    -l|--list) list; exit ;;
+    -h|--help) sed -n '2,12p' "$0" | cut -c3-; exit ;;
+    '') name=$(list | fzf --prompt='theme> ' --height=40%) ;;
+    *) name=$1 ;;
+esac
+colors=$themes/$name/colors.toml
+[ -r "$colors" ] || { echo "theme: no theme '$name' (theme -l lists them)" >&2; exit 1; }
+
+# One sed rule per `key = "value"` line: {{ key }} -> value, and {{ key_strip }}
+# -> value without the '#'. The defaults come after the theme, so a key the
+# theme sets wins: its rule replaces the {{ key }} first.
+rules=$(
+    { cat "$colors"; printf '%s\n' "name = \"$name\"" 'helix = "base16_terminal"' 'nvim = ""'; } |
+    sed -nE 'h
+        s/^([a-z0-9_]+)[[:space:]]*=[[:space:]]*"([^"]*)".*/s|{{ \1 }}|\2|g/p
+        g
+        s/^([a-z0-9_]+)[[:space:]]*=[[:space:]]*"#?([^"]*)".*/s|{{ \1_strip }}|\2|g/p'
+)
+
+mkdir -p "$out"
+for template in "$themes"/templates/*.tpl; do
+    file=${template##*/}
+    sed "$rules" "$template" > "$out/${file%.tpl}"
+done
+echo "$name" > "$out/name"
+
+# Helix and Zellij look for themes in their own folders: link the results there.
+mkdir -p "$HOME/.config/helix/themes" "$HOME/.config/zellij/themes"
+ln -sfn "$out/helix.toml" "$HOME/.config/helix/themes/current.toml"
+ln -sfn "$out/zellij.kdl" "$HOME/.config/zellij/themes/current.kdl"
+
+# Tell the apps that are running. Each line does nothing when its app is not.
+pkill -USR1 -x helix || true   # Helix reloads its config
+pkill -USR1 -x nvim || true    # Neovim reloads the theme (see init.lua)
+# Alacritty reloads when its config changes; the colors are an import of it.
+touch "$HOME/.config/alacritty/alacritty.toml" 2>/dev/null || true
+
+echo "theme: $name"

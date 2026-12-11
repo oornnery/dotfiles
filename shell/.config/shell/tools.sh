@@ -1,0 +1,46 @@
+# ~/.config/shell/tools.sh
+# Tool integrations shared by zsh and bash. Each one is skipped when the tool is
+# not installed. Sourced last by ~/.zshrc and ~/.bashrc.
+
+if [ -n "${ZSH_VERSION:-}" ]; then _sh=zsh; else _sh=bash; fi
+_has() { command -v "$1" >/dev/null 2>&1; }
+
+# fzf: Ctrl-R history (atuin takes it below), Ctrl-T files, Alt-C folders, ** completion
+if _has fzf; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+    # Terminal colors only, so fzf follows the theme.
+    export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border --info=inline --color=16,hl:yellow,hl+:yellow,prompt:green,pointer:magenta,marker:magenta,border:bright-black'
+    export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
+    export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {}'"
+    eval "$(fzf --"$_sh")"
+fi
+
+# Tool versions per project (node, python...): mise
+_has mise && eval "$(mise activate "$_sh")"
+
+# Per-folder environments (.envrc)
+_has direnv && eval "$(direnv hook "$_sh")"
+
+# History search on Ctrl-R. Up/Down stay a plain prefix search.
+# In bash, atuin needs bash-preexec, which ~/.bashrc loads first.
+_has atuin && eval "$(atuin init "$_sh" --disable-up-arrow)"
+
+# Fix the last failed command: fuck
+_has pay-respects && eval "$(pay-respects "$_sh" --alias fuck --nocnf)"
+
+# Prompt: ~/.config/starship.toml
+_has starship && eval "$(starship init "$_sh")"
+
+# Smarter cd (z, zi). Keep last: in bash it hooks PROMPT_COMMAND.
+_has zoxide && eval "$(zoxide init "$_sh")"
+
+# fastfetch once per terminal: nested shells (zellij panes, `exec zsh`) inherit
+# the flag and stay quiet.
+if _has fastfetch && [ -z "${FASTFETCH_SHOWN:-}" ]; then
+    export FASTFETCH_SHOWN=1
+    fastfetch
+fi
+
+unset _sh

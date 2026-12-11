@@ -1,99 +1,22 @@
-# pacman packages, saved 2026-12-09 from DESKTOP-T8DL9CB
-7zip
-arch-audit
-atuin
-base
-base-devel
-bash-language-server
-bat
-bind
-blender
-btop
-clang
-cloudflared
-cmake
-direnv
-distrobox
-docker
-docker-buildx
-docker-compose
-duf
-dust
-eza
-fastfetch
-fd
-fx
-fzf
-git
-git-delta
-github-cli
-glow
-godot
-gum
-helix
-htmlq
-hyperfine
-jless
-jq
-lazydocker
-lazygit
-man-db
-man-pages
-marksman
-mise
-mpv
-ncdu
-neovim
-nspr
-nss
-openssh
-pacman-contrib
-pkgfile
-presenterm
-procs
-restic
-ripgrep
-rsync
-ruff
-rust
-sd
-serie
-shellcheck
-shfmt
-spotify-player
-stow
-sudo
-swig
-systemctl-tui
-tabiew
-taplo-cli
-task
-taskwarrior-tui
-tealdeer
-television
-termshark
-tmux
-tokei
-tree
-trippy
-ttf-firacode-nerd
-ttyper
-unzip
-uv
-vim
-vulkan-dzn
-vulkan-swrast
-wget
-whois
-wl-clipboard
-xh
-xmlstarlet
-yaml-language-server
-yazi
-yq
-yt-dlp
-zellij
-zip
-zk
-zoxide
-zsh
+# Official repos: sudo pacman -S --needed $(sed 's/#.*//' packages/pacman.txt)
+
+# Base and shell
+base base-devel openssh man-db man-pages pacman-contrib stow git
+zsh zsh-completions bash-completion bash-preexec starship
+
+# CLI
+atuin bat eza fd fzf ripgrep zoxide direnv gum jq yq xh tree unzip zip wget
+wl-clipboard chafa tealdeer
+
+# TUI
+helix neovim vim zellij yazi television lazygit lazydocker btop glow mpv ncdu fastfetch
+
+# Dev
+git-delta github-cli docker docker-buildx docker-compose distrobox mise uv rust
+ruff ty shellcheck shfmt hyperfine tokei tree-sitter-cli
+
+# Language servers
+bash-language-server lua-language-server marksman taplo-cli yaml-language-server
+
+# Terminal and fonts
+alacritty ttf-firacode-nerd

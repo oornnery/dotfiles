@@ -1,0 +1,20 @@
+// Zellij with its own keys and modes; the bar at the bottom shows them.
+// Added on top: Alt e (yazi) and Alt g (lazygit) as floating panes.
+// The theme "current" is written by `theme` (~/.config/zellij/themes/).
+theme "current"
+simplified_ui true          // no arrow glyphs in the bars
+show_startup_tips false
+show_release_notes false
+copy_on_select true
+
+keybinds {
+    shared_except "locked" {
+        // Zellij hands down an old $PWD and yazi believes it; `cd .` sets it right.
+        bind "Alt e" {
+            Run "sh" "-c" "cd . && exec yazi" { floating true; close_on_exit true; name "yazi"; }
+        }
+        bind "Alt g" {
+            Run "lazygit" { floating true; close_on_exit true; name "lazygit"; }
+        }
+    }
+}

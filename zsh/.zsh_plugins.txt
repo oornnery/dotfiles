@@ -1,0 +1,5 @@
+# zsh plugins, loaded by antidote from ~/.zshrc (`antidote update` updates them).
+# Order matters: fzf-tab after compinit (done in .zshrc), syntax highlighting last.
+Aloxaf/fzf-tab
+zsh-users/zsh-autosuggestions
+zsh-users/zsh-syntax-highlighting
