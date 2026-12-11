@@ -58,8 +58,8 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
 | others | `atuin`, `bat`, `fastfetch`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
-Not linked: `packages/` (the package lists), `docs/` and `extensions/` (the
-Vicinae extension, built by `install.sh`).
+Not linked: `packages/` (the pacman, AUR and Vicinae store lists), `docs/` and
+`extensions/` (the Vicinae extension, built by `install.sh`).
 
 `.stowrc` links file by file (`--no-folding`): the folders in `$HOME` stay real,
 so what the apps write next to their config never lands in the repo.

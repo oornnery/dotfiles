@@ -30,7 +30,7 @@ bind("SUPER + E", "Files (yazi)", terminal .. " -e yazi")
 bind("SUPER + SHIFT + E", "Files (COSMIC Files)", "cosmic-files")
 bind("SUPER + SHIFT + T", "System monitor (btop)", tui("btop"))
 bind("SUPER + SHIFT + A", "Audio (wiremix)", tui("wiremix"))
-bind("SUPER + SHIFT + W", "Wi-Fi (impala)", tui("impala"))
+bind("SUPER + SHIFT + W", "Wi-Fi (nmtui)", tui("nmtui"))
 bind("SUPER + SHIFT + D", "Bluetooth (bluetui)", tui("bluetui"))
 
 -- Menus (Vicinae) ----------------------------------------------------------------

@@ -26,10 +26,10 @@ error at the top of the screen. `Super+Return` (terminal) always works.
 | `Super+Shift+E` | Files (COSMIC Files) |
 | `Super+Shift+T` | System monitor (btop) |
 | `Super+Shift+A` | Audio (wiremix) |
-| `Super+Shift+W` | Wi-Fi (impala) |
+| `Super+Shift+W` | Wi-Fi (nmtui) |
 | `Super+Shift+D` | Bluetooth (bluetui) |
 
-btop, wiremix, impala and bluetui open in a floating terminal in the middle of
+btop, wiremix, nmtui and bluetui open in a floating terminal in the middle of
 the screen (class `TUI.float`, see `rules.lua`).
 
 ## Launcher (Vicinae)
@@ -51,6 +51,34 @@ Also built in: file search, window switcher, media controls, notes, snippets
 of its own and the Raycast store. The repo's settings are in
 `vicinae/.config/vicinae/dotfiles.jsonc`; the docs, keys and snippets commands
 are the extension in `extensions/dotfiles/`.
+
+## Vicinae extensions
+
+From the [Vicinae store](https://www.vicinae.com/extensions), listed in
+`packages/vicinae.txt` and installed by `./install.sh vicinae`. Type their name
+in `Super+Space`:
+
+| Type | For |
+| ---- | --- |
+| Search Arch packages | The repos and the AUR |
+| Check Pacman for Updates | What `pacman -Syu` would bring |
+| Services | systemd services: start, stop, logs |
+| Process Manager, Kill Process | Find and kill processes |
+| Kill Port | Kill what listens on a port |
+| Caffeinate, Decaffeinate | Keep the machine awake (hypridle waits) |
+| Scan Wifi Networks | Wi-Fi, through NetworkManager |
+| Devices, Scan | Bluetooth |
+| Output Devices, Input Devices | Pick the speaker or microphone |
+| Monitor Settings | Screens in Hyprland |
+| Search Bookmarks, Search History, Search Tabs | Helium |
+| recent directories | The folders zoxide knows |
+| SSH | The hosts of `~/.ssh/config` |
+| Mise | Tools installed with mise |
+| IT Tools | Converters, encoders, generators |
+| Search NerdFont Icons | Icons to copy |
+
+To add one: its `author/name` (on the store page) in `packages/vicinae.txt`,
+then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 
 ## Windows
 
@@ -126,7 +154,7 @@ A click opens the matching tool:
 | Click on | Opens |
 | -------- | ----- |
 | CPU | btop |
-| Network | impala (Wi-Fi) |
+| Network | nmtui (Wi-Fi) |
 | Bluetooth | bluetui |
 | Volume | wiremix (right click mutes) |
 | Power | the power menu |

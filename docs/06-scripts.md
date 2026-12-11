@@ -15,7 +15,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | `packages` | Installs `packages/pacman.txt` with pacman and `packages/aur.txt` with paru |
 | `links` | Links every package into `$HOME` with stow |
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
-| `vicinae` | Makes Vicinae read the repo's settings; builds the extension |
+| `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt` |
 | `shell` | Makes zsh the login shell |
 | `docker` | Starts docker and adds you to its group |
 

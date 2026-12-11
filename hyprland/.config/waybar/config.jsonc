@@ -2,7 +2,7 @@
 // Reference: https://github.com/Alexays/Waybar/wiki
 //
 // A click on network, bluetooth or volume opens its TUI in a floating
-// terminal (impala, bluetui, wiremix). After a change: `pkill -USR2 waybar`.
+// terminal (nmtui, bluetui, wiremix). After a change: `pkill -USR2 waybar`.
 {
   "layer": "top",
   "position": "top",
@@ -46,7 +46,7 @@
     "format-disconnected": "󰤮",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
     "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
-    "on-click": "alacritty --class TUI.float -e impala"
+    "on-click": "alacritty --class TUI.float -e nmtui"
   },
 
   "bluetooth": {

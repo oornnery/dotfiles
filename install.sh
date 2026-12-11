@@ -52,6 +52,21 @@ vicinae() {
     fi
     # The extension with the docs, the keys and the snippets (Super+F1, Super+/).
     (cd extensions/dotfiles && npm install --no-audit --no-fund && npm run build)
+
+    # Store extensions (packages/vicinae.txt), the way Vicinae's store installs
+    # them: the zip unpacked into extensions/store.vicinae.<name>. The ones
+    # already there are skipped; Vicinae updates them itself.
+    local dir=${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/extensions ext target zip
+    zip=$(mktemp)
+    for ext in $(names vicinae.txt); do
+        target=$dir/store.vicinae.${ext#*/}
+        [ -d "$target" ] && continue
+        echo "vicinae: installing $ext"
+        curl -fsSL "https://api.vicinae.com/v1/store/$ext/download" -o "$zip"
+        mkdir -p "$target"
+        bsdtar -xf "$zip" --strip-components 1 -C "$target" || { rm -rf "$target"; return 1; }
+    done
+    rm -f "$zip"
 }
 
 shell() {

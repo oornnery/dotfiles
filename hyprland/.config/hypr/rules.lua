@@ -10,7 +10,7 @@ hl.window_rule({
   no_focus = true,
 })
 
--- Small terminal apps (btop, wiremix, impala, bluetui) float in the middle.
+-- Small terminal apps (btop, wiremix, nmtui, bluetui) float in the middle.
 -- The keys start them as `alacritty --class TUI.float -e <app>`.
 hl.window_rule({ match = { class = "^TUI\\.float$" }, float = true, center = true, size = { 1000, 640 } })
 

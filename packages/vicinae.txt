@@ -1,0 +1,24 @@
+# Vicinae store extensions: ./install.sh vicinae downloads the ones missing.
+# Browse the rest at https://www.vicinae.com/extensions, or "Store" in Vicinae.
+
+# System
+rithvikvibhu/arch-packages          # search the repos and the AUR
+sovereign/pacman-updates            # packages with an update (checkupdates)
+knoopx/systemd                      # start, stop and read the logs of services
+leonkohli/process-manager           # find and kill processes
+luggapugga/port-killer              # kill what listens on a port
+tiagem/coffee                       # keep the machine awake (hypridle waits)
+
+# Hardware
+dagimg-dot/wifi-commander           # Wi-Fi, through NetworkManager (nmcli)
+gelei/bluetooth                     # Bluetooth devices (bluez)
+rastsislaux/pulseaudio              # audio outputs and inputs (pactl)
+fredrikmwold/hyprland-monitors      # screens in Hyprland
+
+# Work
+adityazxxx/helium                   # Helium bookmarks, history and tabs
+c4n4m1/zoxide-recent-directories    # the folders zoxide knows
+leiserfg/ssh                        # the hosts of ~/.ssh/config
+fredrikmwold/mise                   # tools installed with mise
+nikbpetrov/it-tools                 # converters, encoders, generators
+fbosch/nerdfont-search              # Nerd Font icons, to copy
