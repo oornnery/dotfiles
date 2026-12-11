@@ -7,6 +7,7 @@ zsh zsh-completions bash-completion bash-preexec starship
 # CLI
 atuin bat eza fd fzf ripgrep zoxide direnv gum jq yq xh tree unzip zip wget
 wl-clipboard chafa tealdeer
+7zip poppler            # archives and PDFs: extract, yazi previews
 
 # TUI
 helix neovim vim zellij yazi television lazygit lazydocker btop glow mpv ncdu fastfetch
@@ -18,5 +19,8 @@ ruff ty shellcheck shfmt hyperfine tokei tree-sitter-cli
 # Language servers
 bash-language-server lua-language-server marksman taplo-cli yaml-language-server
 
+# AI (claude-code is in the AUR)
+opencode
+
 # Terminal and fonts
-alacritty ttf-firacode-nerd
+alacritty ttf-firacode-nerd noto-fonts-emoji

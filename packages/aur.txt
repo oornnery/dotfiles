@@ -1,6 +1,7 @@
 # AUR: paru -S --needed $(sed 's/#.*//' packages/aur.txt)
 
 zsh-antidote      # zsh plugin manager (plugins in ~/.zsh_plugins.txt)
+claude-code
 herdr-bin
 pet-bin
 pay-respects-bin

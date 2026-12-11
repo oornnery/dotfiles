@@ -17,7 +17,6 @@ _path_add() {
     case ":$PATH:" in *":$1:"*) ;; *) PATH="$1:$PATH" ;; esac
 }
 _path_add "$HOME/.cargo/bin"
-_path_add "$HOME/.opencode/bin"
 _path_add "$XDG_DATA_HOME/mise/shims"   # mise tools for editors and scripts too
 _path_add "$HOME/.local/bin"
 unset -f _path_add
