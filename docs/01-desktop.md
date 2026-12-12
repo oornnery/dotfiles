@@ -216,8 +216,8 @@ Sources, and switch with the "Switch keyboard language input source" shortcut.
 
 ## Monitors
 
-`monitors.lua` gives every screen its preferred mode, placed automatically.
-`hyprctl monitors` lists the names; the file has examples for a fixed position,
+`monitors.lua` gives every screen its preferred mode, placed automatically, at
+scale 1 (1.25 or 1.5 make everything larger). `hyprctl monitors` lists the names; the file has examples for a fixed position,
 scale or refresh rate.
 
 ## COSMIC
