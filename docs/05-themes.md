@@ -11,8 +11,11 @@ theme tokyo-night   # switch to one
 theme -l            # list them
 ```
 
-`Super+Ctrl+T` picks one in Vicinae. The themes: catppuccin, catppuccin-latte
-(light), tokyo-night, kanagawa, gruvbox, rose-pine, nord, everforest.
+`Super+Ctrl+T` picks one in Vicinae. The themes are Omarchy's 24:
+
+| Dark | Light |
+| ---- | ----- |
+| anduril-bluechip, catppuccin, ethereal, everforest, gruvbox, hackerman, jade-horse, kanagawa, last-horizon, lumon, matte-black, miasma, nord, retro-82, ristretto, solitude, starship, tokyo-night, vantablack | catppuccin-latte, flexoki-light, lupine, rose-pine, white |
 
 ## What changes
 
@@ -31,7 +34,9 @@ Neovim builds a theme from the palette (mini.base16).
 
 A theme is one file: `themes/.config/themes/<name>/colors.toml`, in the format
 of [Omarchy](https://github.com/basecamp/omarchy/tree/master/themes), so any of
-its themes can be copied in. Then `theme <name>`.
+its themes can be copied in (the ones of its community too: each is a repo with
+a `colors.toml`). Then `theme <name>`. A theme without `orange` or `brown` gets
+them from `yellow`.
 
 ## How it works
 

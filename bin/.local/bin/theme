@@ -46,11 +46,18 @@ esac
 colors=$themes/$name/colors.toml
 [ -r "$colors" ] || { echo "theme: no theme '$name' (theme -l lists them)" >&2; exit 1; }
 
+# A color some themes leave out (Omarchy's older ones have no orange or brown)
+# comes from a close one.
+value() { sed -nE "/^$1[[:space:]]*=/{s/^[^\"]*\"([^\"]*)\".*/\1/p;q}" "$colors"; }
+orange=$(value orange); orange=${orange:-$(value yellow)}
+brown=$(value brown); brown=${brown:-$orange}
+
 # One sed rule per `key = "value"` line: {{ key }} -> value, and {{ key_strip }}
 # -> value without the '#'. The defaults come after the theme, so a key the
 # theme sets wins: its rule replaces the {{ key }} first.
 rules=$(
-    { cat "$colors"; printf '%s\n' "name = \"$name\"" 'helix = "base16_terminal"' 'nvim = ""'; } |
+    { cat "$colors"; printf '%s\n' "name = \"$name\"" 'helix = "base16_terminal"' 'nvim = ""' \
+        "orange = \"$orange\"" "brown = \"$brown\""; } |
     sed -nE 'h
         s/^([a-z0-9_]+)[[:space:]]*=[[:space:]]*"([^"]*)".*/s|{{ \1 }}|\2|g/p
         g
