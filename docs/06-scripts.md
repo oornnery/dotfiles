@@ -89,14 +89,32 @@ setup/test.sh desktop          # plain Arch, install.sh as on the PC (a few GB)
 setup/test.sh wsl links theme  # only these install.sh steps
 ```
 
-The quick ones: shellcheck on the scripts, zsh reads its files, the scripts in
-`.local/bin` are executable, the TOML and JSON parse, the links in the docs
-lead somewhere, `install.sh links` works for the desktop and for WSL with no
-broken link, every theme fills every template, the Hyprland config loads with
-every key described and none bound twice (with `lua`, or Neovim's), and every
-theme gives Claude Desktop its look. The containers (podman or docker) run the real
-install and then check the packages, the links, that zsh and bash start without
-errors, `update` and the theme. Their logs: `~/.cache/dotfiles-test/`.
+The quick ones read every file without running it, then try the links and
+the themes in a temporary home:
+
+| Check | With |
+| --- | --- |
+| the shell scripts | `shellcheck`, and `zsh -n` on the zsh and shell files |
+| the scripts in `.local/bin` are executable | |
+| the TOML, JSON, JSONC, YAML and Lua files parse | `python3` (`python-yaml` for YAML), `luac` |
+| the Noctalia plugin: each `require` is a file, the Luau compiles | `luau-compile` |
+| zellij takes its config and layouts | `zellij setup --check` |
+| the GitHub workflows | `actionlint` |
+| the links in the docs lead somewhere | |
+| `install.sh links` for the desktop and for WSL, no broken link | `stow` |
+| every theme fills every template, and what it writes parses | |
+| the Hyprland config loads, every key described, none bound twice | `lua`, or Neovim's |
+| Noctalia takes its config, the theme's file and the plugin | `noctalia config validate`, `noctalia plugins lint` |
+| every theme gives Claude Desktop its look | `node` |
+
+A check whose tool is not installed is skipped, in yellow. The containers
+(podman or docker) run the real install and then check the packages, the
+links, that zsh and bash start without errors, `update` and the theme. Their
+logs: `~/.cache/dotfiles-test/`.
+
+GitHub runs the quick ones on every push (`.github/workflows/test.yml`), in an
+Arch container with all of those tools: there a skipped check fails, so a tool
+missing from the workflow's list shows.
 
 ## update
 

@@ -1,0 +1,26 @@
+# The repo's quick checks (setup/test.sh) on Arch, with the tools they use: there
+# a check that would be skipped fails. The container checks (wsl, desktop) stay
+# on the PC: they install a few GB.
+name: test
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 10
+    steps:
+      - name: The tools the checks use
+        run: >
+          pacman -Syu --noconfirm --needed
+          git stow shellcheck zsh python python-yaml lua luau nodejs
+          zellij noctalia actionlint
+      - uses: actions/checkout@v7
+      - name: The checks
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          setup/test.sh
