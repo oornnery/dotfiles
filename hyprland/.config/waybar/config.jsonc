@@ -1,14 +1,15 @@
 // ~/.config/waybar/config.jsonc: the top bar.
 // Reference: https://github.com/Alexays/Waybar/wiki
 //
-// Blocks, from left to right: the menu, workspaces, the player; the clock; then
-// the tray (hover the arrow), the tools (updates, screenshot, clipboard, focus
+// From left to right: the menu, workspaces, the player; the clock; then the
+// tray (hover the arrow), the tools (updates, screenshot, clipboard, focus
 // timer, keep awake), CPU and memory, network and Bluetooth, volume and
 // brightness (hover: a slider), keyboard layout, power profile and battery,
-// the notifications, the power button. Hovering shows details. What has nothing to show
-// hides (no player, no updates, no backlight on a desktop).
+// the notifications, the power button. Each module is a button; the groups
+// below keep theirs together. Hovering shows details. What has nothing to
+// show hides (no player, no updates, no backlight on a desktop).
 //
-// Clicks: a click opens the block's menu, a right click its app or its quick
+// Clicks: a click opens the module's menu, a right click its app or its quick
 // action (waybar cannot tell Alt+click apart). The menus are waybar's own:
 // each is a file in menus/, and "menu-actions" here says what each item runs
 // (through sh -c). What takes more than one command is in `bar`
@@ -23,7 +24,7 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 32,
+  "height": 28,
   "spacing": 0,
   "reload_style_on_change": true,
   "include": ["~/.config/waybar/icons.jsonc"],
@@ -154,7 +155,7 @@
     "format": "󰅁",
     "tooltip-format": "Apps in the background"
   },
-  "tray": { "icon-size": 15, "spacing": 10 },
+  "tray": { "icon-size": 16, "spacing": 8 },
 
   "group/status": {
     "orientation": "inherit",

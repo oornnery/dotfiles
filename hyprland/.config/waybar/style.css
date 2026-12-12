@@ -4,9 +4,13 @@
  * the font (`theme font`) and the corners (`theme shape`: round, soft or
  * square). This file has the rest.
  *
- * Each block of the bar sits on @surface: the groups of the config (#status,
- * #system...) and the modules on their own (clock, player). Inside a group
- * every module has the same padding, so they line up. */
+ * Every module is a plain button: no background until the mouse is on it.
+ * The groups of the config (#status, #system...) only keep their modules
+ * together, with a gap between groups.
+ *
+ * The sizes are the same as in swaync, swayosd and the lock screen
+ * (docs/05-themes.md, "The sizes"): 4px between things, 8px inside them, a
+ * line of 1px, text of 13px, sliders of 4px. */
 
 @import "theme.css";
 
@@ -24,25 +28,25 @@ window#waybar {
   color: @foreground;
 }
 
-tooltip {
+/* The tooltips and the menus (a click on a module): the background and a
+ * line of the accent, like the notifications, their center and the pop-up. */
+tooltip,
+menu {
   background: @background;
   border: 1px solid @accent;
 }
 
 tooltip label {
   color: @foreground;
-  padding: 2px 4px;
+  padding: 4px 8px;
 }
 
-/* The menus (a click on a block) */
 menu {
-  background: @background;
-  border: 1px solid @accent;
-  padding: 6px;
+  padding: 4px;
 }
 
 menuitem {
-  padding: 6px 12px;
+  padding: 4px 8px;
   color: @foreground;
 }
 
@@ -56,22 +60,77 @@ menuitem:hover label {
 
 menu separator {
   min-height: 1px;
-  margin: 4px 6px;
+  margin: 4px 8px;
   background: @surface;
 }
 
-.modules-left {
-  margin-left: 6px;
+/* --- The buttons ---------------------------------------------------------- */
+
+/* Each module: 20px tall (the bar is 28), on @surface under the mouse. */
+#custom-launcher,
+#workspaces button,
+#mpris,
+#custom-player-prev,
+#custom-player-toggle,
+#custom-player-next,
+#custom-clock,
+#custom-expand,
+#tray,
+#custom-updates,
+#custom-screenshot,
+#custom-clipboard,
+#custom-pomodoro,
+#idle_inhibitor,
+#cpu,
+#memory,
+#network,
+#bluetooth,
+#pulseaudio,
+#backlight,
+#language,
+#custom-power-profile,
+#battery,
+#custom-notifications,
+#custom-power {
+  padding: 0 6px;
+  margin: 4px 0;
+  color: @foreground;
+  background: transparent;
 }
 
-.modules-right {
-  margin-right: 6px;
+#custom-launcher:hover,
+#workspaces button:hover,
+#mpris:hover,
+#custom-player-prev:hover,
+#custom-player-toggle:hover,
+#custom-player-next:hover,
+#custom-clock:hover,
+#custom-expand:hover,
+#custom-updates:hover,
+#custom-screenshot:hover,
+#custom-clipboard:hover,
+#custom-pomodoro:hover,
+#idle_inhibitor:hover,
+#cpu:hover,
+#memory:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#language:hover,
+#custom-power-profile:hover,
+#battery:hover,
+#custom-notifications:hover,
+#custom-power:hover {
+  background: @surface;
 }
 
-/* --- The blocks ----------------------------------------------------------- */
-
+/* 8px between the groups and the modules on their own, 4px at the ends of
+ * the bar. The player (its title and three buttons) counts as one. */
 #custom-launcher,
 #workspaces,
+#mpris,
+#custom-player-next,
 #custom-clock,
 #tray-expander,
 #status,
@@ -82,65 +141,23 @@ menu separator {
 #energy,
 #custom-notifications,
 #custom-power {
-  background: @surface;
-  margin: 4px 3px;
+  margin-left: 4px;
+  margin-right: 4px;
 }
 
-/* Modules on their own */
-#custom-launcher,
-#mpris,
-#custom-clock,
-#custom-notifications,
-#custom-power {
-  padding: 0 12px;
+#mpris {
+  margin-right: 0;
 }
 
-/* Modules inside a group: the group adds 5px at each end */
-#status,
-#system,
-#connect,
-#sound,
-#input,
-#energy,
-#tray-expander {
-  padding: 0 5px;
-}
-
-#custom-expand,
-#tray,
-#custom-screenshot,
-#custom-clipboard,
-#custom-pomodoro,
-#custom-updates,
-#idle_inhibitor,
-#cpu,
-#memory,
-#network,
-#bluetooth,
-#pulseaudio,
-#backlight,
-#language,
-#custom-power-profile,
-#battery {
-  padding: 0 6px;
+#custom-player-next {
+  margin-left: 0;
 }
 
 /* --- Left ----------------------------------------------------------------- */
 
 #custom-launcher {
   color: @accent;
-  font-size: 15px;
-}
-
-#workspaces {
-  padding: 0 3px;
-}
-
-#workspaces button {
-  padding: 0 8px;
-  margin: 3px 1px;
-  color: @foreground;
-  background: transparent;
+  font-size: 14px;
 }
 
 #workspaces button.empty {
@@ -157,45 +174,12 @@ menu separator {
   background: @red;
 }
 
-#workspaces button:hover {
-  background: alpha(@accent, 0.25);
-}
-
-/* The player: one pill of four pieces (title, previous, play/pause, next);
- * each hides with the others when no player is open. */
-#mpris,
-#custom-player-prev,
-#custom-player-toggle,
-#custom-player-next {
-  background: @surface;
-  margin: 4px 0;
-}
-
 #mpris {
   color: @green;
-  margin-left: 3px;
-  padding-right: 6px;
 }
 
 #mpris.paused {
   color: @muted;
-}
-
-#custom-player-prev,
-#custom-player-toggle,
-#custom-player-next {
-  padding: 0 7px;
-}
-
-#custom-player-next {
-  margin-right: 3px;
-  padding-right: 12px;
-}
-
-#custom-player-prev:hover,
-#custom-player-toggle:hover,
-#custom-player-next:hover {
-  color: @accent;
 }
 
 /* --- Center --------------------------------------------------------------- */
@@ -210,11 +194,6 @@ menu separator {
 
 #custom-expand {
   color: @muted;
-}
-
-#custom-screenshot:hover,
-#custom-clipboard:hover {
-  color: @accent;
 }
 
 #custom-pomodoro.focus {
@@ -233,9 +212,9 @@ menu separator {
   color: @yellow;
 }
 
-/* The bell, a block of its own next to the power button: in the accent while
- * there are notifications or the center is open, dim while do not disturb
- * holds them, in the text color with none. */
+/* The bell, next to the power button: in the accent while there are
+ * notifications or the center is open, dim while do not disturb holds them,
+ * in the text color with none. */
 #custom-notifications.notification,
 #custom-notifications.inhibited-notification,
 #custom-notifications.cc-open,
@@ -287,7 +266,7 @@ menu separator {
   color: @red;
 }
 
-/* The volume and brightness sliders (open on hover) */
+/* The volume and brightness sliders (open on hover): a line of 4px */
 #pulseaudio-slider,
 #backlight-slider {
   padding: 0 6px;
@@ -305,13 +284,13 @@ menu separator {
 
 #pulseaudio-slider trough,
 #backlight-slider trough {
-  min-width: 90px;
-  min-height: 6px;
+  min-width: 80px;
+  min-height: 4px;
   background: alpha(@foreground, 0.2);
 }
 
 #pulseaudio-slider highlight,
 #backlight-slider highlight {
-  min-height: 6px;
+  min-height: 4px;
   background: @accent;
 }

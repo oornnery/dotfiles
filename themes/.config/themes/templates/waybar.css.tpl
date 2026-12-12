@@ -20,38 +20,42 @@
   font-family: "{{ font }} Nerd Font Propo", "{{ font }} Nerd Font", sans-serif;
 }
 
-/* The corners (theme shape): the blocks of the bar, the hover, the menus */
+/* The corners (theme shape): the menus and tooltips take the full one, the
+ * buttons and the sliders inside the bar the small one. */
 tooltip,
-menu,
-#custom-launcher,
-#workspaces,
-#custom-clock,
-#tray-expander,
-#status,
-#system,
-#connect,
-#sound,
-#input,
-#energy,
-#custom-notifications,
-#custom-power {
+menu {
   border-radius: {{ radius }}px;
 }
 
 menuitem,
+#custom-launcher,
 #workspaces button,
+#mpris,
+#custom-player-prev,
+#custom-player-toggle,
+#custom-player-next,
+#custom-clock,
+#custom-expand,
+#tray,
+#custom-updates,
+#custom-screenshot,
+#custom-clipboard,
+#custom-pomodoro,
+#idle_inhibitor,
+#cpu,
+#memory,
+#network,
+#bluetooth,
+#pulseaudio,
+#backlight,
+#language,
+#custom-power-profile,
+#battery,
+#custom-notifications,
+#custom-power,
 #pulseaudio-slider trough,
 #pulseaudio-slider highlight,
 #backlight-slider trough,
 #backlight-slider highlight {
   border-radius: {{ radius_small }}px;
-}
-
-/* The player is one block of four pieces */
-#mpris {
-  border-radius: {{ radius }}px 0 0 {{ radius }}px;
-}
-
-#custom-player-next {
-  border-radius: 0 {{ radius }}px {{ radius }}px 0;
 }

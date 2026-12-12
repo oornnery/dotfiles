@@ -1,16 +1,18 @@
 /* ~/.config/swayosd/style.css: the volume, brightness and player pop-up.
  * The colors, the font and the corners are in theme.css, a link that `theme`
- * makes to ~/.local/state/theme/swayosd.css. */
+ * makes to ~/.local/state/theme/swayosd.css. The sizes are the bar's
+ * (docs/05-themes.md, "The sizes"): a line of 1px, 8px inside, text of 13px,
+ * a slider of 4px. */
 
 @import "theme.css";
 
 window#osd {
-  border: 2px solid @accent;
-  background: alpha(@background, 0.95);
+  border: 1px solid @accent;
+  background: @background;
 }
 
 #container {
-  margin: 14px 20px;
+  margin: 8px 12px;
 }
 
 image,
@@ -19,7 +21,7 @@ label {
 }
 
 label {
-  font-size: 12pt;
+  font-size: 13px;
   font-weight: bold;
 }
 
@@ -30,7 +32,7 @@ image:disabled {
 
 progressbar,
 segmentedprogress {
-  min-height: 6px;
+  min-height: 4px;
   background: transparent;
   border: none;
 }

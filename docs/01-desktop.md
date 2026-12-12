@@ -201,15 +201,17 @@ middle the clock; on the right the tray (the apps running in the background,
 closed behind the arrow: hovering opens it), the tools (updates, screenshot,
 clipboard, focus timer, keep the screen on), CPU · memory, network ·
 Bluetooth, volume · brightness, the keyboard layout, power profile · battery,
-the notifications (the bell) and the power button. What has nothing to show hides (no player, no
-updates, no backlight on a desktop). Hovering shows details.
+the notifications (the bell) and the power button. Each is a plain button that
+lights up under the mouse, in groups with a gap between them. What has nothing
+to show hides (no player, no updates, no backlight on a desktop). Hovering
+shows details.
 
-A click opens the block's own menu, with everything it can do; a right click
+A click opens the module's own menu, with everything it can do; a right click
 opens its app outside the bar, or does its quick thing (waybar cannot tell
 Alt+click apart):
 
-| Block | Click: the menu | Right click |
-| ----- | --------------- | ----------- |
+| Module | Click: the menu | Right click |
+| ------ | --------------- | ----------- |
 | Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, shape, font, icons · dark/light · wallpaper · night light) · keys, docs, snippets, update · settings, reload the desktop | Vicinae (`Super+R`) |
 | Clock | calendar, the next 7 days, to-dos, copy the date, the time, or both, settings | calcurse |
 | Updates | (a click updates; hover lists them) | |

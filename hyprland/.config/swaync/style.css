@@ -1,10 +1,14 @@
 /* ~/.config/swaync/style.css: the notifications and the notification center,
  * in the style of the bar: the pop-ups and the center like its menus (the
- * background, a thin line of the accent), the blocks inside on @surface, the
- * hover in the accent. swaync reads this file instead of its own, so its own
- * comes first. theme.css (from `theme`) has the colors (@background,
- * @surface, @accent...), the font and the corners (var(--border-radius),
- * var(--radius-small)). After a change: `dots reload swaync`. */
+ * background, a line of the accent), inside them plain rows, buttons on
+ * @surface and the notifications as cards on @surface. swaync reads this file
+ * instead of its own, so its own comes first. theme.css (from `theme`) has the
+ * colors (@background, @surface, @accent...), the font and the corners
+ * (var(--border-radius) outside, var(--radius-small) inside).
+ *
+ * The sizes are the bar's (docs/05-themes.md, "The sizes"): 4px between
+ * things, 8px inside them, a line of 1px, text of 13px (12px for the time and
+ * the artist), sliders of 4px. After a change: `dots reload swaync`. */
 @import url("file:///etc/xdg/swaync/style.css");
 @import url("theme.css");
 
@@ -15,14 +19,15 @@
 }
 
 :root {
-  --notification-icon-size: 40px;
-  --notification-group-icon-size: 24px;
-  --mpris-album-art-icon-size: 56px;
+  --notification-icon-size: 32px;
+  --notification-group-icon-size: 20px;
+  --mpris-album-art-icon-size: 48px;
   --mpris-album-art-overlay: alpha(@background, 0.7);
 }
 
 /* --- The pop-ups: like the bar's menus ------------------------------------ */
 
+/* 8px from the edge of the screen, 8px between two */
 .floating-notifications .notification-row .notification-background {
   padding: 4px 8px;
 }
@@ -42,8 +47,8 @@
 /* --- What a notification has ---------------------------------------------- */
 
 .notification-row .notification-background .notification .notification-default-action {
-  padding: 6px;
-  border-radius: var(--border-radius);
+  padding: 8px;
+  border-radius: var(--radius-small);
 }
 
 .notification-row .notification-background .notification .notification-default-action:hover,
@@ -66,14 +71,19 @@
   color: @muted;
 }
 
+.notification-row .notification-background .notification .notification-action {
+  margin: 0 4px 4px;
+}
+
 .notification-row .notification-background .notification .notification-action > button {
   background: @surface;
   border: none;
   border-radius: var(--radius-small);
+  min-height: 24px;
 }
 
 .close-button {
-  margin: 6px 6px 0 0;
+  margin: 8px 8px 0 0;
   min-width: 20px;
   min-height: 20px;
   border-radius: var(--radius-small);
@@ -85,18 +95,18 @@
 }
 
 progressbar trough {
-  min-height: 6px;
+  min-height: 4px;
   background: alpha(@foreground, 0.2);
   border-radius: var(--radius-small);
 }
 
 progressbar progress {
-  min-height: 6px;
+  min-height: 4px;
   background: @accent;
   border-radius: var(--radius-small);
 }
 
-/* --- The center: a menu of the bar, with blocks inside --------------------- */
+/* --- The center: a menu of the bar ---------------------------------------- */
 
 .control-center {
   background: @background;
@@ -105,22 +115,16 @@ progressbar progress {
   padding: 4px;
 }
 
-/* Each widget is a block, like the blocks of the bar. */
+/* Each widget is a plain row: only its buttons and cards have a background. */
 .widget {
-  background: @surface;
-  margin: 4px;
-  padding: 6px 8px;
-  border-radius: var(--border-radius);
-}
-
-/* The list is not a block itself: each notification in it is one. */
-.widget-notifications {
   background: transparent;
-  padding: 0;
+  margin: 0;
+  padding: 4px;
+  border-radius: 0;
 }
 
 .control-center .control-center-list .notification-row .notification-background {
-  padding: 4px;
+  padding: 2px 4px;
 }
 
 .control-center .control-center-list .notification {
@@ -131,6 +135,11 @@ progressbar progress {
 .notification-group.collapsed .notification-row .notification {
   background: @surface;
   border: none;
+  border-radius: var(--radius-small);
+}
+
+.control-center .control-center-list .notification-row .notification-background .notification.critical {
+  border: 1px solid @red;
 }
 
 .notification-group .notification-group-headers,
@@ -143,13 +152,13 @@ progressbar progress {
   opacity: 1;
 }
 
-/* The buttons: plain, the accent on hover, as the bar's menu items. */
+/* The buttons: on @surface, the accent on hover or when on. */
 .control-center button {
-  background: transparent;
+  background: @surface;
   color: @foreground;
   border: none;
   border-radius: var(--radius-small);
-  min-height: 28px;
+  min-height: 24px;
 }
 
 .control-center button:hover,
@@ -158,12 +167,28 @@ progressbar progress {
   color: @background;
 }
 
-.widget-buttons-grid flowboxchild > button {
-  min-height: 34px;
-  font-size: 16px;
+/* The quick toggles: six in a row, 32px tall */
+.widget-buttons-grid {
+  padding: 4px;
 }
 
-/* The title ("Notifications", "Clear all") and do not disturb. */
+.widget-buttons-grid flowboxchild {
+  padding: 0 2px;
+}
+
+.widget-buttons-grid flowboxchild > button {
+  min-height: 32px;
+  padding: 0;
+  font-size: 15px;
+}
+
+/* The title ("Notifications", "Clear all") and do not disturb: a label on
+ * the left, a small button or a switch on the right. */
+.widget-title,
+.widget-dnd {
+  padding: 4px 8px;
+}
+
 .widget-title > label,
 .widget-dnd label {
   font-size: 13px;
@@ -172,12 +197,13 @@ progressbar progress {
 }
 
 .widget-title > button {
-  padding: 0 10px;
+  font-size: 12px;
+  padding: 0 8px;
   margin: 0;
 }
 
 .widget-dnd switch {
-  background: @selection;
+  background: @surface;
   border: none;
   border-radius: var(--radius-small);
   margin: 0;
@@ -194,14 +220,22 @@ progressbar progress {
 }
 
 /* The volume: the bar's slider, a line of the accent. */
+.widget-volume {
+  padding: 4px 8px;
+}
+
+.widget-volume > box > label {
+  margin-right: 8px;
+}
+
 .widget-volume scale trough {
-  min-height: 6px;
+  min-height: 4px;
   background: alpha(@foreground, 0.2);
   border-radius: var(--radius-small);
 }
 
 .widget-volume scale highlight {
-  min-height: 6px;
+  min-height: 4px;
   background: @accent;
   border-radius: var(--radius-small);
 }
@@ -209,25 +243,20 @@ progressbar progress {
 .widget-volume scale slider {
   min-width: 12px;
   min-height: 12px;
-  margin: -3px 0;
+  margin: -4px 0;
   background: @foreground;
   border: none;
   border-radius: var(--radius-small);
 }
 
-.widget-volume > box > label {
-  margin-right: 6px;
-}
-
-/* The player */
+/* The player: a card, like a notification */
 .widget-mpris {
-  background: transparent;
-  padding: 0;
+  padding: 4px;
 }
 
 .widget-mpris .widget-mpris-player {
-  margin: 0 4px;
-  border-radius: var(--border-radius);
+  margin: 0;
+  border-radius: var(--radius-small);
   box-shadow: none;
 }
 
@@ -243,4 +272,14 @@ progressbar progress {
 .widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
   font-size: 12px;
   color: @muted;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button {
+  background: transparent;
+  color: @foreground;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button:hover {
+  background: @accent;
+  color: @background;
 }
