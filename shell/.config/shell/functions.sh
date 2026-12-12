@@ -66,3 +66,9 @@ dev() {
 prev() {
     pet new "$(fc -ln -1 | sed 's/^[[:space:]]*//')"
 }
+
+# sudo-unlock [user]: unlock sudo after too many wrong passwords (pam_faillock
+# locks the account for 10 minutes after 3 failures)
+sudo-unlock() {
+    sudo faillock --user "${1:-$USER}" --reset
+}

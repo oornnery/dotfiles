@@ -41,8 +41,10 @@ panes instead. What you were typing waits and comes back after.
 | `ls` `ll` `la` `lt` | eza: list, long with git, all, tree |
 | `b` | bat |
 | `hx` `v` | helix, nvim |
-| `g` `gs` `ga` `gc` `gcm` | git, status, add, commit, commit -m |
-| `gsw` `gb` `gd` `gds` | switch, branch, diff, diff --staged |
+| `g` `gs` `ga` `gaa` | git, status, add, add --all |
+| `gc` `gcm` `gca` | commit, commit -m, commit --amend |
+| `gsw` `gco` `gb` | switch, checkout, branch |
+| `gd` `gds` | diff, diff --staged |
 | `gl` `gp` `gpl` | log graph, push, pull --ff-only |
 | `lg` | lazygit |
 | `d` `dc` `dcu` `dcd` `dcl` `dps` | docker, compose, up -d, down, logs, ps |
@@ -62,6 +64,7 @@ panes instead. What you were typing waits and comes back after.
 | `extract <file>` | Unpack any archive |
 | `bak <file>` | Copy with the date, next to the original |
 | `prev` | Save the last command as a pet snippet |
+| `sudo-unlock [user]` | Unlock sudo after too many wrong passwords |
 | `fuck` | Fix the last command (pay-respects) |
 
 ## Snippets (pet)
