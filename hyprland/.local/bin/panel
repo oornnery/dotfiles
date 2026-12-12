@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# panel: Noctalia, the desktop's shell: the bar, the notifications, the volume
+# pop-up and the launcher (docs/10-noctalia.md).
+#
+#   panel                 is Noctalia running
+#   panel start           Noctalia (autostart.lua, at login); a notification
+#                         when it does not start
+#   panel theme           Noctalia takes the colors and look of `theme` again (live;
+#                         a restart when its panels change place: attached, floating)
+#   panel key <what>      what a key of binds.lua does:
+#                         volume-up, volume-down, mute, mic-mute,
+#                         brightness-up, brightness-down, play-pause, next,
+#                         previous, dismiss, dismiss-all, center, dnd
+set -euo pipefail
+
+dir=${XDG_CONFIG_HOME:-$HOME/.config}/noctalia
+out=${XDG_STATE_HOME:-$HOME/.local/state}/theme
+placed=${XDG_RUNTIME_DIR:-/tmp}/noctalia-placement
+
+die() { echo "panel: $*" >&2; exit 1; }
+noctalia_running() { pgrep -x noctalia >/dev/null; }
+
+gone() {  # gone <pgrep args>: wait up to 2 s for it to end
+    local _
+    for _ in {1..20}; do pgrep "$@" >/dev/null || return 0; sleep 0.1; done
+    return 1
+}
+
+# The colors and look of `theme` (from noctalia.{json,toml}.tpl), where Noctalia
+# reads them: it never writes to ~/.config/noctalia, so they are links.
+links() {
+    [ -r "$out/noctalia.json" ] && [ -r "$out/noctalia.toml" ] ||
+        { echo "panel: no colors for Noctalia yet: theme <name> makes them" >&2; return 0; }
+    mkdir -p "$dir/palettes"
+    ln -sfn "$out/noctalia.json" "$dir/palettes/dotfiles.json"
+    ln -sfn "$out/noctalia.toml" "$dir/theme.toml"
+}
+
+# Not its whole scope: the commands its bar runs live there too.
+stop_noctalia() {
+    pkill -x noctalia || true
+    gone -x noctalia || { pkill -KILL -x noctalia || true; gone -x noctalia; }
+}
+
+# Where its panels open (theme interface background): Noctalia reloads its
+# config, but they keep the place they had when it started.
+placement() { grep -h '_placement' "$out/noctalia.toml" 2>/dev/null || true; }
+
+# --daemon returns once the bar is up, or fails (its log: ~/.cache/noctalia/noctalia.log).
+start_noctalia() {
+    command -v noctalia >/dev/null || return 1
+    noctalia_running && return 0
+    links
+    placement > "$placed"
+    timeout 20 uwsm-app -- noctalia --daemon >/dev/null 2>&1
+}
+
+key() {  # key <what>: Noctalia shows its pop-up for any change of the volume or brightness
+    case $1 in
+        volume-up) noctalia msg volume-up ;;
+        volume-down) noctalia msg volume-down ;;
+        mute) noctalia msg volume-mute ;;
+        mic-mute) noctalia msg mic-mute ;;
+        brightness-up) noctalia msg brightness-up ;;
+        brightness-down) noctalia msg brightness-down ;;
+        play-pause) noctalia msg media toggle ;;
+        next) noctalia msg media next ;;
+        previous) noctalia msg media previous ;;
+        # It cannot close only the newest: this closes the ones on screen,
+        # which stay in its history (the center).
+        dismiss) noctalia msg notification-clear-active ;;
+        dismiss-all) noctalia msg notification-clear-active && noctalia msg notification-clear-history ;;
+        center) noctalia msg panel-toggle control-center notifications ;;
+        dnd) noctalia msg notification-dnd-toggle ;;
+        *) die "unknown key '$1' (panel --help lists them)" ;;
+    esac >/dev/null
+}
+
+case ${1:-} in
+    '') if noctalia_running; then echo running; else echo 'not running (panel start)'; exit 1; fi ;;
+    start)
+        if ! start_noctalia; then
+            stop_noctalia
+            notify-send --app-name=Panel 'Noctalia did not start' \
+                'no bar until it does: panel start (~/.cache/noctalia/noctalia.log says why)' || true
+            die "Noctalia did not start (~/.cache/noctalia/noctalia.log says why)"
+        fi ;;
+    theme)
+        if noctalia_running; then
+            links
+            if [ "$(placement)" = "$(cat "$placed" 2>/dev/null)" ]; then noctalia msg config-reload >/dev/null
+            else
+                stop_noctalia
+                start_noctalia || die "Noctalia did not start again (~/.cache/noctalia/noctalia.log says why); panel start"
+            fi
+        fi ;;
+    key) key "${2:-}" ;;
+    -h|--help) sed -n '2,14p' "$0" | cut -c3- ;;
+    *) die "unknown action '$1' (panel --help lists them)" ;;
+esac

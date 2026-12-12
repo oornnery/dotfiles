@@ -1,0 +1,28 @@
+# The desktop (not WSL): paru -S --needed $(sed 's/#.*//' packages/desktop.txt)
+# paru installs from the repos and the AUR alike, so both are in this list.
+
+# Hyprland, and what the hyprland package of the repo uses
+hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
+hyprlock hypridle hyprsunset hyprpicker libnotify
+grim slurp satty playerctl brightnessctl wireplumber
+networkmanager bluez bluez-utils bluetui wiremix   # Wi-Fi (nmtui), Bluetooth (bluetoothctl turns it on/off) and audio TUIs
+gnome-keyring libsecret                # the keyring: passwords and sign-ins, opened at login
+power-profiles-daemon calcurse         # power profiles and the calendar of the bar
+sound-theme-freedesktop                # the sound at the end of a pomodoro
+xdg-user-dirs                          # the home folders: Desktop, Documents, Downloads, Pictures...
+awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
+noctalia                               # the shell: bar, notifications, pop-ups, launcher (docs/10-noctalia.md)
+upower                                 # its battery widget and Power tab read the battery through it
+
+# COSMIC, the other session: the desktop with its panel, apps and login screen
+cosmic-session
+papirus-icon-theme                     # icons for COSMIC and the GTK apps (`theme` picks them)
+
+# Terminal and fonts
+alacritty noto-fonts noto-fonts-emoji
+# Nerd Fonts for `theme interface font`: FiraCode (the first), JetBrainsMono, CaskaydiaCove, Hack
+ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-cascadia-code-nerd ttf-hack-nerd
+
+# Apps
+firefox helium-browser-bin cosmic-files
+claude-desktop-extra                   # Claude Desktop: the official Linux build, with Linux extras (AUR)

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# claude-mcp: add the MCP servers listed in ~/.claude/mcp/servers.json to Claude
+# Code, for every project (user scope). Run it on a new machine, or after
+# changing the list.
+#
+# Claude keeps its servers in ~/.claude.json, next to runtime state, so that file
+# stays out of the repo; this list is what the repo keeps.
+set -euo pipefail
+file=${1:-$HOME/.claude/mcp/servers.json}
+
+for name in $(jq -r 'keys[]' "$file"); do
+    claude mcp remove --scope user "$name" >/dev/null 2>&1 || true   # replace, not duplicate
+    claude mcp add-json --scope user "$name" "$(jq -c --arg name "$name" '.[$name]' "$file")"
+done

@@ -1,0 +1,307 @@
+# ~/.config/noctalia/config.toml: the repo's Noctalia, the desktop's shell: bar,
+# notifications, pop-ups and launcher (docs/10-noctalia.md). `panel start` starts it.
+#
+# Noctalia reads every *.toml of this folder in alphabetical order and never
+# writes here: its settings window saves to ~/.local/state/noctalia/settings.toml,
+# which wins over this file. Next to this one `panel` links theme.toml (the
+# font, corners and bar background of `theme`) and palettes/dotfiles.json (its
+# colors), from themes/.config/themes/templates/noctalia.{toml,json}.tpl.
+# Every key: https://docs.noctalia.dev/noctalia/ or `noctalia config export full`.
+
+# --- The shell and its launcher ------------------------------------------------
+# `launcher` (Super+R, the logo) opens the repo's menus, a panel of its plugin
+# (dots/menus, at the end): the apps, then theme, keys, docs... in tabs. Super+V,
+# Super+. and Super+Esc open Noctalia's own clipboard, emoji and power menu.
+
+[shell]
+clipboard_enabled = true    # its history, for `launcher clipboard` (Super+V)
+polkit_agent = false        # hyprpolkitagent asks for passwords
+avatar_path = "/usr/share/pixmaps/archlinux-logo.png"   # the Home tab: the OS logo, as fastfetch
+circular_avatar = false
+
+# Fewer words: the control center's shortcuts as icons (their names on hover).
+[control_center]
+show_shortcut_labels = false
+show_avatar_border = false
+
+# Its night light tile is left out: `nightlight` (hyprsunset) tints the screen.
+[[control_center.shortcuts]]
+type = "wifi"
+[[control_center.shortcuts]]
+type = "bluetooth"
+[[control_center.shortcuts]]
+type = "caffeine"
+[[control_center.shortcuts]]
+type = "notification"
+[[control_center.shortcuts]]
+type = "mic_mute"
+[[control_center.shortcuts]]
+type = "power_profile"
+
+# Noctalia's own launcher (`launcher search`, and the emoji of Super+.): the
+# search field on top and its tabs (the categories) as icons, as the bar's;
+# no logo by the field, no buttons.
+[shell.launcher]
+layout = "simple"
+search_position = "top"
+category_icons_only = true
+show_session_button = false
+show_settings_button = false
+show_app_origin_indicator = false
+
+[wallpaper]
+enabled = false             # `wallpaper` (awww, mpvpaper) draws it
+
+[lockscreen]
+enabled = false             # hyprlock, through hypridle; also leaves logind's lock alone
+
+# Idle (lock, screen off, suspend) is hypridle's: Noctalia's [idle.behavior.*]
+# are off unless set, and none is set here.
+
+[theme]
+sync_color_scheme = false   # `theme` sets GNOME's dark or light
+
+# Its power menu: lock through hypridle (hyprlock), and no lock screen of its own
+# before suspend (hypridle locks then).
+[[shell.session.actions]]
+action = "command"
+label = "Lock"
+glyph = "lock"
+command = "loginctl lock-session"
+
+[[shell.session.actions]]
+action = "suspend"
+
+[[shell.session.actions]]
+action = "logout"           # through uwsm
+
+[[shell.session.actions]]
+action = "reboot"
+
+[[shell.session.actions]]
+action = "shutdown"
+
+# --- The bar --------------------------------------------------------------------
+# Full width, 30 px, each group of blocks on the theme's lighter background
+# (theme.toml sets the corners, the bar's opacity and the icons' colors). The
+# updates, the night light and the timer are the plugin's state buttons: their
+# icon takes the color of the state their command prints, with its count.
+# A click on a block opens Noctalia's own panel for it (system, calendar,
+# sound...); the buttons run the repo's commands. They open it
+# (panel-open) where Noctalia's own click toggles it: a click on the next block
+# moves to its tab, or keeps the tab (CPU, memory, GPU, disk share System),
+# and never closes the panel (Esc or a click outside does). Their right click
+# and scroll are written out, Noctalia's own.
+
+[bar.main]
+position = "top"
+thickness = 30
+margin_ends = 0
+margin_edge = 0
+radius = 0
+shadow = false
+capsule = true
+start = ["launcher", "workspaces", "active_window", "media"]
+center = ["clock"]
+end = [
+  "privacy", "tray", "group:tools", "group:system", "group:connect", "group:sound",
+  "keyboard_layout", "group:energy", "notifications", "session",
+]
+
+# The tools fold into their first icon, and open on hover.
+[[bar.main.capsule_group]]
+id = "tools"
+accordion = true
+members = [
+  "updates-button", "screenshot-button", "clipboard-button", "theme-button",
+  "nightlight-button", "pomodoro-button", "caffeine",
+]
+
+[[bar.main.capsule_group]]
+id = "system"
+members = ["cpu", "ram", "gpu", "disk"]
+
+[[bar.main.capsule_group]]
+id = "connect"
+members = ["network", "wifi-button", "bluetooth"]
+
+[[bar.main.capsule_group]]
+id = "sound"
+members = ["volume", "brightness"]
+
+[[bar.main.capsule_group]]
+id = "energy"
+members = ["power_profile", "battery"]
+
+# Apps (Super+R); right click: the system menu (Super+Alt+Space).
+[widget.launcher.actions]
+left = "exec launcher"      # the menus panel, at Apps
+right = "exec dots"
+
+[widget.media]
+hide_when_no_media = true   # no player, no block
+[widget.media.actions]
+left = "panel-open control-center media"
+right = "media toggle"
+scroll_up = "media previous"
+scroll_down = "media next"
+
+[widget.clock]
+format = "{:%a %d %b  %H:%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+[widget.clock.actions]
+left = "panel-open control-center calendar"
+
+[widget.privacy]
+type = "privacy"            # who uses the camera, microphone or screen
+hide_inactive = true
+
+[widget.tray]
+drawer = true               # behind a button
+
+[widget.updates-button]
+type = "dots/menus:state"   # its icon takes the color of the state its command prints
+glyph = "package"
+command = '''n=$(wc -l < ~/.cache/update/pending.tsv 2>/dev/null); [ "${n:-0}" -gt 0 ] && echo "pending $n" || echo none'''
+tooltip = "Updates: the pending ones, then upgrade what you pick (update)"
+[widget.updates-button.actions]
+left = "exec bar update"
+
+[widget.screenshot-button]
+type = "custom_button"
+glyph = "camera"
+tooltip = "Screenshot: an area · right: a window · middle: the screen"
+[widget.screenshot-button.actions]
+left = "exec screenshot"
+right = "exec screenshot window"
+middle = "exec screenshot screen"
+
+[widget.clipboard-button]
+type = "custom_button"
+glyph = "clipboard"
+tooltip = "Clipboard history (Super+V) · right: emoji · middle: pick a color"
+[widget.clipboard-button.actions]
+left = "exec launcher clipboard"
+right = "exec launcher emoji"
+middle = "exec hyprpicker --autocopy"
+
+# Its own theme_mode block would switch only Noctalia; this one runs `theme`.
+# theme.toml sets its icon: the mode in use, moon or sun.
+[widget.theme-button]
+type = "custom_button"
+glyph = "contrast"
+tooltip = "Dark or light (theme toggle) · right: the theme menu (Super+Ctrl+T)"
+[widget.theme-button.actions]
+left = "exec theme toggle"
+right = "exec theme"
+
+# `nightlight` (hyprsunset), as Super+N, not Noctalia's own
+# night light: only one can tint the screen.
+[widget.nightlight-button]
+type = "dots/menus:state"
+glyph = "sunset"
+command = "nightlight status"       # on or off
+tooltip = "Night light (hyprsunset at 4500 K, Super+N)"
+[widget.nightlight-button.actions]
+left = "exec nightlight"
+
+# The focus timer (`pomodoro`): its notifications say where it is.
+[widget.pomodoro-button]
+type = "dots/menus:state"
+glyph = "hourglass"
+command = "pomodoro bar"            # idle, focus 12m, break 3m, paused 12m
+tooltip = "Focus timer: start, pause, go on · right: skip this part · middle: stop"
+[widget.pomodoro-button.actions]
+left = "exec pomodoro"
+right = "exec pomodoro skip"
+middle = "exec pomodoro stop"
+
+[widget.caffeine]
+type = "caffeine"           # keep the screen on: hypridle waits
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+[widget.cpu.actions]
+left = "panel-open control-center system"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+[widget.ram.actions]
+left = "panel-open control-center system"
+
+[widget.gpu]
+type = "sysmon"
+stat = "gpu_usage"
+[widget.gpu.actions]
+left = "panel-open control-center system"
+
+[widget.disk]
+type = "sysmon"
+stat = "disk_used_pct"
+[widget.disk.actions]
+left = "panel-open control-center system"
+
+# Its network block shows the connection in use only (the cable, here): this
+# one is always Wi-Fi, and opens the networks around.
+[widget.wifi-button]
+type = "custom_button"
+glyph = "wifi"
+tooltip = "Wi-Fi: the networks around"
+[widget.wifi-button.actions]
+left = "panel-open control-center network"
+
+[widget.network]
+show_label = false          # the icon; the name on hover
+[widget.network.actions]
+left = "panel-open control-center network"
+right = "network-toggle"
+
+[widget.bluetooth.actions]
+left = "panel-open control-center bluetooth"
+right = "bluetooth-toggle"
+
+[widget.volume.actions]
+left = "panel-open control-center audio"
+right = "volume-mute"
+scroll_up = "volume-up"
+scroll_down = "volume-down"
+
+[widget.brightness.actions]
+left = "panel-open control-center monitor"
+scroll_up = "brightness-up"
+scroll_down = "brightness-down"
+
+[widget.battery.actions]
+left = "panel-open control-center power"
+
+[widget.notifications.actions]
+left = "panel-open control-center notifications"
+right = "notification-dnd-toggle"
+
+[widget.keyboard_layout.actions]
+left = "exec keyboard-layout"       # the next layout, with its notification
+
+# --- Notifications and the volume pop-up --------------------------------------
+
+[notification]
+enable_daemon = true        # the notification daemon of the desktop: no other may run
+
+[osd]
+position = "bottom_center"
+
+# The dock: hidden until the pointer reaches the bottom edge, and it takes no
+# room from the windows (reserve_space), so they keep the whole screen.
+[dock]
+enabled = true
+auto_hide = true
+reserve_space = false
+active_monitor_only = true
+
+# The repo's own plugin (hyprland/.local/share/noctalia/plugins/menus): the
+# menus panel (apps, theme, keys, docs, snippets...) and the theme picker,
+# opened by `launcher`; /theme, /keys, /docs... in Noctalia's launcher lead to
+# them too. And the bar's buttons with a state (type = "dots/menus:state").
+[plugins]
+enabled = ["dots/menus"]

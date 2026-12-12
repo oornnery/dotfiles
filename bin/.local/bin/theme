@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# theme: the colors and the look of the terminal, editors and desktops
+# (Hyprland and COSMIC). In Hyprland it also takes a wallpaper from
+# ~/Pictures/Wallpapers/<name>/, if that folder exists.
+#
+#   theme                 a menu of all of it, each with the one in use (fzf in
+#                         a terminal; from a key, the theme picker of Noctalia)
+#   theme colors          pick the colors; in Alacritty the terminal shows each
+#                         theme as you move to it
+#   theme <name>          switch to <name>
+#   theme toggle          dark <-> light: the last dark or light theme in use
+#   theme night           the night light on <-> off (`nightlight`, Super+N)
+#   theme wallpaper       pick the wallpaper (`wallpaper pick`)
+#   theme dark            the last dark theme (catppuccin at first); `light` too
+#   theme icons [<name>]  the icons of apps and files: auto (the theme's own, or
+#                         Papirus), Papirus, Cosmic...; Dark or Light as the theme
+#   theme interface       a menu of the four below
+#   theme interface shape [round|soft|square]          the corners: bar, windows,
+#                         menus, notifications, the boxes of fzf, Zellij, Neovim
+#   theme interface font [<name>]                      a Nerd Font: bar,
+#                         notifications, terminal, lock screen
+#   theme interface labels [full|compact]              the bar's blocks: icon and
+#                         number, or the icon alone
+#   theme interface background [transparent|clear|solid]  the bar's background
+#   theme look            what is in use
+#   theme -l              the themes
+#
+# With no value an option opens its picker, with a picture of each choice
+# beside the list. The parts are in ~/.local/lib/dots/theme/: the options and
+# their defaults (options.sh), the templates filled in (render.sh), the apps
+# told (apply.sh).
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui apps theme/state theme/options theme/icons theme/previews theme/colors theme/render theme/apply
+
+set_option() {  # set_option <key> [value]: save it in the look; no value: pick it
+    local key=$1 value=${2:-} choices shown values
+    choices=$(option_choices "$key")
+    if [ -z "$value" ]; then
+        shown=$key   # the icons' pictures are of the kind the theme in use takes
+        [ "$key" != icons ] || shown=icons-$(theme_mode "$(theme_current)")
+        mapfile -t values <<<"$choices"
+        make_previews "$shown" "${values[@]}"
+        value=$(ui_pick "$key" --images "$THEME_PREVIEWS/$shown" --at "$(look_get "$key")" <<<"$choices") || exit 0
+    fi
+    # Empty when fc-list cannot tell the fonts: anything goes then.
+    if [ -n "$choices" ] && ! grep -qxF -- "$value" <<<"$choices"; then
+        die "no $key '$value'; there are: $(paste -sd ' ' <<<"$choices")"
+    fi
+    look_set "$key" "$value"
+}
+
+menu() {  # name<TAB>the one in use
+    local current mode other key
+    current=$(theme_current)
+    mode=$(theme_mode "$current")
+    if [ "$mode" = light ]; then other=dark; else other=light; fi
+    printf '%s\t%s\n' colors "$current ($mode)" toggle "dark/light: $other, $(theme_last "$other")" \
+        night "night light: $(nightlight status 2>/dev/null || echo off)" wallpaper "the wallpaper, a picture of each"
+    for key in $(option_keys top); do printf '%s\t%s: %s\n' "$key" "$(look_get "$key")" "$(option_what "$key")"; done
+    printf '%s\t' interface
+    for key in $(option_keys interface); do printf '%s %s  ' "$key" "$(look_get "$key")"; done
+    echo
+}
+
+interface_menu() {
+    local key
+    for key in $(option_keys interface); do printf '%s\t%s: %s\n' "$key" "$(look_get "$key")" "$(option_what "$key")"; done
+}
+
+entries() {  # the theme picker (the Noctalia plugin dots/menus) reads these, one per line:
+    # menu<TAB>text<TAB>what<TAB>icon<TAB>picture<TAB>command<TAB>1 if in use
+    # menu: theme (the first screen), theme-interface or theme-<key>; command: what
+    # Enter runs, or menu:<name> to open that one. As `theme` with no value: colors,
+    # dark/light, night light, wallpaper, icons, interface (shape, font, labels,
+    # background). Kept in ~/.local/state/theme/menu.tsv, made again after each change.
+    local current mode other key value names summary=''
+    current=$(theme_current)
+    mode=$(theme_mode "$current")
+    if [ "$mode" = light ]; then other=dark; else other=light; fi
+    picture() { [ -s "$1" ] && echo "$1"; return 0; }   # picture <file>: the file, empty if none
+    item() {  # item <menu> <text> <what> <icon> <picture> <command>: a line that opens or runs something
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t\n' "$1" "$2" "$3" "$4" "$(picture "$5")" "$6"
+    }
+    choice() {  # choice <menu> <text> <what> <picture> <command> <in use?>: its picture is its icon
+        local pic
+        pic=$(picture "$4")
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${pic:-preferences-desktop-theme-global}" "$pic" "$5" "$6"
+    }
+    options() {  # options <menu the key is in> <key>: its line there, and its own menu of choices
+        local key=$2 shown=$2 cmd="theme interface $2" icon in_use values
+        if [ "$key" = icons ]; then shown=icons-$mode cmd='theme icons'; fi
+        case $key in
+            icons) icon=preferences-desktop-icons ;;
+            font) icon=preferences-desktop-font ;;
+            labels) icon=preferences-desktop-display ;;
+            background) icon=preferences-desktop ;;
+            *) icon=preferences-desktop-theme-global ;;
+        esac
+        mapfile -t values < <(option_choices "$key")
+        make_previews "$shown" "${values[@]}"
+        in_use=$(look_get "$key")
+        item "$1" "${key^}" "$in_use: $(option_what "$key")" "$icon" "$THEME_PREVIEWS/$shown/$in_use" "menu:theme-$key"
+        for value in "${values[@]}"; do
+            choice "theme-$key" "$value" "${key^}" "$THEME_PREVIEWS/$shown/$value" "$cmd $value" \
+                "$([ "$value" = "$in_use" ] && echo 1)"
+        done
+    }
+    mapfile -t names < <(theme_list)
+    make_previews colors "${names[@]}"
+    item theme Colors "$current ($mode)" preferences-desktop-color "$THEME_PREVIEWS/colors/$current" menu:theme-colors
+    item theme 'Dark ↔ light' "$mode now · Enter: $other, $(theme_last "$other")" weather-clear-night \
+        "$THEME_PREVIEWS/colors/$(theme_last "$other")" 'theme toggle'
+    item theme 'Night light' "$(nightlight status 2>/dev/null || echo off) · 4500 K, Super+N" cs-nightlight '' nightlight
+    item theme Wallpaper 'a picture of each' preferences-desktop-wallpaper '' menu:wallpapers
+    for value in "${names[@]}"; do
+        choice theme-colors "$value" "$(theme_mode "$value")" "$THEME_PREVIEWS/colors/$value" "theme $value" \
+            "$([ "$value" = "$current" ] && echo 1)"
+    done
+    for key in $(option_keys top); do options theme "$key"; done
+    for key in $(option_keys interface); do
+        options theme-interface "$key"
+        summary+="$key $(look_get "$key") · "
+    done
+    item theme Interface "${summary% · }" preferences-desktop-theme '' menu:theme-interface
+}
+
+words() {  # what can follow <words> on the command line, for the completion
+    case "${1:-} ${2:-}" in
+        'icons '*) option_choices icons ;;
+        'interface ') option_keys interface ;;
+        'interface '*) option_choices "$2" ;;
+        *) printf '%s\n' colors toggle dark light night wallpaper look; option_keys top; echo interface; theme_list ;;
+    esac
+}
+
+case ${1:-} in
+    -l|--list)  theme_list; exit ;;
+    -h|--help)  awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | cut -c3-; exit ;;
+    --words)    shift; words "$@"; exit ;;
+    --swatches) swatches "$2"; exit ;;
+    --palette)  palette "$2"; exit ;;
+    --entries)  entries; exit ;;
+    '')         if [ "$DOTS_UI" = noctalia ]; then exec launcher theme; fi   # the theme picker (dots/menus)
+                choice=$(menu | ui_pick Theme) || exit 0
+                exec "$0" "$choice" ;;
+    night)      exec nightlight ;;
+    wallpaper)  exec wallpaper pick ;;
+    colors)     name=$(pick_colors "$0") || exit 0 ;;
+    dark|light) name=$(theme_last "$1") ;;
+    toggle)     if [ "$(theme_mode "$(theme_current)")" = light ]; then name=$(theme_last dark); else name=$(theme_last light); fi ;;
+    icons)      set_option icons "${2:-}"; name=$(theme_current) ;;
+    interface)  key=${2:-}
+                if [ -z "$key" ]; then key=$(interface_menu | ui_pick Interface) || exit 0; fi
+                grep -qxF -- "$key" <<<"$(option_keys interface)" ||
+                    die "no interface option '$key'; there are: $(option_keys interface | paste -sd ' ')"
+                set_option "$key" "${3:-}"; name=$(theme_current) ;;
+    look)       current=$(theme_current)
+                printf '%-11s %s (%s)\n' colors "$current" "$(theme_mode "$current")"
+                for key in $(option_keys top) $(option_keys interface); do printf '%-11s %s\n' "$key" "$(look_get "$key")"; done
+                exit ;;
+    *)          name=$1 ;;
+esac
+
+previous=$(cat "$THEME_OUT/name" 2>/dev/null) || true
+theme_render "$name"
+theme_apply "$name" "$previous"
+{ entries > "$THEME_OUT/menu.tsv.new" && mv -f "$THEME_OUT/menu.tsv.new" "$THEME_OUT/menu.tsv"; } 2>/dev/null &
+echo "theme: $name ($(look_get shape), $(look_get font), labels $(look_get labels), background $(look_get background), icons $(icon_theme_for "$name"))"

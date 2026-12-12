@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# docs [words]: the pages of ~/dotfiles/docs in fzf, one line per section; the
+# terminal side of Super+F1. Type to search the titles and the text; the
+# section shows on the right, rendered by glow in the terminal's colors
+# (~/.config/glow/style.json, so it follows the theme).
+#
+#   Enter    read the section (glow); a double click too
+#   Ctrl-O   read the whole page
+#   Ctrl-E   edit the page at that section
+#
+#   docs --topic <word>   read the first section whose title has that word
+#                         (`dots help <command>` uses it); status 1 for none
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
+
+dir=$DOTFILES/docs
+
+section() {  # section <file> <line>: from that "## " to the next one
+    awk -v from="$2" 'NR == from { on = 1; print; next } on && /^## / { exit } on' "$1"
+}
+
+case ${1:-} in
+    --section) section "$2" "$3"; exit ;;
+    --preview) section "$2" "$3" | ui_markdown; exit ;;
+    --read)    section "$2" "$3" | ui_markdown --page; exit ;;
+    --page)    ui_markdown --page "$2"; exit ;;
+    --topic)   # "## bar, power-profile" has the words bar and power-profile
+        at=$(awk -v w="$2" '/^## / { n = split(substr($0, 4), t, /[ ,()]+/)
+            for (i = 1; i <= n; i++) if (t[i] == w) { print FILENAME "\t" FNR; exit } }' \
+            "$dir"/06-scripts.md "$dir"/*.md)   # the scripts' page first
+        [ -n "$at" ] || exit 1
+        section "${at%%$'\t'*}" "${at#*$'\t'}" | ui_markdown --page; exit ;;
+    --edit)    case ${EDITOR:-helix} in
+                   *vim*) exec "${EDITOR:-nvim}" "+$3" "$2" ;;
+                   *)     exec "${EDITOR:-helix}" "$2:$3" ;;
+               esac ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+esac
+[ -d "$dir" ] || { echo "docs: no $dir" >&2; exit 1; }
+
+# file<TAB>line<TAB>Page › Section<TAB>the text, dimmed: searched, mostly off screen
+awk -v OFS='\t' '
+    function flush() {
+        if (title != "") {
+            gsub(/[\t ]+/, " ", body)
+            print file, line, page " › " title, "\033[2m" substr(body, 1, 600) "\033[0m"
+        }
+        title = ""; body = ""
+    }
+    FNR == 1 { flush(); page = "" }
+    /^# / && page == "" { page = substr($0, 3); next }
+    /^## / { flush(); file = FILENAME; line = FNR; title = substr($0, 4); next }
+    title != "" { body = body " " $0 }
+    END { flush() }
+' "$dir"/*.md |
+# Exact words (the text is long: fuzzy would match nearly everything), titles
+# first, and the start of the line always in view.
+fzf --ansi --delimiter '\t' --with-nth 3,4 --query "$*" --exact --tiebreak begin --no-hscroll \
+    --border none --height 100% --layout reverse \
+    --input-label ' Docs ' --list-label ' Sections ' --preview-label ' Preview ' \
+    --preview "'$0' --preview {1} {2}" \
+    --preview-window 'right,55%,wrap' \
+    --bind "enter:execute('$0' --read {1} {2})" \
+    --bind "double-click:execute('$0' --read {1} {2})" \
+    --bind "ctrl-o:execute('$0' --page {1})" \
+    --bind "ctrl-e:execute('$0' --edit {1} {2})" \
+    --header 'Enter read · ^O page · ^E edit' >/dev/null || true

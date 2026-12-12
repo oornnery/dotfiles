@@ -1,0 +1,66 @@
+# Helix. The theme "current" is written by `theme` (~/.config/helix/themes/).
+theme = "current"
+
+[editor]
+line-number = "relative"
+cursorline = true
+color-modes = true
+auto-format = true
+idle-timeout = 250
+completion-timeout = 250
+insert-final-newline = true
+popup-border = "all"
+bufferline = "multiple"
+true-color = true
+end-of-line-diagnostics = "hint"
+
+[editor.inline-diagnostics]
+cursor-line = "warning"
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.file-picker]
+hidden = false   # show dotfiles; .gitignore still applies
+
+[editor.indent-guides]
+render = true
+character = "╎"
+skip-levels = 1
+
+[editor.statusline]
+left = ["mode", "spacer", "version-control", "file-name", "file-modification-indicator"]
+right = ["diagnostics", "selections", "position", "file-encoding", "file-type"]
+separator = "│"
+mode.normal = "NORMAL"
+mode.insert = "INSERT"
+mode.select = "SELECT"
+
+[editor.lsp]
+display-messages = true
+display-inlay-hints = true
+
+[keys.normal]
+esc = "collapse_selection"
+tab = "goto_next_buffer"        # replaces jump_forward, still on Ctrl-i
+S-tab = "goto_previous_buffer"
+# Ctrl-y: pick a file in yazi and open it (recipe from the yazi docs).
+# insert-output gives yazi the terminal; the printf gives it back to Helix.
+C-y = [
+    ':sh rm -f /tmp/yazi-pick',
+    ':insert-output yazi "%{buffer_name}" --chooser-file=/tmp/yazi-pick',
+    ':sh printf "\x1b[?1049h\x1b[?2004h" > /dev/tty',
+    ':open %sh{cat /tmp/yazi-pick}',
+    ':redraw',
+    ':set mouse false',
+    ':set mouse true',
+]
+
+[keys.normal.space]
+space = "file_picker"
+w = ":write"                    # the window menu is still on Ctrl-w
+q = ":quit"
+v = ":vsplit"
+F = "file_picker_in_current_buffer_directory"

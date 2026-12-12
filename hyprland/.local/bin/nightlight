@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# nightlight: the night light, hyprsunset at 4500 K. Super+N, the bar's button
+# and the theme menu run it.
+#
+#   nightlight          on <-> off
+#   nightlight on|off
+#   nightlight status   on or off
+set -euo pipefail
+temperature=4500
+
+lit() { pgrep -x hyprsunset >/dev/null; }
+
+settle() {  # settle on|off: until hyprsunset is up or gone (a second at most), so `status` reads it right
+    local _
+    for _ in $(seq 20); do
+        if [ "$1" = on ]; then lit && return 0; else lit || return 0; fi
+        sleep 0.05
+    done
+}
+
+case ${1:-toggle} in
+    toggle) if lit; then exec "$0" off; else exec "$0" on; fi ;;
+    on)     lit || setsid -f uwsm-app -- hyprsunset --temperature "$temperature" >/dev/null 2>&1
+            settle on ;;
+    off)    pkill -x hyprsunset || true
+            settle off ;;
+    status) if lit; then echo on; else echo off; fi; exit ;;
+    -h|--help) sed -n '2,7p' "$0" | cut -c3-; exit ;;
+    *)      echo "nightlight: toggle, on, off or status" >&2; exit 2 ;;
+esac
+noctalia msg plugin dots/menus:state all refresh >/dev/null 2>&1 &   # the bar's button takes the new color

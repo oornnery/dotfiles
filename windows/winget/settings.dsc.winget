@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
-# Windows settings, applied by `dots wsl windows settings` (winget configure).
-# `dots wsl windows settings -n` only tests them. Developer mode and long paths ask
+# Windows settings, applied by `windows settings` from WSL (winget configure).
+# `windows settings -n` only tests them. Developer mode and long paths ask
 # for admin. What has no resource of its own is a registry value (PSDscResources).
 properties:
   configurationVersion: 0.2.0

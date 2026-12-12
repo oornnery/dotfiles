@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# bar: actions for the bar's buttons and the keys, when they are more than one
+# command. Each says what it did in a notification.
+#
+#   bar tui <app> [args]   a terminal app in a floating window (btop, nmtui...)
+#   bar update             `update` in a floating window
+#   bar wifi               Wi-Fi on <-> off
+#   bar airplane           airplane mode: every radio off <-> on
+#   bar bluetooth          Bluetooth on <-> off
+#   bar ip                 copy the IP address
+#   bar battery            the charge, the health and the power drawn now
+#   bar info               fastfetch in a floating window
+#   bar agenda             the next 7 days of the calendar (calcurse)
+#   bar todo               the to-dos of the calendar
+#   bar clear              empty the clipboard
+set -euo pipefail
+
+notify() {  # notify <kind> <title> [body]: one notification per kind, replaced
+    # shellcheck source=/dev/null
+    . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+    dots_load ui
+    ui_notify --replace "bar-$1" --time 3000 Bar "$2" "${3:-}"
+}
+
+# Through uwsm-app, as the keys do: the app keeps running when the bar restarts.
+float() { exec uwsm-app -- alacritty --class TUI.float -e "$@"; }
+
+case ${1:-} in
+    tui)
+        shift
+        float "$@" ;;
+    update)
+        float sh -c 'update; printf "\nEnter closes "; read -r _' ;;
+    wifi)
+        if [ "$(nmcli radio wifi)" = enabled ]; then
+            nmcli radio wifi off && notify wifi '󰖪  Wi-Fi off'
+        else
+            nmcli radio wifi on && notify wifi '󰖩  Wi-Fi on' 'It joins a known network by itself'
+        fi ;;
+    bluetooth)
+        if grep -q 'Powered: yes' < <(bluetoothctl show); then
+            bluetoothctl power off >/dev/null && notify bluetooth '󰂲  Bluetooth off'
+        else
+            rfkill unblock bluetooth 2>/dev/null || true   # when it was switched off by rfkill
+            bluetoothctl power on >/dev/null && notify bluetooth '󰂯  Bluetooth on'
+        fi ;;
+    airplane)
+        # Every radio NetworkManager has (Wi-Fi, mobile) and Bluetooth, together.
+        if [ "$(nmcli radio wifi)" = enabled ]; then
+            nmcli radio all off
+            bluetoothctl power off >/dev/null 2>&1 || true
+            notify network '󰀝  Airplane mode on' 'Wi-Fi, mobile and Bluetooth off'
+        else
+            nmcli radio all on && notify network '󰀞  Airplane mode off' 'Bluetooth stays off: the bar turns it on'
+        fi ;;
+    battery)
+        bat=$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' | head -n 1)
+        [ -n "$bat" ] || { notify battery '󰂑  No battery here'; exit 0; }
+        read -r capacity < "$bat/capacity"
+        read -r status < "$bat/status"
+        full=$(cat "$bat/energy_full" 2>/dev/null || cat "$bat/charge_full" 2>/dev/null || echo 0)
+        design=$(cat "$bat/energy_full_design" 2>/dev/null || cat "$bat/charge_full_design" 2>/dev/null || echo 0)
+        power=$(cat "$bat/power_now" 2>/dev/null || echo 0)
+        details=''
+        if [ "$design" -gt 0 ]; then details="Health $((full * 100 / design))% of new"; fi
+        if [ "$power" -gt 0 ]; then
+            details+="${details:+ · }$(awk -v p="$power" 'BEGIN { printf "%.1f W now", p / 1000000 }')"
+        fi
+        notify battery "󰁹  $capacity% · $status" "$details" ;;
+    info)
+        float sh -c 'fastfetch; printf "\nEnter closes "; read -r _' ;;
+    ip)
+        ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+        if [ -z "$ip" ]; then notify ip '󰤮  No network'; exit 0; fi
+        printf '%s' "$ip" | wl-copy
+        notify ip '󰆏  IP address copied' "$ip" ;;
+    agenda)
+        notify agenda '󰃭  The next 7 days' "$(calcurse -d 7 2>/dev/null | sed 's/^\t/    /' || true)" ;;
+    todo)
+        notify todo '󰄬  To-dos' "$(calcurse -t 2>/dev/null || true)" ;;
+    clear)
+        wl-copy --clear && notify clipboard '󰃢  Clipboard empty' 'The history keeps what was in it' ;;
+    -h|--help|'') awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | cut -c3- ;;
+    *) echo "bar: unknown action '$1' (bar --help lists them)" >&2; exit 1 ;;
+esac

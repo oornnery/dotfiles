@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# keyboard-layout: switch every keyboard to its next layout (input.lua: US and
+# ABNT2) and say which one is on in a notification. Super+Space and a click on
+# the layout in the bar run it.
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
+
+hyprctl switchxkblayout all next >/dev/null
+
+# The layout of the main keyboard, as "Portuguese (Brazil, ABNT2)".
+name=$(hyprctl devices -j | jq -r '
+    [.keyboards[] | select(.main)] + .keyboards | .[0].active_keymap // "?"')
+
+ui_notify --replace keyboard-layout --time 1500 --icon input-keyboard Keyboard "Keyboard layout" "$name"

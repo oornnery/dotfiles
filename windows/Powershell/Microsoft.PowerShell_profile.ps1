@@ -1,5 +1,5 @@
 # Microsoft.PowerShell_profile.ps1 - mirrors the Linux shell as closely as
-# PowerShell allows. Copied by `dots wsl windows`.
+# PowerShell allows. Copied by `windows push` (from WSL).
 #
 # Expects pwsh 7+. Tools are gated by Get-Command so missing binaries no-op.
 

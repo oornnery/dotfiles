@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# power-profile: the power profile (power-profiles-daemon), with a notification
+# that names it. Noctalia's own block switches it too.
+#
+#   power-profile          the next one: power saver -> balanced -> performance
+#   power-profile <name>   that one: power-saver, balanced or performance
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
+
+label() {
+    case $1 in
+        power-saver) echo 'Power saver' ;;
+        performance) echo 'Performance' ;;
+        *) echo 'Balanced' ;;
+    esac
+}
+
+icon() {
+    case $1 in
+        power-saver) echo '󰾆' ;;
+        performance) echo '󰓅' ;;
+        *) echo '󰾅' ;;
+    esac
+}
+
+# The profiles this machine has, in the order of a click (not every one has
+# performance).
+available() { powerprofilesctl list | sed -nE 's/^[* ] ([a-z-]+):$/\1/p'; }
+
+case ${1:-next} in
+    next|power-saver|balanced|performance)
+        target=${1:-next}
+        if [ "$target" = next ]; then
+            current=$(powerprofilesctl get)
+            mapfile -t have < <(available)
+            order=()
+            for p in power-saver balanced performance; do
+                if grep -qx -- "$p" < <(printf '%s\n' "${have[@]}"); then order+=("$p"); fi
+            done
+            target=${order[0]}
+            for i in "${!order[@]}"; do
+                if [ "${order[$i]}" = "$current" ]; then target=${order[$(( (i + 1) % ${#order[@]} ))]}; fi
+            done
+        fi
+        powerprofilesctl set "$target"
+        ui_notify --replace power-profile --time 2000 'Power profile' "$(icon "$target")  Power profile" "$(label "$target")" ;;
+    -h|--help) sed -n '2,6p' "$0" | cut -c3- ;;
+    *) echo "power-profile: unknown profile '$1' (power-saver, balanced, performance)" >&2; exit 1 ;;
+esac

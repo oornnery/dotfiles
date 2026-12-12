@@ -1,10 +1,6 @@
-# Real environment files; only the *.example versions are tracked.
-self-hosted/**/.env
-self-hosted/**/*.env
-# Backups made by dots link, and caches.
-*.bak.*
+# Written by the apps at run time; not config.
+node_modules/
+bun.lock
+package-lock.json
 __pycache__/
-# restic credentials and password; only r2.env.example is tracked.
-**/restic/r2.env
-**/restic/r2.password
-**/restic/paths
+*.bak.*

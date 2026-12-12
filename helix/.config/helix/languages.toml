@@ -1,0 +1,15 @@
+# Only what differs from Helix's defaults (`helix --health` lists them).
+
+# Python: ty (types) and ruff (lint and format), both from Astral like uv.
+[language-server.ty]
+command = "ty"
+args = ["server"]
+
+[language-server.ruff]
+command = "ruff"
+args = ["server"]
+
+[[language]]
+name = "python"
+language-servers = ["ty", "ruff"]
+auto-format = true

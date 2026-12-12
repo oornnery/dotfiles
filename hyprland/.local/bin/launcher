@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# launcher: the repo's menus, panels of Noctalia (its plugin dots/menus,
+# docs/10-noctalia.md). The keys (binds.lua) and the bar's buttons go through it.
+#
+#   launcher                    the apps (Super+R): the menus panel at its first tab
+#   launcher <list>             keys, docs, snippets, wallpapers, dots, reload:
+#                               that panel at that tab; theme: the theme picker
+#                               (the Theme tab leads to it too);
+#                               clipboard, emoji, power, wifi: Noctalia's own panels;
+#                               search: Noctalia's own launcher (calculator, windows, /...)
+#   launcher lines <list>       the lines of a list for the panel: title, a tab,
+#                               what it is (apps, keys, docs, snippets, wallpapers, dots, reload)
+#   launcher pick <list> <line> do what that line of the list does
+#
+# When Noctalia is not running, `panel start` starts it first.
+set -euo pipefail
+
+lists='theme keys docs snippets wallpapers dots reload clipboard emoji power wifi search'
+
+open_noctalia() {
+    case $1 in
+        apps)       exec noctalia msg panel-toggle dots/menus:lists apps ;;
+        clipboard)  exec noctalia msg panel-toggle clipboard ;;
+        emoji)      exec noctalia msg panel-toggle launcher /emo ;;
+        power)      exec noctalia msg panel-toggle session ;;
+        wifi)       exec noctalia msg panel-open control-center network ;;
+        search)     exec noctalia msg panel-toggle launcher ;;
+        theme)      exec noctalia msg panel-toggle dots/menus:theme ;;
+        *)          exec noctalia msg panel-open dots/menus:lists "$1" ;;   # keys, docs, snippets...
+    esac
+}
+
+docs=${DOTFILES:-$HOME/dotfiles}/docs
+wallpapers=${WALLPAPERS:-$HOME/Pictures/Wallpapers}
+
+lines() {  # lines <list>: title<TAB>what, one a line
+    case $1 in
+        apps)   # each app with an entry to show: name, what it is, its id, icon, categories, command
+            local dirs dir
+            IFS=: read -ra dirs <<< "${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+            # shellcheck disable=SC2016  # $0 is awk's
+            for dir in "${dirs[@]}"; do
+                [ -d "$dir/applications" ] || continue
+                find -L "$dir/applications" -maxdepth 1 -name '*.desktop' -print0 | sort -z
+            done | xargs -0 -r awk -v desktop=";${XDG_CURRENT_DESKTOP:-Hyprland};" '
+                function flush() {   # the first entry of an id wins: the one of the home hides the system one
+                    if (id == "" || id in seen) return
+                    seen[id] = 1
+                    if (type == "Application" && name != "" && !hide)
+                        print name "\t" (comment != "" ? comment : generic) "\t" id "\t" icon "\t" cats "\t" exec
+                }
+                FNR == 1 { flush(); id = FILENAME; sub(/.*\//, "", id)
+                           name = comment = generic = icon = cats = exec = type = ""; hide = main = 0 }
+                /^\[/ { main = ($0 == "[Desktop Entry]"); next }
+                !main { next }
+                /^Name=/ { name = substr($0, 6) }
+                /^GenericName=/ { generic = substr($0, 13) }
+                /^Comment=/ { comment = substr($0, 9) }
+                /^Icon=/ { icon = substr($0, 6) }
+                /^Categories=/ { cats = substr($0, 12) }
+                /^Exec=/ { exec = substr($0, 6); gsub(/ %[a-zA-Z]/, "", exec) }
+                /^Type=/ { type = substr($0, 6) }
+                /^(NoDisplay|Hidden)=true/ { hide = 1 }
+                /^OnlyShowIn=/ && !index(";" substr($0, 12) ";", desktop) { hide = 1 }
+                /^NotShowIn=/ && index(";" substr($0, 11) ";", desktop) { hide = 1 }
+                END { flush() }' | sort -f ;;
+        keys)   # what binds.lua describes; modmask is a sum of bits, one per modifier
+            hyprctl binds -j | jq -r '.[] | select(.description != "") | .description as $what |
+                [ (if (.modmask / 64 | floor) % 2 == 1 then "Super" else empty end),
+                  (if (.modmask / 8 | floor) % 2 == 1 then "Alt" else empty end),
+                  (if (.modmask / 4 | floor) % 2 == 1 then "Ctrl" else empty end),
+                  (if .modmask % 2 == 1 then "Shift" else empty end),
+                  (if .key != "" then .key else ((.keycode - 9) % 10 | tostring) end)
+                ] | join(" + ") + "\t" + $what' ;;
+        docs)   # each section: its title, the page and its file
+            awk '/^```/ { code = !code } code { next }
+                 FNR == 1 { page = ""; file = FILENAME; sub(/.*\//, "", file) }
+                 /^# / && page == "" { page = substr($0, 3); print page "\t" file; next }
+                 /^## / { print substr($0, 4) "\t" page " · " file }' "$docs"/*.md ;;
+        snippets)
+            yq -p toml -o json -I0 '.snippets' "$HOME/.config/pet/snippet.toml" |
+                jq -r '.[] | (.command | gsub("[\t\n]"; " ") | gsub("^ +| +$"; "")) as $c | (.description // $c) + "\t" + $c' ;;
+        wallpapers)
+            find -L "$wallpapers" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+                -o -iname '*.gif' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \) | sort |
+                awk -v root="$wallpapers/" '{ f = $0; sub(root, "", f); n = split(f, p, "/"); dir = n > 1 ? substr(f, 1, length(f) - length(p[n]) - 1) : "."; print p[n] "\t" dir }' ;;
+        dots|reload)
+            if [ "$1" = dots ]; then dots --commands; else dots reload --list; fi |
+                awk -F: '{ print $1 "\t" substr($0, length($1) + 2) }' ;;
+        *) echo "launcher: no lines for $1" >&2; return 2 ;;
+    esac
+}
+
+pick() {  # pick <list> <line>: the line as `lines` made it
+    local title=${2%%$'\t'*} what=${2#*$'\t'}
+    case $1 in
+        apps)       exec uwsm-app -- "$(printf %s "$2" | cut -f3)" ;;   # by its id: uwsm reads the entry
+        keys)       printf %s "$title" | wl-copy ;;
+        snippets)   printf %s "$what" | wl-copy ;;
+        docs)       exec uwsm-app -- alacritty --class TUI.float -e glow -p "$docs/${what##* }" ;;
+        wallpapers) if [ "$what" = . ]; then exec wallpaper "$wallpapers/$title"; else exec wallpaper "$wallpapers/$what/$title"; fi ;;
+        dots)       exec dots "$title" ;;
+        reload)     exec dots reload "$title" ;;
+        *) echo "launcher: nothing to pick in $1" >&2; return 2 ;;
+    esac
+}
+
+list=${1:-apps}
+case $list in
+    lines) lines "${2:-}" ;;
+    pick)  pick "${2:-}" "${3:-}" ;;
+    *)
+        if [ "$list" != apps ] && [[ " $lists " != *" $list "* ]]; then
+            echo "launcher: no list $list (apps $lists)" >&2
+            exit 2
+        fi
+        # At login autostart.lua starts it; after a crash a key starts it again.
+        pgrep -x noctalia >/dev/null || panel start
+        open_noctalia "$list" ;;
+esac

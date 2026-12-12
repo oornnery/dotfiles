@@ -1,166 +1,92 @@
 # dotfiles
 
-Personal setup for Arch Linux on WSL, ready to go back to Arch on the desktop. Simple
-scripts that just run, with every step safe to repeat. Start with `dots`.
+Arch Linux, Hyprland, zsh and bash, Helix and Neovim, Zellij, Alacritty, and
+Helium as the browser (Firefox for when it fails); the same without the desktop
+on WSL. Each folder is a GNU Stow package; there is no
+framework around them.
+
+![The desktop in tokyo-night: Noctalia's bar on the wallpaper, its icons in the theme's colors, fastfetch in Alacritty](docs/screenshots/01-desktop.webp)
+
+One command, `theme <name>`, recolors all of it; each picture below is in another theme.
+
+| The menus (`Super+R`), catppuccin | The theme picker (`Super+Ctrl+T`), gruvbox |
+| --------------------------------- | ------------------------------------------ |
+| ![The menus panel at Apps: a tab for each menu, the list, and the app under the cursor with its icon and command](docs/screenshots/03-launcher.webp) | ![The theme picker: the themes with their colors in circles, and a terminal painted with the one under the cursor](docs/screenshots/04-theme.webp) |
+| **The keys (`Super+/`), nord** | **The wallpapers (`Super+Ctrl+W`), everforest** |
+| ![The Keys tab: each key binding, its keys as caps and lit on a drawn keyboard](docs/screenshots/06-keys.webp) | ![The Wallpapers tab: the picture under the cursor and the colors found in it](docs/screenshots/07-wallpapers.webp) |
+| **The control center, rose-pine** | **Its System tab, kanagawa** |
+| ![The control center at Home: the Arch logo, the player, the clock, the switches](docs/screenshots/02-control-center.webp) | ![The control center's System tab: CPU, memory, GPU and network graphs](docs/screenshots/05-system.webp) |
 
 ## New machine
 
 ```bash
-git clone https://github.com/oornnery/dotfiles ~/dotfiles && ~/dotfiles/bootstrap
+git clone https://github.com/oornnery/dotfiles ~/dotfiles
+cd ~/dotfiles && ./install.sh
 ```
 
-It installs git and stow, links the `dots` command, then runs `dots apply`.
+`install.sh` installs the packages, links everything into `$HOME`, makes the
+home folders, opens links in Helium, sets the first theme, makes zsh the shell
+and starts the services. Each
+step is safe to repeat, and runs alone too: `./install.sh links`. On WSL it
+leaves the desktop out by itself; a bare Arch on WSL starts with
+`setup/arch-wsl.sh` (see [WSL](docs/08-wsl.md)).
 
-## How it works
+When stow stops on a file that already exists (a `~/.bashrc` you wrote by hand),
+take the repo's version with `stow --adopt <package>` (it moves your file into the
+repo), look at the difference with `git diff`, and `git restore .` to keep the
+repo's.
 
-Each folder in `home/` is a config package, linked into `$HOME` file by file with GNU
-Stow. A setup links the config of what it installs: the env.d/ file of a language
-(read by every shell), the theme of a TUI. `machines/<host>` says what each machine has: the tools set up there (`dots
-install`) and the config packages linked there (`dots link`). `dots apply` makes a
-machine match its file; `dots status` shows what does not match yet.
+## Docs
 
-| Path | What it is |
-| ---- | ---------- |
-| `home/dots/` | The `dots` command: one script per subcommand in `.local/lib/dots/` |
-| `home/shell/`, `home/zsh/`, `home/bash/` | Shell config; `shell/` is shared by zsh and bash |
-| `home/<app>/` | The other config packages, mapped below |
-| `machines/` | One file per machine: its tools, its links and its folders in `$HOME` |
-| `recipes` | The tools `dots install` sets up: packages, config packages, group |
-| `migrations/` | One-time changes per machine, run by `dots migrate` |
-| `packages/` | Saved package lists, written by `dots pkg save` |
-| `themes/` | Palettes and theme files, used by `dots theme` |
-| `docs/cheatsheets/` | Pages for `dots help` |
-| `system/` | Files installed outside `$HOME` by a setup, as root: the drive automount service |
-| `windows/` | GlazeWM, YASB, Windows Terminal, PowerShell and WSL configs, the winget packages by group and the Windows settings |
-| `ai/` | Agent configs, skills and prompts, mapped in `ai/README.md`; not linked |
-| `self-hosted/`, `templates/` | Compose files and editor templates |
-| `tests/` | `tests/run` checks every script and runs the tests; CI runs it too |
-| `bootstrap` | The first run on a new machine |
+Every key, command and script is in [`docs/`](docs/). On the desktop the same
+pages are searchable in the menus panel (`Super+R`): `Super+F1` for the docs, `Super+/`
+for the Hyprland keys, `Super+Shift+/` for the snippets.
 
-## Commands
+| Page | What is in it |
+| ---- | ------------- |
+| [Desktop](docs/01-desktop.md) | Hyprland keys, launcher, bar, lock, keyboards |
+| [Shell](docs/02-shell.md) | Keys, aliases, functions, snippets |
+| [Terminal](docs/03-terminal.md) | Alacritty, Zellij, the dev layout, yazi, lazygit, herdr |
+| [Editors](docs/04-editors.md) | Helix, Neovim, Vim |
+| [Themes](docs/05-themes.md) | Switch, shape, font and icons, add, how it works |
+| [Scripts](docs/06-scripts.md) | `install.sh`, the scripts, `dots`, `panel`, `launcher` |
+| [AI](docs/07-ai.md) | Claude Code, opencode, shared skills |
+| [WSL](docs/08-wsl.md) | Arch on WSL from the bare image, `windows`, PowerShell |
+| [Noctalia](docs/10-noctalia.md) | The shell: bar, notifications, pop-ups, launcher; `panel`, its keys and look |
 
-`dots --help` shows the arguments, `dots help dots` every action. This list comes from
-the header of each command (`docs/generate`).
+What is still to do: [TODO.md](TODO.md).
 
-<!-- dots:commands -->
-**machine**
+Helium keeps no config here: its profile (`~/.config/net.imput.helium`) holds
+the history, cookies and passwords, so it stays out of a public repo. Flags, if
+one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
 
-| Command | What it does |
-| ------- | ------------ |
-| `dots apply` | Make this machine match its file in machines/: links, tools, packages |
-| `dots backup` | Back up private files (ssh keys, .env) to Cloudflare R2, and restore them |
-| `dots doctor` | What is broken: links, tools, scripts, PATH, Node, language servers |
-| `dots migrate` | Run the one-time changes this machine has not run yet |
-| `dots status` | What is pending: commits, links, migrations, packages, Windows |
+## Layout
 
-**config**
+| Folder | Links | Notes |
+| ------ | ----- | ----- |
+| `shell` | `~/.config/shell/` | env, aliases, functions and tools, shared by zsh and bash |
+| `zsh` | `~/.zshenv`, `~/.zshrc`, `~/.zsh_plugins.txt` | plugins through antidote |
+| `bash` | `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | |
+| `starship` | `~/.config/starship.toml` | the prompt of both shells |
+| `git` | `~/.gitconfig` | delta as the pager |
+| `helix` | `~/.config/helix/` | |
+| `nvim` | `~/.config/nvim/init.lua` | one file: built-in LSP and completion, a few plugins |
+| `vim` | `~/.vimrc` | no plugins |
+| `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
+| `alacritty` | `~/.config/alacritty/` | |
+| `hyprland` | `~/.config/{hypr,noctalia,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `window-move`, `pomodoro`, `power-profile`, `nightlight`, `bar`, `panel`, `launcher` |
+| `themes` | `~/.config/themes/` | palettes and templates of `theme` |
+| `bin` | `~/.local/bin/`, `~/.local/lib/dots/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp`; the lib they share (one file per `dots` command, the pickers, the parts of `theme`) |
+| `wsl` | `~/.local/bin/` | only on WSL: `browser`, `windows` |
+| `claude` | `~/.claude/` | CLAUDE.md, settings, hooks, agents, skills |
+| `opencode` | `~/.config/opencode/` | |
+| `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
+| others | `atuin`, `bat`, `fastfetch`, `glow`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
-| Command | What it does |
-| ------- | ------------ |
-| `dots edit` | Pick a file in ~/dotfiles and open it in the editor |
-| `dots link` | Keep configs in ~/dotfiles and link them into $HOME |
-| `dots theme` | Switch the color theme: terminal, TUIs, prompt and editors |
+Not linked: `packages/` (the pacman, AUR and desktop lists),
+`docs/`, `extensions/` (the Claude Desktop theme plugin),
+`windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
+(`arch-wsl.sh`, run as root before `install.sh`, and `test.sh`, the checks).
 
-**packages**
-
-| Command | What it does |
-| ------- | ------------ |
-| `dots install` | Set up a tool: its packages, config links, permissions and services |
-| `dots pkg` | Map installed packages to ~/dotfiles/packages and reinstall them |
-| `dots try` | Try packages in a throwaway container, gone when you leave |
-| `dots update` | Pending updates for system and dev tools; upgrade them all |
-
-**use**
-
-| Command | What it does |
-| ------- | ------------ |
-| `dots help` | Cheatsheets, plus your live aliases, functions and snippets |
-| `dots palette` | Search TUIs, commands, keys, help, man pages and snippets, with a preview |
-| `dots pane` | Run a command in a new Zellij pane, or right here outside Zellij |
-| `dots preview` | Preview a file in the terminal: images, PDFs, folders, text |
-| `dots tui` | Pick a TUI and open it |
-
-**platform**
-
-| Command | What it does |
-| ------- | ------------ |
-| `dots wsl` | WSL report (safe to paste) and wslc passthrough |
-
-**desktop**
-
-| Command | What it does |
-| ------- | ------------ |
-| `dots capture` | Screenshots, screen recording, OCR and color picker |
-| `dots display` | Brightness, night light, zoom, wallpaper and screensaver |
-| `dots hypr` | Hyprland: look, layout, monitors, gamemode, keybinds and reload |
-| `dots notifications` | Notification history, do not disturb, reminders and info cards |
-| `dots system` | Power menu and profiles, volume, GPU usage and hibernation |
-| `dots webapp` | Web apps as windows (firefoxpwa) |
-<!-- /dots:commands -->
-
-## Rules
-
-- The simple thing that works. A command runs; it does not check first.
-- Clean, readable and commented. Everything in English.
-- One script per command. Shared helpers only in `_ui` and `_managers`.
-- Never commit tokens, history or real `.env` files.
-
-## What is mapped
-
-### Configs
-
-`*` = linked on this machine (`machines/DESKTOP-T8DL9CB`). The rest is kept for later.
-
-| Package | Links |
-| ------- | ----- |
-| `dots` * | `~/.local/bin/dots`, `~/.local/lib/dots/` |
-| `shell` * | `~/.config/shell/`: aliases, functions, tools, prompt, keys; shared by zsh and bash |
-| `zsh` * | `~/.zshrc`, `~/.zshenv` |
-| `bash` * | `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` |
-| `git` * | `~/.gitconfig` |
-| `helix` * | `~/.config/helix/` |
-| `nvim` * | `~/.config/nvim/` |
-| `zellij` * | `~/.config/zellij/`: config with zjstatus, layout `dev` |
-| `yazi` * | `~/.config/yazi/` |
-| `television` * | `~/.config/television/`: tv, on its own |
-| `lazygit` *, `lazydocker` * | `~/.config/lazygit/`, `~/.config/lazydocker/` |
-| `atuin` *, `pet` * | `~/.atuin/`, `~/.config/pet/` |
-| `bat` *, `glow` *, `btop` *, `fastfetch` * | `~/.config/<name>/` |
-| `herdr` *, `mpv` *, `distrobox` * | `~/.config/<name>/` |
-| `hyprland` | Hyprland, Waybar, Mako, Walker, Wofi, Alacritty, and their `dots` commands |
-| `tmux`, `vim` | `~/.tmux.conf`, `~/.vimrc` |
-| `go`, `bun`, `deno`, `python`, `dotnet`, `postgres` | `~/.config/shell/env.d/<name>.sh`: paths and settings of that language; with `python`, `~/.config/uv/` |
-| `sqlite`, `tealdeer`, `posting`, `presenterm`, `task`, `zk`, `eilmeldung` | `~/.config/<name>/`; `mise` also brings `env.d/node.sh` |
-
-Not linked, copied by a command: `windows/` (`dots wsl windows`), `themes/` (`dots theme`).
-Never in the repo: `~/.config/gh` (token), `~/.config/vite-plus`, shell history.
-
-### Packages
-
-Saved in `packages/` by `dots pkg save`; `dots pkg restore` brings them back.
-
-| Manager | Packages |
-| ------- | -------- |
-| pacman | Base: `base base-devel sudo openssh man-db man-pages pacman-contrib stow git zsh` |
-| | Shell: `atuin bat eza fd fzf ripgrep zoxide direnv gum jq yq xh tree unzip zip wget wl-clipboard` |
-| | Editors and TUIs: `helix neovim vim zellij tmux yazi television lazygit lazydocker btop glow mpv ncdu fastfetch` |
-| | Dev: `git-delta github-cli docker docker-buildx docker-compose distrobox mise uv rust ruff shellcheck shfmt hyperfine tokei` |
-| | Language servers: `bash-language-server marksman taplo-cli yaml-language-server` |
-| | Fonts: `ttf-firacode-nerd` |
-| aur | `paru herdr-bin pet-bin pay-respects-bin pacsea-bin` |
-| npm | `pnpm typescript typescript-language-server vscode-langservers-extracted` |
-| uv | `basedpyright` |
-| cargo | `epycell` |
-| winget | 50 Windows apps in `windows/winget/packages.json` (`dots wsl windows export`) |
-
-## Current state
-
-- Daily use: Arch on WSL, with zsh, Helix, Zellij, Yazi, fzf and Windows Terminal.
-- Node: mise, also for the versions of each project; vite-plus in testing, its Node after the one of mise.
-- Kept for later, not linked: `hyprland`, `tmux`, `vim`.
-- Written but never run for real: the `hyprland` commands, `dots wsl windows install`,
-  and the setups in `dots install` that start services.
-- `ai/` is copied from the old repo and still needs a review.
-- Remote: `oornnery/dotfiles`; work goes to `dev`, then a PR to `master`.
-
-Ideas and what comes next are in [TODO.md](TODO.md).
+`.stowrc` links file by file (`--no-folding`): the folders in `$HOME` stay real,
+so what the apps write next to their config never lands in the repo.
