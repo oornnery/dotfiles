@@ -12,8 +12,13 @@
 #   # open a terminal app (Alt+U)
 #   # group: system
 #   # only: desktop        (or wsl; none: everywhere)
+#   # terminal: no         (or hold; none: it needs one)
 #
-# The menu, the help and the completion read those lines.
+# The menu, the help and the completion read those lines. From a key or the
+# bar (Super+Alt+Space opens the menu), with no terminal, the menu is the
+# launcher's (Walker or Vicinae), and a command that needs a terminal opens in
+# a floating one: "hold" keeps it open to read what it printed, "no" runs
+# without one (theme, wallpaper, reload).
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
@@ -21,18 +26,31 @@ dots_load ui
 
 groups=(look help system repo)   # their order in the menu and the help
 
+header() {  # header <file>: what, group, only and term from its first lines
+    local line n=0
+    what='' group='' only='' term=''
+    while IFS= read -r line && [ $((n += 1)) -le 4 ]; do
+        case $line in
+            '# group: '*)    group=${line#'# group: '} ;;
+            '# only: '*)     only=${line#'# only: '} ;;
+            '# terminal: '*) term=${line#'# terminal: '} ;;
+            '# '*)           if [ "$n" = 1 ]; then what=${line#'# '}; fi ;;
+        esac
+    done < "$1"
+}
+
 commands() {  # name<TAB>group<TAB>what it does, of the commands this machine has
-    local f name what group only i
+    local f name i
     for i in "${!groups[@]}"; do
         for f in "$DOTS_LIB"/commands/*.sh; do
-            { read -r what; read -r group; read -r only || true; } < "$f"
-            [ "${group#\# group: }" = "${groups[$i]}" ] || continue
+            header "$f"
+            [ "$group" = "${groups[$i]}" ] || continue
             case $only in
-                '# only: desktop') desktop || continue ;;
-                '# only: wsl') is_wsl || continue ;;
+                desktop) desktop || continue ;;
+                wsl) is_wsl || continue ;;
             esac
             name=${f##*/}
-            printf '%s\t%s\t%s\n' "${name%.sh}" "${groups[$i]}" "${what#\# }"
+            printf '%s\t%s\t%s\n' "${name%.sh}" "$group" "$what"
         done
     done
 }
@@ -53,13 +71,21 @@ cmd=${1:-}
 [ $# = 0 ] || shift
 case $cmd in
     '')
-        [ -t 0 ] || exec "$0" help
+        [ -t 2 ] || [ -n "${WAYLAND_DISPLAY:-}" ] || exec "$0" help   # a script, not a person
+        if [ "$DOTS_UI" = walker ]; then exec launcher dots; fi   # with icons: elephant's menus/dots.lua
         cmd=$(commands | awk -F'\t' '{ printf "%s\t%-7s %s\n", $1, $2, $3 }' | ui_pick dots) || exit 0
         exec "$0" "$cmd" ;;
     help|-h|--help) help "$@" ;;
     --commands) commands | awk -F'\t' '{ print $1 ":" $3 }' ;;   # for the completion
     *)
-        [ -r "$DOTS_LIB/commands/$cmd.sh" ] || die "no command '$cmd' (dots help lists them)"
+        file=$DOTS_LIB/commands/$cmd.sh
+        [ -r "$file" ] || die "no command '$cmd' (dots help lists them)"
+        header "$file"
+        if [ ! -t 0 ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ "$term" != no ]; then
+            hold=()
+            if [ "$term" = hold ]; then hold=(--hold); fi
+            exec setsid -f uwsm-app -- alacritty --class TUI.float "${hold[@]}" -e "$0" "$cmd" "$@"
+        fi
         # shellcheck source=/dev/null
-        . "$DOTS_LIB/commands/$cmd.sh" "$@" ;;
+        . "$file" "$@" ;;
 esac

@@ -1,5 +1,6 @@
 # load a part again: hypr, waybar, swaync, shell... (all: every one)
 # group: system
+# terminal: no
 dots_load apps
 
 parts() {
@@ -11,8 +12,7 @@ parts() {
 
 case ${1:-} in
     --list) parts | tr '\t' ':'; exit ;;   # for the completion
-    '')     [ -t 0 ] || { parts | column -t -s $'\t'; exit; }
-            what=$(parts | ui_pick reload) || exit 0
+    '')     what=$(parts | ui_pick reload) || exit 0
             set -- "$what" ;;
 esac
 if [ "$*" = all ]; then

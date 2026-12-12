@@ -109,6 +109,8 @@ menu separator {
 #custom-updates,
 #custom-screenshot,
 #custom-clipboard,
+#custom-darklight,
+#custom-nightlight,
 #custom-pomodoro,
 #idle_inhibitor,
 #cpu,
@@ -132,6 +134,8 @@ menu separator {
 #custom-updates:hover,
 #custom-screenshot:hover,
 #custom-clipboard:hover,
+#custom-darklight:hover,
+#custom-nightlight:hover,
 #custom-pomodoro:hover,
 #idle_inhibitor:hover,
 #cpu:hover,
@@ -274,6 +278,7 @@ menu separator {
 #custom-notifications.notification,
 #custom-notifications.inhibited-notification,
 #custom-notifications.cc-open,
+#custom-nightlight.on,
 #idle_inhibitor.activated {
   color: @accent;
 }

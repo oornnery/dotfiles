@@ -10,6 +10,8 @@ theme               # the menu: colors, dark/light, icons, interface
 theme colors        # pick the colors (fzf in a terminal)
 theme tokyo-night   # switch to one
 theme toggle        # dark <-> light
+theme night         # the night light on <-> off (nightlight, Super+N)
+theme wallpaper     # pick the wallpaper
 theme look          # what is in use
 theme -l            # list them
 ```
@@ -73,6 +75,13 @@ with no value (fzf in a terminal, Vicinae from a key). The pickers, and the one 
 each choice beside the list: Vicinae shows the image, fzf draws it with chafa.
 `theme` makes them when a picker opens, in `~/.local/state/theme/previews/`
 (those of the icons take a few seconds the first time, then are kept).
+
+With Walker as the launcher, `Super+Ctrl+T` is one list of all of it instead:
+dark/light, the night light, the wallpaper, then every theme, icon set, shape,
+font, labels and background, each with an icon, its picture beside it and the
+one in use marked; type to filter ("shape", "light", "nord"). `theme` writes
+that list to `~/.local/state/theme/menu.tsv` after each change
+(`theme --entries`), and elephant's `menus/theme.lua` reads it.
 
 ```bash
 theme icons Pop                    # the icons of apps and files (GTK, COSMIC): auto (the

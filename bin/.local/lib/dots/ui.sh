@@ -3,7 +3,9 @@
 # functions below; which program answers is chosen here, by DOTS_UI:
 #
 #   fzf       in a terminal (the default there)
-#   vicinae   from a key, with no terminal (the default there)
+#   walker    from a key, with no terminal, when Walker is the launcher
+#             (`launcher use walker`): text only, no pictures
+#   vicinae   from a key otherwise
 #
 # Another program takes over with a file ui/<name>.sh that defines _ui_pick and
 # _ui_pick_many as ui/fzf.sh does. docs and keys are fzf screens of their own
@@ -24,7 +26,9 @@
 #       KEY: one notification of that kind, each replacing the last
 
 if [ -z "${DOTS_UI:-}" ]; then
-    if [ -t 2 ]; then DOTS_UI=fzf; else DOTS_UI=vicinae; fi   # fzf draws on stderr
+    if [ -t 2 ]; then DOTS_UI=fzf   # fzf draws on stderr
+    elif [ "$(cat "$DOTS_STATE/dotfiles/launcher" 2>/dev/null)" = walker ] && has walker; then DOTS_UI=walker
+    else DOTS_UI=vicinae; fi
 fi
 # shellcheck source=/dev/null
 . "$DOTS_LIB/ui/$DOTS_UI.sh"

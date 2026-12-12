@@ -63,6 +63,7 @@ Walker can take its place, on the same keys: `launcher use walker`, and
 | `Super+Shift+/` | Snippets (pet): copy or paste a command | `Ctrl+X Ctrl+R` |
 | `Super+Ctrl+W` | Wallpapers, with previews | `wallpaper` |
 | `Super+Ctrl+T` | Theme: colors, dark/light, icons, interface | `theme` |
+| `Super+Alt+Space` | System menu: theme, wallpaper, reload, update, docs... in the launcher | `dots` |
 | `Super+Escape` | Lock, suspend, log out, reboot, power off | |
 
 The terminal ones are full screen in fzf, laid out like television: the search
@@ -151,9 +152,10 @@ ABNT2 keyboard.
 | `Shift+Print` | Screenshot of the whole screen |
 | `Ctrl+Print` | Screenshot of a window: click it |
 | `Super+Shift+C` | Pick a color from the screen (copied) |
-| `Super+N` | Night light on/off (hyprsunset, 4500 K) |
+| `Super+N` | Night light on/off (`nightlight`: hyprsunset, 4500 K) |
 | `Super+Shift+R` | Reload Hyprland |
-| `Super+Ctrl+T` | The theme menu: colors, dark/light, shape, font, bar icons |
+| `Super+Ctrl+T` | The theme menu: colors, dark/light, icons, interface |
+| `Super+Alt+Space` | The system menu (`dots`): theme, wallpaper, reload, update, docs... |
 | `Super+Ctrl+Shift+T` | Dark ↔ light: the last theme of the other kind (`theme toggle`) |
 | `Super+Ctrl+W` | Wallpapers, as a grid with previews |
 | `Super+Ctrl+Shift+W` | A random wallpaper |
@@ -220,7 +222,7 @@ corners come from `theme`.
 waybar, at the top. On the left the apps, the workspaces and the player; in the
 middle the clock; on the right the tray (the apps running in the background,
 closed behind the arrow: hovering opens it), the tools (updates, screenshot,
-clipboard, focus timer, keep the screen on), CPU · memory · GPU · disk, network ·
+clipboard, dark/light, night light, focus timer, keep the screen on), CPU · memory · GPU · disk, network ·
 Bluetooth, volume · brightness, the keyboard layout, power profile · battery,
 the notifications (the bell) and the power button, in blocks: each group sits
 on a block of its own, and a module turns the accent under the mouse. What has

@@ -4,7 +4,8 @@
 # one in use; the choice is a file, so it stays after a new login.
 #
 #   launcher                    the apps (Super+R)
-#   launcher <list>             clipboard, emoji, keys, docs, snippets, wallpapers, power
+#   launcher <list>             clipboard, emoji, keys, docs, snippets, wallpapers, power;
+#                               Walker's own too: theme, dots, reload, wifi
 #   launcher use                which one is in use
 #   launcher use vicinae|walker switch; walker starts its services, vicinae stops them
 #   launcher start              at login (autostart.lua): Walker's services, when it
@@ -15,7 +16,7 @@
 set -euo pipefail
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/launcher
-lists='clipboard emoji keys docs snippets wallpapers power'
+lists='clipboard emoji keys docs snippets wallpapers power theme dots reload wifi'
 
 in_use() {  # walker, or vicinae for anything else (no file yet too)
     if [ "$(cat "$state" 2>/dev/null)" = walker ]; then echo walker; else echo vicinae; fi
@@ -33,7 +34,8 @@ spawn() {  # a daemon that outlives this script: its own unit in the uwsm sessio
 # walker's service opens at once on a key.
 start_walker() {
     pgrep -x elephant >/dev/null || spawn elephant
-    pgrep -x walker >/dev/null || spawn walker --gapplication-service
+    # The service, not a `walker -m` or `--dmenu` that is open now.
+    pgrep -fx '(.*/)?walker --gapplication-service' >/dev/null || spawn walker --gapplication-service
 }
 
 open_vicinae() {
@@ -43,6 +45,11 @@ open_vicinae() {
         clipboard) path=clipboard/history ;;
         emoji)     path=core/search-emojis ;;
         power)     path=power ;;
+        # Walker's menus only: the command itself, in Vicinae's dmenu or a terminal.
+        theme)     exec theme ;;
+        dots)      exec dots ;;
+        reload)    exec dots reload ;;
+        wifi)      exec bar tui nmtui ;;
         *)         path=@oornnery/dotfiles/$1 ;;   # the repo's extension
     esac
     # ?toggle=true: the same key closes it.

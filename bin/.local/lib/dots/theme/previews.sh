@@ -86,6 +86,8 @@ make_previews() {  # make_previews <key> <value>...: the picture of each, when r
         case $key in
             colors) [ "$pic" -nt "$THEMES/$v/colors.toml" ] && continue ;;
             icons-*) [ "$v" != auto ] && [ -s "$pic" ] && continue ;;
+            # The rest are drawn in the colors and the look in use: made again when either changes.
+            *) [ "$pic" -nt "$THEME_OUT/name" ] && [ "$pic" -nt "$THEME_OUT/look" ] && continue ;;
         esac
         preview_svg "$key" "$v" | rsvg-convert -o "$pic" 2>/dev/null || rm -f "$pic"
     done

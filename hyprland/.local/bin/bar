@@ -9,6 +9,7 @@
 #   bar airplane           airplane mode: every radio off <-> on
 #   bar bluetooth          Bluetooth on <-> off
 #   bar ip                 copy the IP address
+#   bar darklight          the dark/light button: the icon of the theme in use
 #   bar battery            the charge, the health and the power drawn now
 #   bar info               fastfetch in a floating window
 #   bar agenda             the next 7 days of the calendar (calcurse)
@@ -244,6 +245,13 @@ case ${1:-} in
                 echo "$offset" > "$month_file" ;;
             *) echo "bar clock: prev, next or now" >&2; exit 1 ;;
         esac ;;
+    darklight)
+        mode=$(theme look | awk '$1 == "colors" { gsub(/[()]/, "", $3); print $3 }')
+        if [ "$mode" = light ]; then
+            printf '%s\n' '{"text": "󰖨", "class": "light", "tooltip": "Light theme\nClick: dark (Super+Ctrl+Shift+T)"}'
+        else
+            printf '%s\n' '{"text": "󰖔", "class": "dark", "tooltip": "Dark theme\nClick: light (Super+Ctrl+Shift+T)"}'
+        fi ;;
     clear)
         wl-copy --clear && notify clipboard '󰃢  Clipboard empty' 'The history keeps what was in it' ;;
     -h|--help|'') awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | cut -c3- ;;

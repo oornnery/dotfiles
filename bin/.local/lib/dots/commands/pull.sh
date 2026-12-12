@@ -1,5 +1,6 @@
 # after a change: pull the repo and apply it (links, packages, reloads)
 # group: repo
+# terminal: hold
 # Everything a change in the repo needs, only where it changed since the last
 # `dots pull`: so a `git pull` of your own before it still counts. The first
 # time, everything.

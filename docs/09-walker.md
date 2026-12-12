@@ -32,9 +32,27 @@ and the bar's menus run `launcher <list>`, which opens the one in use:
 | `Super+Shift+/` | `snippets` | snippets (pet) | `-m menus:snippets` |
 | `Super+Ctrl+W` | `wallpapers` | wallpapers, a grid | `-m menus:wallpapers` |
 | `Super+Escape` | `power` | power | `-m menus:power` |
+| `Super+Ctrl+T` | `theme` | the theme picker | `-m menus:theme` |
+| `Super+Alt+Space` | `dots` | a dmenu of the commands | `-m menus:dots` |
 
-The same key closes it. Vicinae's server runs either way: the pickers of
-`theme` and `wallpaper pick` with no terminal are its dmenu (see below).
+The same key closes it. Vicinae's server runs either way: with Vicinae in use,
+the pickers of `theme`, `wallpaper pick` and `dots` with no terminal are its
+dmenu.
+
+`Super+Alt+Space` is the system menu: `dots` from a key, in the launcher in
+use. In Walker it is a menu with an icon per line (`menus/dots.lua`): theme,
+wallpaper, docs, keys, reload, Wi-Fi and power open their own list in the same
+window; update, edit, status... open in a floating terminal. `Super+Ctrl+T` is
+the theme menu (`menus/theme.lua`): every choice with its picture, see
+[Themes](05-themes.md). The pickers left with no terminal (`dots tui`,
+`update`'s list...) are Walker's dmenu (`ui/walker.sh`): text only, as dmenu
+has no icons or preview.
+
+Walker has no tabs: one list at a time. `;` lists the others, and each has its
+key above. A key that switches lists inside the window (an action
+`provider:<name>`) fires only for the actions elephant reports for the item,
+so it would work in the repo's menus and not in the apps or the clipboard:
+not set up.
 
 ## Install
 
@@ -53,11 +71,13 @@ only). Then `launcher use walker`. To take it away: `launcher use vicinae`, then
 ## In Walker
 
 `Super+R` searches the apps, does math (`2+2*3`, units too: qalc), and finds
-the lists by name ("docs", "clipboard", "power"). A prefix searches one thing:
+the lists by name ("docs", "clipboard", "power", "wifi", "bluetooth"). A
+prefix searches one thing:
 
 | Type first | Searches |
 | ---------- | -------- |
 | `;` | the lists: every provider and menu |
+| `@` | the web: DuckDuckGo first, then Google, Arch Wiki, AUR, GitHub, YouTube (`elephant/websearch.toml`) |
 | `/` | files (fd) |
 | `$` | the open windows |
 | `>` | a command, or one of `$PATH` |
@@ -78,6 +98,10 @@ The repo's menus, with their keys:
 | snippets | the pet snippets, the command under each | copy | `Ctrl+Enter` type it in the window (wtype), `Ctrl+E` edit |
 | wallpapers | `~/Pictures/Wallpapers` and its folders, a picture beside each and a large one on the right | set it (`wallpaper`) | `Ctrl+R` random from its folder, `Ctrl+O` open the folder, `Ctrl+Shift+C` copy the path |
 | power | lock, suspend, log out, reboot, reboot to the firmware, power off | that | |
+| theme | dark/light, night light, wallpaper, then each theme, icon set, shape, font, labels, background, with its picture | switch to it | |
+| dots | the system: the `dots` commands, Wi-Fi, power | open its list, or run it | |
+| reload | the parts `dots reload` loads again | reload it | |
+| wifi | the networks nearby, the signal as the icon; on/off, scan again, nmtui | join it, or leave the one in use | |
 
 From Vicinae's store extensions (`packages/vicinae.txt`), Walker has: Arch
 packages (`;` then "Arch"; installs with paru in a terminal), Bluetooth, the
@@ -116,18 +140,18 @@ new theme shows at the next `Super+R`. Its own default theme, with every class:
 | Apps, math, files, windows, clipboard (text and images), emoji, media | yes | yes | the same |
 | Look from `theme` | the colors | the colors, the corners and the font | better |
 | The repo's lists (keys, docs, snippets, power) | an extension in TypeScript, built by `install.sh vicinae` | menus in Lua and TOML, no build | simpler to change |
-| Docs | the section as rendered markdown, the whole page inside it | the section as plain text, the page in glow in a terminal | worse |
+| Docs | the section as rendered markdown, the whole page inside it | the section as Pango markup made from its markdown (headings in the accent, code, a table as one line per row), the page in glow in a terminal | about the same |
 | Snippets | grouped by tag; Enter copies, an action pastes | no groups (the tags are searchable); Enter copies, `Ctrl+Enter` types it | about the same |
 | Wallpapers | a grid with pictures; video frames made one at a time while it is open | a list, a small picture per row and a large one beside; the frames are made when elephant starts or the folder changes, so the first time with many videos takes a while | worse |
-| Pickers with no terminal (`theme`, `wallpaper pick`) | dmenu with a picture per line | dmenu with text only | cannot: they stay Vicinae |
+| Pickers with no terminal | dmenu with a picture per line | `theme` and `dots` are menus with icons and pictures; the rest dmenu, text only | about the same |
+| Wi-Fi | the networks, join and leave | a menu (`menus/wifi.lua`, nmcli): the networks with their signal, join (a password in a terminal), leave, on/off | the same |
 | Store extensions | the Raycast-style store; 16 in `packages/vicinae.txt` | Arch packages, Bluetooth, audio devices, the player | worse |
 | Settings | a window (`Ctrl+,`) and a file | files only | |
 | Project | active | elephant on hold | a risk |
 
 What Walker cannot do here, of what Vicinae does: Pacman updates, systemd
-services, the process manager and kill port, caffeinate, Wi-Fi, the screens,
+services, the process manager and kill port, caffeinate, the screens,
 Helium's bookmarks, history and tabs, zoxide's folders, SSH hosts, mise, IT
 tools, Nerd Font icons. elephant has no provider for them; each could be a menu
 in Lua, as the repo's are. Also: a grid for a menu (Walker 2.17 reads no
-`item_*_grid.xml` from a theme for one), markdown in the preview, and a picture
-per line in dmenu.
+`item_*_grid.xml` from a theme for one), tabs, and a picture per line in dmenu.

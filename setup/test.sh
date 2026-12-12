@@ -168,6 +168,9 @@ dots_commands() {  # each command file starts with what it does and its group, w
         group=$(sed -n '2s/^# group: //p' "$f")
         case $(sed -n 1p "$f") in '# '?*) ;; *) echo "$f: no '# what it does' first"; bad=1 ;; esac
         case $group in look|help|system|repo) ;; *) echo "$f: no '# group: look|help|system|repo' second"; bad=1 ;; esac
+        # The optional lines, in the first four: where it runs, and the terminal it needs.
+        sed -n '3,4p' "$f" | grep -vE '^# (only: (desktop|wsl)|terminal: (no|hold))$' | grep '^# [a-z]*: ' &&
+            { echo "$f: only: desktop|wsl, terminal: no|hold"; bad=1; }
     done
     return $bad
 }

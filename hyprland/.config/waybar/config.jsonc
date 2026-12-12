@@ -71,7 +71,7 @@
       "theme": "theme",
       "dark-light": "theme toggle",
       "wallpaper": "launcher wallpapers",
-      "night-light": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
+      "night-light": "nightlight",
       "keys": "bar tui keys",
       "docs": "launcher docs",
       "snippets": "launcher snippets",
@@ -178,6 +178,8 @@
       "custom/updates",
       "custom/screenshot",
       "custom/clipboard",
+      "custom/darklight",
+      "custom/nightlight",
       "custom/pomodoro",
       "idle_inhibitor"
     ]
@@ -217,6 +219,22 @@
       "color": "hyprpicker --autocopy",
       "clear": "bar clear"
     }
+  },
+
+  // Dark <-> light: the icon of the theme in use; click: the last theme of the
+  // other kind (`theme toggle`, Super+Ctrl+Shift+T). A theme reloads the bar.
+  "custom/darklight": {
+    "exec": "bar darklight",
+    "return-type": "json",
+    "on-click": "theme toggle"
+  },
+
+  // The night light (`nightlight`, Super+N): hyprsunset at 4500 K.
+  "custom/nightlight": {
+    "exec": "nightlight bar",
+    "return-type": "json",
+    "signal": 9,
+    "on-click": "nightlight"
   },
 
   // The focus timer (`pomodoro`): 25 minutes of focus, 5 of break, counted
@@ -446,7 +464,7 @@
       "b50": "brightnessctl set 50%",
       "b75": "brightnessctl set 75%",
       "b100": "brightnessctl set 100%",
-      "night-light": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
+      "night-light": "nightlight",
       "settings": "uwsm-app -- cosmic-settings displays"
     }
   },

@@ -16,6 +16,12 @@
   font-family: "{{ font }} Nerd Font Propo", "{{ font }} Nerd Font", sans-serif;
 }
 
+/* The pickers of `theme`, `dots`... (walker --dmenu) pad their columns with
+ * spaces: the font's Mono kind keeps them in line. */
+.dmenu .item-text {
+  font-family: "{{ font }} Nerd Font Mono", monospace;
+}
+
 /* The corners: the box and the pop-up take the full one; what
  * sits inside (the search, the items, the preview) the small one. */
 .box-wrapper,

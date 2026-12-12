@@ -11,7 +11,7 @@ What they share is in `~/.local/lib/dots/` (`bin/.local/lib/dots/`), loaded with
 | ---- | --- |
 | `core.sh` | the paths (`DOTFILES`, `DOTS_LIB`, `DOTS_STATE`), `has`, `is_wsl`, `desktop`, `die`, `toml_get`, `dots_load` |
 | `ui.sh` | every question and what is shown: `ui_pick` (a list, with a picture or a preview of each), `ui_pick_many`, `ui_spin`, `ui_markdown` (glow), `ui_notify` |
-| `ui/fzf.sh`, `ui/vicinae.sh` | the programs that answer: fzf in a terminal, Vicinae from a key. `DOTS_UI=<name>` picks one; another program is another file with the same two functions |
+| `ui/fzf.sh`, `ui/walker.sh`, `ui/vicinae.sh` | the programs that answer: fzf in a terminal; from a key, Walker when it is the launcher (`launcher use walker`), otherwise Vicinae. `DOTS_UI=<name>` picks one; another program is another file with the same two functions |
 | `apps.sh` | loading a part of the desktop again: `dots reload`, `dots pull` and `theme` |
 | `commands/` | one file per `dots` command |
 | `theme/` | the parts of `theme`: `state.sh` (the theme in use, the look), `options.sh`, `icons.sh`, `previews.sh`, `colors.sh` (the colors picker), `render.sh` (the templates), `apply.sh` (the apps) |
@@ -23,9 +23,12 @@ lists, so they call fzf themselves.
 
 One door to all of them. Alone it opens a menu (fzf); with a command it runs
 that command's file, `~/.local/lib/dots/commands/<name>.sh`. Its first lines
-say what it does, its group (look, help, system, repo) and where it runs (`#
-only: desktop` or `wsl`): the menu, `dots help` and the completion read them,
-so a new command is a new file. The ones that are scripts of their own
+say what it does, its group (look, help, system, repo), where it runs (`#
+only: desktop` or `wsl`) and the terminal it needs (`# terminal: no` or
+`hold`): the menu, `dots help` and the completion read them, so a new command
+is a new file. From a key (`Super+Alt+Space`, the system menu) the menu is the
+launcher's; a command that needs a terminal opens in a floating one, which
+`hold` keeps open to read what it printed. The ones that are scripts of their own
 (`theme`, `update`...) run them, so each still works alone.
 
 ```bash
@@ -171,7 +174,7 @@ pomodoro status       # what it is doing
 end in a notification with a sound. The bar counts it down (`pomodoro watch`).
 The lengths: `POMODORO_FOCUS`, `POMODORO_BREAK`, `POMODORO_LONG`, in minutes.
 
-## bar, power-profile
+## bar, power-profile, nightlight
 
 What the bar's buttons and menus run when it is more than one command:
 
@@ -188,7 +191,9 @@ What the bar's buttons and menus run when it is more than one command:
 | `bar agenda`, `bar todo` | The next 7 days, or the to-dos, of calcurse in a notification |
 | `bar clear` | Empty the clipboard |
 | `bar player <button>` | The player's buttons (`prev`, `toggle`, `next`) |
+| `bar darklight` | The dark/light button: the icon of the theme in use; a click runs `theme toggle` |
 | `power-profile` | The next power profile, named in a notification (`power-profile balanced`: that one) |
+| `nightlight` | The night light on or off: hyprsunset at 4500 K (`on`, `off`, `status`). `Super+N`, the bar's button beside the clipboard, and the theme menu run it |
 
 ## wallpaper
 
