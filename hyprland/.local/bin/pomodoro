@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pomodoro: a focus timer. 25 minutes of focus, then a 5 minute break (15 after
 # every fourth focus), and a notification at each end. The bar's timer runs it
-# (click: its menu, right click: start or pause); a terminal can too.
+# (click: start or pause, right click: its menu); a terminal can too.
 #
 #   pomodoro              start, pause or go on
 #   pomodoro start [min]  focus now: 25 minutes, or <min>
@@ -59,7 +59,7 @@ finish() {  # the part in progress is over: on to the next
     else
         part=idle end=0 left=0
         save
-        notify '󰔛  The break is over' 'Right click the timer (or run pomodoro) to focus again'
+        notify '󰔛  The break is over' 'Click the timer (or run pomodoro) to focus again'
     fi
 }
 
@@ -101,7 +101,7 @@ watch() {
                    fi ;;
             *) class=idle text='󰔛' tip="Pomodoro: $focus_min minutes of focus, $break_min of break" ;;
         esac
-        tip+="\nFocus parts done: $count\nClick: the menu · right click: start or pause"
+        tip+="\nFocus parts done: $count\nClick: start or pause · right click: the menu"
         printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' "$text" "$class" "$tip"
         # Wait for the next second to begin.
         printf -v wait '0.%06d' $((999999 - 10#${EPOCHREALTIME#*[.,]}))
@@ -117,7 +117,7 @@ case ${1:-toggle} in
         elif [ "$end" -gt 0 ]; then
             left=$(remaining) end=0
             save
-            notify "󱫟  Paused: $(clock "$left") left" 'Right click the timer to go on'
+            notify "󱫟  Paused: $(clock "$left") left" 'Click the timer to go on'
         else
             end=$((EPOCHSECONDS + left)) left=0
             save

@@ -198,34 +198,34 @@ corners come from `theme`.
 
 waybar, at the top. On the left the apps, the workspaces and the player; in the
 middle the clock; on the right the tray (the apps running in the background,
-closed behind the arrow: hovering opens it), the tools (screenshot, clipboard,
-focus timer, updates, notifications, keep the screen on), CPU · memory,
-network · Bluetooth, volume · brightness, the keyboard layout, power profile ·
-battery, and the power button. What has nothing to show hides (no player, no
+closed behind the arrow: hovering opens it), the tools (updates, screenshot,
+clipboard, focus timer, keep the screen on), CPU · memory, network ·
+Bluetooth, volume · brightness, the keyboard layout, power profile · battery,
+the notifications (the bell) and the power button. What has nothing to show hides (no player, no
 updates, no backlight on a desktop). Hovering shows details.
 
-A click opens the block's menu; a right click opens its app or does its quick
-thing (waybar cannot tell Alt+click apart):
+A click does the block's main thing (opens its app, or its quick action); a
+right click opens its menu with the rest (waybar cannot tell Alt+click apart):
 
-| Block | Click: the menu | Right click |
-| ----- | --------------- | ----------- |
-| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme, dark/light, shape, font, bar icons, wallpaper, night light) · keys, docs, snippets, update | Vicinae (`Super+R`) |
-| Clock | calendar, the next 7 days, to-dos, copy the date, settings | calcurse |
-| Screenshot | an area, a window, the screen, the screen in 5 seconds, the folder | an area |
-| Clipboard | history, emoji, pick a color, empty it | the history (`Super+V`) |
-| Timer | start/pause, focus 25 or 50 minutes, a break, skip, stop | start, pause, go on |
-| Updates | (a click updates; hover lists them) | |
-| Bell | (a click opens the notification center; middle click dismisses all) | do not disturb on/off |
-| Cup | (a click keeps the screen on: no lock, no screen off) | |
-| CPU, memory | processes, disk usage, force close a window | btop |
-| Network | Wi-Fi on/off, connect, copy the IP, settings | nmtui |
-| Bluetooth | on/off, devices, settings | bluetui |
-| Volume | mute, mute the microphone, devices, settings | wiremix |
-| Brightness | 25%, 50%, 100%, night light, settings | |
-| Layout | switch, keyboard settings | switch (`Super+Space`) |
-| Power profile | (a click: the next one, and a notification names it) | |
-| Battery | power saver, balanced, performance, settings | COSMIC's power page |
-| Power | lock, suspend, log out, reboot, power off | lock |
+| Block | Click | Right click: the menu |
+| ----- | ----- | --------------------- |
+| Arch logo | Vicinae (`Super+R`) | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme, dark/light, shape, font, bar icons, wallpaper, night light) · keys, docs, snippets, update |
+| Clock | calcurse | calendar, the next 7 days, to-dos, copy the date, settings |
+| Updates | update (hover lists them) | |
+| Screenshot | an area | an area, a window, the screen, the screen in 5 seconds, the folder |
+| Clipboard | the history (`Super+V`) | history, emoji, pick a color, empty it |
+| Timer | start, pause, go on | start/pause, focus 25 or 50 minutes, a break, skip, stop |
+| Cup | keep the screen on: no lock, no screen off | |
+| CPU, memory | btop | processes, disk usage, force close a window |
+| Network | nmtui | Wi-Fi on/off, connect, copy the IP, settings |
+| Bluetooth | bluetui | on/off, devices, settings |
+| Volume | wiremix | mute, mute the microphone, devices, settings |
+| Brightness | night light on/off | 25%, 50%, 100%, night light, settings |
+| Layout | switch (`Super+Space`) | switch, keyboard settings |
+| Power profile | the next one, and a notification names it | |
+| Battery | COSMIC's power page | power saver, balanced, performance, settings |
+| Bell | the notification center (middle click: dismiss all) | (no menu: do not disturb on/off) |
+| Power | lock | lock, suspend, log out, reboot, power off |
 
 The clock shows the seconds. Hovering it shows the month, with week numbers,
 and today's appointments in calcurse; scrolling goes to other months and a

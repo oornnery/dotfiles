@@ -108,7 +108,7 @@ hover() {  # hover <months from now>: what hovering the clock shows
             pango "${today:-Nothing in the calendar today}"
             echo
         fi
-        echo "<span alpha='60%'>Scroll: other months · click: the menu</span>"
+        echo "<span alpha='60%'>Scroll: other months · right click: the menu</span>"
     else
         echo "<span alpha='60%'>Middle click: back to this month</span>"
     fi

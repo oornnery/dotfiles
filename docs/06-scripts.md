@@ -185,7 +185,7 @@ goes with it: `theme nord` takes a wallpaper from there.
 ## keyboard-layout
 
 Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
-notification. `Super+Space` and a right click on the layout in the bar run it.
+notification. `Super+Space` and a click on the layout in the bar run it.
 
 ## claude-mcp
 

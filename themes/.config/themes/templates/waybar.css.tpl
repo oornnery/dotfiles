@@ -33,6 +33,7 @@ menu,
 #sound,
 #input,
 #energy,
+#custom-notifications,
 #custom-power {
   border-radius: {{ radius }}px;
 }

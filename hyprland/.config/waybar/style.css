@@ -34,7 +34,7 @@ tooltip label {
   padding: 2px 4px;
 }
 
-/* The menus (a click on a block) */
+/* The menus (a right click on a block) */
 menu {
   background: @background;
   border: 1px solid @accent;
@@ -80,6 +80,7 @@ menu separator {
 #sound,
 #input,
 #energy,
+#custom-notifications,
 #custom-power {
   background: @surface;
   margin: 4px 3px;
@@ -89,6 +90,7 @@ menu separator {
 #custom-launcher,
 #mpris,
 #custom-clock,
+#custom-notifications,
 #custom-power {
   padding: 0 12px;
 }
@@ -110,7 +112,6 @@ menu separator {
 #custom-clipboard,
 #custom-pomodoro,
 #custom-updates,
-#custom-notifications,
 #idle_inhibitor,
 #cpu,
 #memory,
@@ -232,8 +233,9 @@ menu separator {
   color: @yellow;
 }
 
-/* The bell: in the accent while there are notifications or the center is
- * open; dim with none, and while do not disturb holds them. */
+/* The bell, a block of its own next to the power button: in the accent while
+ * there are notifications or the center is open, dim while do not disturb
+ * holds them, in the text color with none. */
 #custom-notifications.notification,
 #custom-notifications.inhibited-notification,
 #custom-notifications.cc-open,
@@ -241,8 +243,6 @@ menu separator {
   color: @accent;
 }
 
-#custom-notifications.none,
-#custom-notifications.inhibited-none,
 #custom-notifications.dnd-none,
 #custom-notifications.dnd-notification,
 #custom-notifications.dnd-inhibited-none,

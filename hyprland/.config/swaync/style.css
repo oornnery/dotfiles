@@ -1,12 +1,246 @@
-/* ~/.config/swaync/style.css: the notifications and the notification center.
- * swaync reads this file instead of its own, so its own comes first; the
- * colors, the font and the corners come after it, from `theme`.
- * After a change: `dots reload swaync` (or `swaync-client -rs`). */
+/* ~/.config/swaync/style.css: the notifications and the notification center,
+ * in the style of the bar: the pop-ups and the center like its menus (the
+ * background, a thin line of the accent), the blocks inside on @surface, the
+ * hover in the accent. swaync reads this file instead of its own, so its own
+ * comes first. theme.css (from `theme`) has the colors (@background,
+ * @surface, @accent...), the font and the corners (var(--border-radius),
+ * var(--radius-small)). After a change: `dots reload swaync`. */
 @import url("file:///etc/xdg/swaync/style.css");
 @import url("theme.css");
 
-/* The quick toggles at the top of the center: big enough to hit. */
+* {
+  font-size: 13px;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+:root {
+  --notification-icon-size: 40px;
+  --notification-group-icon-size: 24px;
+  --mpris-album-art-icon-size: 56px;
+  --mpris-album-art-overlay: alpha(@background, 0.7);
+}
+
+/* --- The pop-ups: like the bar's menus ------------------------------------ */
+
+.floating-notifications .notification-row .notification-background {
+  padding: 4px 8px;
+}
+
+.floating-notifications .notification-row .notification-background .notification {
+  background: @background;
+  border: 1px solid @accent;
+  border-radius: var(--border-radius);
+}
+
+/* Urgent: a red line, here and in the center. */
+.notification-row .notification-background .notification.critical,
+.floating-notifications .notification-row .notification-background .notification.critical {
+  border: 1px solid @red;
+}
+
+/* --- What a notification has ---------------------------------------------- */
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 6px;
+  border-radius: var(--border-radius);
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover,
+.notification-row .notification-background .notification .notification-action > button:hover {
+  background: @selection;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-size: 13px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 12px;
+  font-weight: normal;
+  color: @muted;
+}
+
+.notification-row .notification-background .notification .notification-action > button {
+  background: @surface;
+  border: none;
+  border-radius: var(--radius-small);
+}
+
+.close-button {
+  margin: 6px 6px 0 0;
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: var(--radius-small);
+  color: @muted;
+}
+
+.close-button:hover {
+  color: @background;
+}
+
+progressbar trough {
+  min-height: 6px;
+  background: alpha(@foreground, 0.2);
+  border-radius: var(--radius-small);
+}
+
+progressbar progress {
+  min-height: 6px;
+  background: @accent;
+  border-radius: var(--radius-small);
+}
+
+/* --- The center: a menu of the bar, with blocks inside --------------------- */
+
+.control-center {
+  background: @background;
+  border: 1px solid @accent;
+  border-radius: var(--border-radius);
+  padding: 4px;
+}
+
+/* Each widget is a block, like the blocks of the bar. */
+.widget {
+  background: @surface;
+  margin: 4px;
+  padding: 6px 8px;
+  border-radius: var(--border-radius);
+}
+
+/* The list is not a block itself: each notification in it is one. */
+.widget-notifications {
+  background: transparent;
+  padding: 0;
+}
+
+.control-center .control-center-list .notification-row .notification-background {
+  padding: 4px;
+}
+
+.control-center .control-center-list .notification {
+  box-shadow: none;
+}
+
+.control-center .control-center-list .notification-row .notification-background .notification,
+.notification-group.collapsed .notification-row .notification {
+  background: @surface;
+  border: none;
+}
+
+.notification-group .notification-group-headers,
+.notification-group .notification-group-buttons {
+  margin: 0 8px;
+}
+
+.control-center .control-center-list-placeholder {
+  color: @muted;
+  opacity: 1;
+}
+
+/* The buttons: plain, the accent on hover, as the bar's menu items. */
+.control-center button {
+  background: transparent;
+  color: @foreground;
+  border: none;
+  border-radius: var(--radius-small);
+  min-height: 28px;
+}
+
+.control-center button:hover,
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+  background: @accent;
+  color: @background;
+}
+
 .widget-buttons-grid flowboxchild > button {
-  min-height: 36px;
-  font-size: 1.2rem;
+  min-height: 34px;
+  font-size: 16px;
+}
+
+/* The title ("Notifications", "Clear all") and do not disturb. */
+.widget-title > label,
+.widget-dnd label {
+  font-size: 13px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.widget-title > button {
+  padding: 0 10px;
+  margin: 0;
+}
+
+.widget-dnd switch {
+  background: @selection;
+  border: none;
+  border-radius: var(--radius-small);
+  margin: 0;
+}
+
+.widget-dnd switch:checked {
+  background: @accent;
+}
+
+.widget-dnd switch slider {
+  background: @foreground;
+  border: none;
+  border-radius: var(--radius-small);
+}
+
+/* The volume: the bar's slider, a line of the accent. */
+.widget-volume scale trough {
+  min-height: 6px;
+  background: alpha(@foreground, 0.2);
+  border-radius: var(--radius-small);
+}
+
+.widget-volume scale highlight {
+  min-height: 6px;
+  background: @accent;
+  border-radius: var(--radius-small);
+}
+
+.widget-volume scale slider {
+  min-width: 12px;
+  min-height: 12px;
+  margin: -3px 0;
+  background: @foreground;
+  border: none;
+  border-radius: var(--radius-small);
+}
+
+.widget-volume > box > label {
+  margin-right: 6px;
+}
+
+/* The player */
+.widget-mpris {
+  background: transparent;
+  padding: 0;
+}
+
+.widget-mpris .widget-mpris-player {
+  margin: 0 4px;
+  border-radius: var(--border-radius);
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  padding: 8px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  font-size: 12px;
+  color: @muted;
 }
