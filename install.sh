@@ -116,13 +116,21 @@ shell() {
     [ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || chsh -s /usr/bin/zsh
 }
 
+# On from the next boot, and started now. One that will not start is reported
+# and the others still go.
+start_service() {
+    sudo systemctl enable --now "$1" ||
+        echo "services: $1 did not start; why: journalctl -b -u $1" >&2
+}
+
 services() {
     # Docker, and this user in its group (it counts from the next login).
-    sudo systemctl enable --now docker.service
+    start_service docker.service
     id -nG "$USER" | grep -qw docker || sudo usermod -aG docker "$USER"
     is_wsl && return
     # Wi-Fi and Bluetooth (nmtui, bluetui); Arch leaves Bluetooth off.
-    sudo systemctl enable --now NetworkManager.service bluetooth.service
+    start_service NetworkManager.service
+    start_service bluetooth.service
     # The login screen: COSMIC's, unless the machine has one already.
     [ -e /etc/systemd/system/display-manager.service ] || sudo systemctl enable cosmic-greeter.service
 }
