@@ -6,6 +6,7 @@ hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent
 hyprlock hypridle hyprsunset hyprpicker waybar swaync libnotify swayosd
 grim slurp satty playerctl brightnessctl wireplumber
 networkmanager bluez bluetui wiremix   # Wi-Fi (nmtui), Bluetooth and audio TUIs
+gnome-keyring libsecret                # the keyring: passwords and sign-ins, opened at login
 power-profiles-daemon calcurse         # power profiles and the calendar of the bar
 sound-theme-freedesktop                # the sound at the end of a pomodoro
 awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
@@ -22,3 +23,4 @@ ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-cascadia-code-nerd ttf-hack-nerd
 
 # Apps
 firefox helium-browser-bin cosmic-files
+claude-desktop-extra                   # Claude Desktop: the official Linux build, with Linux extras (AUR)

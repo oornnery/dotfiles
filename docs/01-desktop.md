@@ -14,6 +14,15 @@ each app started by Hyprland as a systemd service of the session:
 If a config file has an error, Hyprland still loads the others and shows the
 error at the top of the screen. `Super+Return` (terminal) always works.
 
+Logging in also opens the keyring (gnome-keyring), where apps keep passwords
+and sign-ins: Claude Desktop, browsers, git credentials. Its password is the
+login password; `install.sh services` sets that up (`/etc/pam.d/login`, which
+the login screen and the console use). Started by systemd when an app asks for
+it, in Hyprland and COSMIC alike. If an app asks for the keyring's password
+anyway, the keyring was made with another one: delete
+`~/.local/share/keyrings/login.keyring` and log in again (what was in it is
+lost, so apps ask you to sign in once more).
+
 ## Apps
 
 | Keys | Opens |

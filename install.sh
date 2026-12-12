@@ -155,6 +155,15 @@ services() {
     start_service power-profiles-daemon.service
     # The login screen: COSMIC's, unless the machine has one already.
     [ -e /etc/systemd/system/display-manager.service ] || sudo systemctl enable cosmic-greeter.service
+    # The keyring (gnome-keyring: Claude Desktop's sign-in, the passwords apps
+    # keep): logging in opens it with the same password, and changing the
+    # password changes its too. COSMIC's login screen and the console both go
+    # through /etc/pam.d/login. The dash: no error if gnome-keyring is removed.
+    grep -q pam_gnome_keyring /etc/pam.d/login ||
+        printf '%s\n' '-auth      optional     pam_gnome_keyring.so' \
+            '-session   optional     pam_gnome_keyring.so auto_start' | sudo tee -a /etc/pam.d/login >/dev/null
+    grep -q pam_gnome_keyring /etc/pam.d/passwd ||
+        echo '-password  optional     pam_gnome_keyring.so' | sudo tee -a /etc/pam.d/passwd >/dev/null
 }
 
 steps=("$@")

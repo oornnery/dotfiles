@@ -48,7 +48,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
 | `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt`, and turns on clipboard history in COSMIC (`COSMIC_DATA_CONTROL_ENABLED=1` in `/etc/environment`, from the next login). Not on WSL |
 | `shell` | Makes zsh the login shell |
-| `services` | Docker, and you in its group; on the desktop also NetworkManager, Bluetooth and COSMIC's login screen (when there is no other) |
+| `services` | Docker, and you in its group; on the desktop also NetworkManager, Bluetooth, COSMIC's login screen (when there is no other) and the keyring opened at login (`/etc/pam.d/login`) |
 
 The machine is the desktop or WSL, found on its own (`$WSL_DISTRO_NAME`). Every
 step can run again. After a `git pull`, or instead of it: `dots pull`, which also applies the theme and reloads what changed.
