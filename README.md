@@ -41,6 +41,7 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | [AI](docs/07-ai.md) | Claude Code, opencode, shared skills |
 | [WSL](docs/08-wsl.md) | Arch on WSL from the bare image, `windows`, PowerShell |
 | [Walker](docs/09-walker.md) | The other launcher, to compare with Vicinae: `launcher use walker` |
+| [HyprPanel](docs/10-hyprpanel.md) | The alternative to waybar, swaync and swayosd: `panel` switches, and how they compare |
 
 What is still to do: [TODO.md](TODO.md).
 
@@ -62,7 +63,7 @@ one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `window-move`, `window-title`, `pomodoro`, `power-profile`, `bar` |
+| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,hyprpanel,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `window-move`, `window-title`, `pomodoro`, `power-profile`, `bar`, `panel` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `walker` | `~/.config/{walker,elephant}/` | Walker, the other launcher, and its menus; `launcher` (in `hyprland`) switches |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
@@ -73,7 +74,7 @@ one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
 | `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
 | others | `atuin`, `bat`, `fastfetch`, `glow`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
-Not linked: `packages/` (the pacman, AUR, desktop, Vicinae store and Walker lists),
+Not linked: `packages/` (the pacman, AUR, desktop, Vicinae store, Walker and HyprPanel lists),
 `docs/`, `extensions/` (the Vicinae extension, built by `install.sh`),
 `windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
 (`arch-wsl.sh`, run as root before `install.sh`, and `test.sh`, the checks).

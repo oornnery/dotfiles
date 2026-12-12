@@ -17,6 +17,10 @@ hl.window_rule({ match = { class = "^TUI\\.float$" }, float = true, center = tru
 -- COSMIC Settings (a click on the battery opens its power page) floats too.
 hl.window_rule({ match = { class = "^com\\.system76\\.CosmicSettings$" }, float = true, center = true, size = { 1000, 700 } })
 
+-- HyprPanel's settings window (`panel hyprpanel`) floats: HyprPanel's own rule
+-- for it is a `hyprctl keyword`, which Hyprland 0.57's Lua config no longer has.
+hl.window_rule({ match = { title = "^(hyprpanel-settings|(Save|Import) Hyprpanel.*)$" }, float = true, center = true })
+
 -- Videos and pictures stay solid out of focus (look.lua makes the others a little
 -- see-through): mpv, imv, and a browser's picture in picture.
 hl.window_rule({ match = { class = "^(mpv|imv)$" }, opaque = true })
