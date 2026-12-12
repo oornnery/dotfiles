@@ -71,7 +71,8 @@ local resize = { left = { -60, 0 }, right = { 60, 0 }, up = { 0, -60 }, down = {
 for key, name in pairs(directions) do
   local dir = name:sub(1, 1)   -- Hyprland wants l, r, u or d
   bind("SUPER + " .. key, "Focus " .. name, hl.dsp.focus({ direction = dir }))
-  bind("SUPER + SHIFT + " .. key, "Move window " .. name, hl.dsp.window.swap({ direction = dir }))
+  -- Move, not swap: at the edge of a screen it goes to the next one, even empty.
+  bind("SUPER + SHIFT + " .. key, "Move window " .. name, hl.dsp.window.move({ direction = name }))
   bind("SUPER + CTRL + " .. key, "Resize window " .. name,
     hl.dsp.window.resize({ x = resize[name][1], y = resize[name][2], relative = true }), { repeating = true })
 end
@@ -80,14 +81,14 @@ bind("SUPER + mouse:272", "Move window with the mouse", hl.dsp.window.drag(), { 
 bind("SUPER + mouse:273", "Resize window with the mouse", hl.dsp.window.resize(), { mouse = true })
 
 -- Workspaces --------------------------------------------------------------------
--- Each screen has its own 1 to 5: `workspace` turns n into that screen's (the
--- second screen's 1 is Hyprland's 6, and the bar shows it as 1). Straight from
--- Hyprland, not through uwsm-app: it is faster.
+-- One 1 to 5 for all the screens: Super+n shows n where it lives, on its screen.
 for n = 1, 5 do
   local key = "code:" .. (n + 9)   -- the keys 1..5
-  bind("SUPER + " .. key, "Workspace " .. n .. " (of this screen)", hl.dsp.exec_cmd("workspace " .. n))
-  bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. n, hl.dsp.exec_cmd("workspace move " .. n))
+  bind("SUPER + " .. key, "Workspace " .. n, hl.dsp.focus({ workspace = n }))
+  bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. n, hl.dsp.window.move({ workspace = n }))
 end
+bind("SUPER + ALT + Left", "Send this workspace's windows to the left screen", hl.dsp.exec_cmd("workspace send left"))
+bind("SUPER + ALT + Right", "Send this workspace's windows to the right screen", hl.dsp.exec_cmd("workspace send right"))
 bind("SUPER + Tab", "Next workspace (of this screen)", hl.dsp.focus({ workspace = "m+1" }))
 bind("SUPER + SHIFT + Tab", "Previous workspace (of this screen)", hl.dsp.focus({ workspace = "m-1" }))
 -- Alt+Tab goes through the windows of this workspace, as on other desktops.

@@ -19,6 +19,8 @@
 #                          and today's appointments on hover
 #   bar clock prev|next|now   the month the hover shows (scroll, middle click)
 #   bar clear              empty the clipboard
+#   bar gpu                GPU use, one JSON line for waybar; empty when
+#                          there is no GPU it can read
 set -euo pipefail
 export LC_NUMERIC=C   # EPOCHREALTIME and `read -t` with a dot, in any language
 
@@ -146,7 +148,7 @@ case ${1:-} in
             nmcli radio wifi on && notify wifi '󰖩  Wi-Fi on' 'It joins a known network by itself'
         fi ;;
     bluetooth)
-        if bluetoothctl show | grep -q 'Powered: yes'; then
+        if grep -q 'Powered: yes' < <(bluetoothctl show); then
             bluetoothctl power off >/dev/null && notify bluetooth '󰂲  Bluetooth off'
         else
             rfkill unblock bluetooth 2>/dev/null || true   # when it was switched off by rfkill
@@ -175,6 +177,30 @@ case ${1:-} in
             details+="${details:+ · }$(awk -v p="$power" 'BEGIN { printf "%.1f W now", p / 1000000 }')"
         fi
         notify battery "󰁹  $capacity% · $status" "$details" ;;
+    gpu)
+        use='' tip=''
+        for d in /sys/class/drm/card*/device; do   # AMD; the sensors are in its hwmon
+            [ -r "$d/gpu_busy_percent" ] || continue
+            read -r use < "$d/gpu_busy_percent"
+            tip="GPU $use%"
+            [ -r "$d/mem_info_vram_used" ] &&
+                tip+="\\nVRAM $(( $(<"$d/mem_info_vram_used") >> 20 )) of $(( $(<"$d/mem_info_vram_total") >> 20 )) MiB"
+            for h in "$d"/hwmon/hwmon*; do
+                [ -r "$h/temp1_input" ] && tip+="\\nTemperature $(( $(<"$h/temp1_input") / 1000 )) °C"
+                [ -r "$h/freq1_input" ] && tip+="\\nClock $(( $(<"$h/freq1_input") / 1000000 )) MHz"
+                [ -r "$h/power1_input" ] && tip+="\\nPower $(( $(<"$h/power1_input") / 1000000 )) W"
+            done
+            break
+        done
+        if [ -z "$use" ] && command -v nvidia-smi >/dev/null; then
+            IFS=', ' read -r use mu mt temp clk pw < <(nvidia-smi --format=csv,noheader,nounits \
+                --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,clocks.gr,power.draw 2>/dev/null | head -n 1) || true
+            [ -n "$use" ] && tip="GPU $use%\\nVRAM $mu of $mt MiB\\nTemperature $temp °C\\nClock $clk MHz\\nPower ${pw%.*} W"
+        fi
+        [ -n "$use" ] || exit 0
+        class=''
+        if [ "$use" -ge 90 ]; then class=critical; elif [ "$use" -ge 70 ]; then class=warning; fi
+        printf '{"text":"%s","percentage":%s,"class":"%s","tooltip":"%s"}\n' "$use" "$use" "$class" "$tip" ;;
     info)
         float sh -c 'fastfetch; printf "\nEnter closes "; read -r _' ;;
     ip)

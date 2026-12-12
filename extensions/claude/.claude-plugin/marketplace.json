@@ -1,0 +1,11 @@
+{
+  "name": "dots",
+  "owner": { "name": "dotfiles" },
+  "plugins": [
+    {
+      "name": "dots-theme",
+      "source": "./dots-theme",
+      "description": "The Claude desktop app takes the colors of the dots theme in use, and follows it when it changes."
+    }
+  ]
+}

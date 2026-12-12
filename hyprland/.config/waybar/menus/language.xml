@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The menu of the keyboard layout (hyprland/language) in ../config.jsonc. Each item id is a key
+<!-- The menu of the keyboard layout (custom/keyboard-layout) in ../config.jsonc. Each item id is a key
      of "menu-actions" there, which says what it runs. -->
 <interface>
   <object class="GtkMenu" id="menu">

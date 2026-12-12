@@ -106,7 +106,7 @@ reload() {
                    fi ;;
         hypridle)  restart hypridle ;;
         swayosd)   restart swayosd-server ;;
-        vicinae)   restart vicinae server ;;
+        vicinae)   setsid -f uwsm-app -- vicinae server --replace >/dev/null 2>&1 ;;  # its process is vicinae-server
         wallpaper) wallpaper restore ;;
         portal)    systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal ;;
         audio)     systemctl --user restart pipewire pipewire-pulse wireplumber ;;

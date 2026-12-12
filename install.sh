@@ -2,7 +2,7 @@
 # Set up this machine from ~/dotfiles. Every step is safe to run again.
 #
 #   ./install.sh [-y]             all the steps below, in order
-#   ./install.sh [-y] <step>...   only these: packages links theme vicinae shell services
+#   ./install.sh [-y] <step>...   only these: packages links folders theme vicinae shell services
 #
 # -y answers yes to pacman and paru (an unattended run).
 #
@@ -131,6 +131,21 @@ shell() {
     [ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || chsh -s /usr/bin/zsh
 }
 
+# The home folders: Desktop, Documents, Downloads, Music, Pictures, Projects,
+# Public, Templates, Videos, and the two the scripts save to. In a new home
+# xdg-user-dirs makes them and ~/.config/user-dirs.dirs, in English, as the
+# scripts expect. After that it would point a deleted one at $HOME, so they are
+# made again from that file.
+folders() {
+    local conf=${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs dir
+    [ -e "$conf" ] || LC_ALL=C.UTF-8 xdg-user-dirs-update
+    while IFS='=' read -r _ dir; do
+        dir=${dir//\"/}
+        mkdir -p "${dir/\$HOME/$HOME}"
+    done < <(grep '^XDG_[A-Z]*_DIR=' "$conf" 2>/dev/null)
+    mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"   # `screenshot`, `wallpaper`
+}
+
 # On from the next boot, and started now. One that will not start is reported
 # and the others still go.
 start_service() {
@@ -171,12 +186,12 @@ if [ ${#steps[@]} -eq 0 ]; then
     if is_wsl; then
         steps=(packages links theme shell services)
     else
-        steps=(packages links theme vicinae shell services)
+        steps=(packages links folders theme vicinae shell services)
     fi
 fi
 for step in "${steps[@]}"; do
     case $step in
-        packages|links|theme|vicinae|shell|services) echo "==> $step"; "$step" ;;
+        packages|links|folders|theme|vicinae|shell|services) echo "==> $step"; "$step" ;;
         *) echo "install.sh: unknown step '$step'" >&2; exit 1 ;;
     esac
 done

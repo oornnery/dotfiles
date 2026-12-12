@@ -167,7 +167,7 @@ progressbar progress {
   color: @background;
 }
 
-/* The quick toggles: six in a row, 32px tall */
+/* The quick toggles: four in a row, 32px tall */
 .widget-buttons-grid {
   padding: 4px;
 }

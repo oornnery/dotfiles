@@ -32,6 +32,7 @@
   "modules-left": [
     "custom/launcher",
     "hyprland/workspaces",
+    "group/focus",
     "mpris",
     "custom/player-prev",
     "custom/player-toggle",
@@ -80,21 +81,35 @@
     }
   },
 
-  // Each screen has its own 1 to 5 (Super+1..5, see `workspace`): Hyprland's
-  // 6-10 are the second screen's, shown as 1-5 again.
+  // One 1 to 5 for all the screens; each bar shows them all.
   "hyprland/workspaces": {
     "on-click": "activate",
-    "persistent-workspaces": { "*": 5 },
-    "format": "{icon}",
-    "format-icons": {
-      "6": "1", "7": "2", "8": "3", "9": "4", "10": "5",
-      "11": "1", "12": "2", "13": "3", "14": "4", "15": "5",
-      "16": "1", "17": "2", "18": "3", "19": "4", "20": "5"
-    }
+    "all-outputs": true,
+    "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [] },
+    "format": "{name}"
   },
 
   // The player (Firefox, mpv, Spotify...): what plays, then previous,
   // play/pause and next (`bar player`). All hide when none is open.
+  // The window in focus: its app's icon (hyprland/window; the icon sets turn its
+  // title into a space, or hide it) and its title, which slides along when it is
+  // longer than 28 characters (`window-title`). Hidden on an empty workspace.
+  "group/focus": {
+    "orientation": "inherit",
+    "modules": ["hyprland/window", "custom/window-title"]
+  },
+
+  "hyprland/window": {
+    "icon-size": 16
+  },
+
+  "custom/window-title": {
+    "exec": "window-title 28",
+    "return-type": "json",
+    "escape": true,
+    "restart-interval": 5
+  },
+
   "mpris": {
     "dynamic-order": ["title", "artist"],
     "dynamic-len": 36,
@@ -243,14 +258,16 @@
 
   "group/system": {
     "orientation": "inherit",
-    "modules": ["cpu", "memory"]
+    "modules": ["cpu", "memory", "custom/gpu", "disk"]
   },
 
   // Click: processes, disk usage, force close a window. Right click: btop.
   "cpu": {
     "interval": 5,
     "states": { "warning": 70, "critical": 90 },
-    "tooltip-format": "CPU {usage}% · load {load}",
+    // {icons}: one bar per core, from these icons.
+    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
+    "tooltip-format": "CPU {usage}%  ·  {avg_frequency:0.1f} GHz (fastest core {max_frequency:0.1f})\nCores  {icons}\nLoad  {load1} · {load5} · {load15}  (1, 5, 15 min)",
     "on-click-right": "bar tui btop",
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/monitor.xml",
@@ -267,7 +284,43 @@
   "memory": {
     "interval": 10,
     "states": { "warning": 75, "critical": 90 },
-    "tooltip-format": "Memory: {used:0.1f} of {total:0.1f} GiB",
+    "tooltip-format": "Memory  {used:0.1f} of {total:0.1f} GiB ({percentage}%)\nAvailable  {avail:0.1f} GiB\nSwap  {swapUsed:0.1f} of {swapTotal:0.1f} GiB ({swapPercentage}%)",
+    "on-click-right": "bar tui btop",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/monitor.xml",
+    "menu-actions": {
+      "processes": "bar tui btop",
+      "disk": "bar tui ncdu ~",
+      "kill": "hyprctl kill",
+      "info": "bar info",
+      "docker": "bar tui lazydocker",
+      "log": "bar tui journalctl -b -p err -e"
+    }
+  },
+
+  // The disk of /; the GPU only when the machine has one it can read.
+  "disk": {
+    "interval": 60,
+    "paths": ["/"],
+    "states": { "warning": 80, "critical": 90 },
+    "tooltip-format": "Disk {path}  {used} of {total} ({percentage_used}%)\nFree  {free} ({percentage_free}%)",
+    "on-click-right": "bar tui ncdu ~",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/monitor.xml",
+    "menu-actions": {
+      "processes": "bar tui btop",
+      "disk": "bar tui ncdu ~",
+      "kill": "hyprctl kill",
+      "info": "bar info",
+      "docker": "bar tui lazydocker",
+      "log": "bar tui journalctl -b -p err -e"
+    }
+  },
+
+  "custom/gpu": {
+    "exec": "bar gpu",
+    "return-type": "json",
+    "interval": 5,
     "on-click-right": "bar tui btop",
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/monitor.xml",
@@ -283,15 +336,35 @@
 
   "group/connect": {
     "orientation": "inherit",
-    "modules": ["network", "bluetooth"]
+    "modules": ["network#ethernet", "network", "bluetooth"]
   },
 
-  // Click: Wi-Fi on/off, connect, copy the IP, settings. Right click: nmtui.
+  // The cable, only while one is plugged in; the same menu as the Wi-Fi.
+  "network#ethernet": {
+    "interface": "en*",
+    "interval": 5,
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+    "on-click-right": "bar tui nmtui",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/network.xml",
+    "menu-actions": {
+      "wifi": "bar wifi",
+      "airplane": "bar airplane",
+      "connect": "bar tui nmtui connect",
+      "edit": "bar tui nmtui edit",
+      "ip": "bar ip",
+      "settings": "uwsm-app -- cosmic-settings network"
+    }
+  },
+
+  // The Wi-Fi, also beside a cable. Click: Wi-Fi on/off, connect, copy the IP,
+  // settings. Right click: nmtui.
   "network": {
+    "interface": "wl*",
     "interval": 5,
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-    "tooltip-format-disconnected": "Disconnected",
+    "tooltip-format-disconnected": "Wi-Fi: not connected",
+    "tooltip-format-disabled": "Wi-Fi: off",
     "on-click-right": "bar tui nmtui",
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/network.xml",
@@ -380,12 +453,18 @@
 
   "group/input": {
     "orientation": "inherit",
-    "modules": ["hyprland/language"]
+    "modules": ["custom/keyboard-layout"]
   },
 
   // Click: switch, keyboard settings. Right click switches (like Super+Space).
-  "hyprland/language": {
-    "tooltip-format": "{long}\nRight click (or Super+Space) switches",
+  // The layout of the keyboard typed on last (`keyboard-layout status`): waybar's
+  // own module shows the first keyboard Hyprland lists, which may be another
+  // one, with the layouts the other way round. A switch updates it at once.
+  "custom/keyboard-layout": {
+    "exec": "keyboard-layout status",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 11,
     "on-click-right": "keyboard-layout",
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/language.xml",
@@ -462,7 +541,7 @@
     "menu-actions": {
       "lock": "loginctl lock-session",
       "suspend": "systemctl suspend",
-      "logout": "uwsm stop",
+      "logout": "hyprctl dispatch 'hl.dsp.exit()'",
       "reboot": "systemctl reboot",
       "firmware": "systemctl reboot --firmware-setup",
       "poweroff": "systemctl poweroff"

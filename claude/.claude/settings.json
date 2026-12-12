@@ -150,7 +150,8 @@
     "claude-hud@claude-hud": true,
     "impeccable@impeccable": true,
     "hyperframes@hyperframes": true,
-    "gsap-skills@gsap-skills": true
+    "gsap-skills@gsap-skills": true,
+    "dots-theme@dots": true
   },
   "extraKnownMarketplaces": {
     "cavekit-marketplace": {
@@ -212,8 +213,46 @@
         "source": "github",
         "repo": "greensock/gsap-skills"
       }
+    },
+    "dots": {
+      "source": {
+        "source": "directory",
+        "path": "/home/oornnery/dotfiles/extensions/claude"
+      }
     }
   },
   "autoCompactWindow": 300000,
-  "theme": "dark"
+  "theme": "dark",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    }
+  }
 }

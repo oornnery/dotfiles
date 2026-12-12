@@ -25,7 +25,7 @@
 }
 
 window#waybar {
-  background: alpha(@background, 0.94);
+  background: @bar;
   color: @foreground;
 }
 
@@ -70,6 +70,7 @@ menu separator {
 /* 22px tall (the bar is 30), 8px apart */
 #custom-launcher,
 #workspaces,
+#focus,
 #custom-clock,
 #tray-expander,
 #status,
@@ -112,11 +113,13 @@ menu separator {
 #idle_inhibitor,
 #cpu,
 #memory,
+#disk,
+#custom-gpu,
 #network,
 #bluetooth,
 #pulseaudio,
 #backlight,
-#language,
+#custom-keyboard-layout,
 #custom-power-profile,
 #battery {
   padding: 0 6px;
@@ -133,11 +136,13 @@ menu separator {
 #idle_inhibitor:hover,
 #cpu:hover,
 #memory:hover,
+#disk:hover,
+#custom-gpu:hover,
 #network:hover,
 #bluetooth:hover,
 #pulseaudio:hover,
 #backlight:hover,
-#language:hover,
+#custom-keyboard-layout:hover,
 #custom-power-profile:hover,
 #battery:hover,
 #custom-notifications:hover,
@@ -149,6 +154,15 @@ menu separator {
 }
 
 /* --- Left ----------------------------------------------------------------- */
+
+/* The window in focus: the icon, then the title */
+#window {
+  padding-left: 12px;
+}
+
+#custom-window-title {
+  padding-right: 12px;
+}
 
 #custom-launcher {
   color: @accent;
@@ -172,6 +186,12 @@ menu separator {
 
 #workspaces button:hover {
   background: alpha(@accent, 0.25);
+}
+
+/* Showing on the other screen: the accent, faint. */
+#workspaces button.visible {
+  color: @foreground;
+  background: alpha(@accent, 0.35);
 }
 
 #workspaces button.active {
@@ -274,12 +294,16 @@ menu separator {
 
 #cpu.warning,
 #memory.warning,
+#disk.warning,
+#custom-gpu.warning,
 #battery.warning:not(.charging) {
   color: @yellow;
 }
 
 #cpu.critical,
 #memory.critical,
+#disk.critical,
+#custom-gpu.critical,
 #battery.critical:not(.charging) {
   color: @red;
 }

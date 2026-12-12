@@ -2,6 +2,7 @@
  * edit the template, not this file. Waybar imports it as theme.css; its
  * style.css has the rest. */
 @define-color background {{ background }};
+@define-color bar alpha({{ background }}, {{ bar_alpha }});  /* theme bar: clear or solid */
 @define-color surface {{ lighter_background }};
 @define-color foreground {{ foreground }};
 @define-color muted {{ muted }};
@@ -27,6 +28,7 @@ tooltip,
 menu,
 #custom-launcher,
 #workspaces,
+#focus,
 #custom-clock,
 #tray-expander,
 #status,

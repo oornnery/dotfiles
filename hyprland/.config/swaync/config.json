@@ -28,7 +28,7 @@
   "widgets": ["buttons-grid", "volume", "mpris", "title", "dnd", "notifications"],
   "widget-config": {
     "buttons-grid": {
-      "buttons-per-row": 6,
+      "buttons-per-row": 4,
       "actions": [
         {
           "label": "󰖩",
@@ -37,10 +37,22 @@
           "update-command": "sh -c 'nmcli radio wifi | grep -q enabled && echo true || echo false'"
         },
         {
+          "label": "󰀝",
+          "type": "toggle",
+          "command": "sh -c '[ $SWAYNC_TOGGLE_STATE = true ] && { nmcli radio all off; bluetoothctl power off; } || nmcli radio all on'",
+          "update-command": "sh -c 'test $(nmcli -t -f WIFI,WWAN radio) = disabled:disabled && echo true || echo false'"
+        },
+        {
           "label": "󰂯",
           "type": "toggle",
           "command": "sh -c '[ $SWAYNC_TOGGLE_STATE = true ] && bluetoothctl power on || bluetoothctl power off'",
           "update-command": "sh -c 'bluetoothctl show | grep -q Powered:.yes && echo true || echo false'"
+        },
+        {
+          "label": "󰕾",
+          "type": "toggle",
+          "command": "sh -c '[ $SWAYNC_TOGGLE_STATE = true ] && wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 || wpctl set-mute @DEFAULT_AUDIO_SINK@ 1'",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo false || echo true'"
         },
         {
           "label": "󰍬",

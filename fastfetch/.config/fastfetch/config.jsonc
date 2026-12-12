@@ -29,7 +29,7 @@
     { "type": "swap", "key": "  swap" },
     { "type": "disk", "key": "  disk {1}", "folders": "/" },
     { "type": "localip", "key": "󰩟  ip", "showIpv4": true, "showIpv6": false },
-    { "type": "command", "key": "  theme", "text": "cat ~/.local/state/theme/name" },
+    { "type": "command", "key": "󰏘  theme", "text": "cat ~/.local/state/theme/name" },
     { "type": "command", "key": "  docker", "text": "n=$(docker ps -q 2>/dev/null | wc -l); [ \"$n\" = 0 ] || echo \"$n running\"" },
     "break",
     { "type": "colors", "symbol": "block" }

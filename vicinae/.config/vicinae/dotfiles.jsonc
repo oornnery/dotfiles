@@ -9,6 +9,9 @@
 		"dark": { "name": "current" }
 	},
 
+	// Solid: at its 0.6, and even at 0.95, what is behind showed through.
+	"launcher_window": { "opacity": 1 },
+
 	// Start from the main search every time it opens.
 	"pop_to_root_on_close": true,
 

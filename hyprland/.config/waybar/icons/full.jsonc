@@ -13,13 +13,28 @@
   "cpu": {
     "format": "󰻠 {usage}%"
   },
+  "disk": {
+    "format": "󰋊 {percentage_used}%"
+  },
+  "custom/gpu": {
+    "format": "󰢮 {}%"
+  },
   "memory": {
     "format": "󰍛 {percentage}%"
+  },
+  "hyprland/window": {
+    "icon": true,
+    "rewrite": { "(.+)": " " }
+  },
+  "network#ethernet": {
+    "format-ethernet": "󰈀",
+    "format-linked": "",
+    "format-disconnected": "",
+    "format-disabled": ""
   },
   "network": {
     "format-wifi": "{icon}",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-    "format-ethernet": "󰈀",
     "format-disconnected": "󰤮",
     "format-disabled": "󰤮"
   },
@@ -43,8 +58,9 @@
     "format": "{icon} {percent}%",
     "format-icons": ["󰃞", "󰃟", "󰃠"]
   },
-  "hyprland/language": {
-    "format": "󰌌 {short}"
+  "custom/keyboard-layout": {
+    "format": "󰌌 {}",
+    "min-length": 5
   },
   "battery": {
     "format": "{icon} {capacity}%",

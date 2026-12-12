@@ -54,6 +54,12 @@ _has starship && eval "$(starship init "$_sh")"
 # Smarter cd (z, zi). Keep last: in bash it hooks PROMPT_COMMAND.
 _has zoxide && eval "$(zoxide init "$_sh")"
 
+# The terminal of the Claude desktop app has colors of its own: it takes the
+# theme's here (Alacritty reads them from its config).
+if [ "${TERM_PROGRAM:-}" = claude-desktop ] && _has theme; then
+    theme --palette "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/theme/name" 2>/dev/null || echo catppuccin)"
+fi
+
 # Once per terminal: fastfetch, one line with the pending updates (the `update`
 # script) and one with the keys to remember. Nested shells (zellij panes,
 # `exec zsh`) inherit the flag and stay quiet.
@@ -61,7 +67,7 @@ if [ -z "${WELCOME_SHOWN:-}" ]; then
     export WELCOME_SHOWN=1
     _has fastfetch && fastfetch
     _has update && update motd
-    printf '\033[2m%s\033[0m\n' 'dots menu · Alt+/ docs · Alt+? keys · Alt+U apps · Alt+E yazi · Alt+G lazygit'
+    printf '\033[2m%s\033[0m\n' ' dots menu · Alt+/ docs · Alt+? keys · Alt+U apps · Alt+E yazi · Alt+G lazygit'
 fi
 
 unset _sh

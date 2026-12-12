@@ -65,16 +65,23 @@ Helix and Neovim use a theme they ship with when the palette names one
 (`helix = "catppuccin_mocha"`); otherwise Helix uses the terminal colors and
 Neovim builds a theme from the palette (mini.base16).
 
-## Shape, font and icons
+## Shape, font, icons, bar and app icons
 
 The look on top of the colors, the same with every theme. The `theme` menu has
 them; each also takes a value, or picks one with no value (fzf in a terminal,
-Vicinae from a key):
+Vicinae from a key). The pickers, and the one of the colors, show a picture of
+each choice beside the list: Vicinae shows the image, fzf draws it with chafa.
+`theme` makes them when a picker opens, in `~/.local/state/theme/previews/`
+(those of the app icons take a few seconds the first time, then are kept).
 
 ```bash
 theme shape square    # the corners: round, soft or square (the default)
 theme font Hack       # the font: a Nerd Font installed (FiraCode is the default)
 theme icons compact   # the bar: full (icon and number), compact (icon), text (words)
+theme bar solid       # the bar's background: clear (the wallpaper a little through it, the default),
+                      # solid, or transparent (no background: the blocks alone on the wallpaper)
+theme app-icons Pop   # the icons of apps and files (GTK, COSMIC): auto (the theme's own, or
+                      # Papirus) or one installed; its Dark or Light kind follows the theme
 ```
 
 The shape goes everywhere that has corners: the bar and its menus, the window
@@ -94,8 +101,8 @@ one, so `theme font` lists only the Nerd Fonts installed with both.
 (Cascadia Code) and Hack. The icons are sets in `~/.config/waybar/icons/`.
 
 The choices are saved in `~/.local/state/theme/look`, and fill `{{ radius }}`,
-`{{ radius_small }}`, `{{ font }}`, `{{ corners }}` and `{{ border }}` in the
-templates.
+`{{ radius_small }}`, `{{ font }}`, `{{ corners }}`, `{{ border }}`,
+`{{ bar_alpha }}` and `{{ icons }}` in the templates.
 
 ## The sizes
 
@@ -142,6 +149,23 @@ change them in `templates/cosmic.ron.tpl`.
 Icons: Papirus (`papirus-icon-theme`), dark or light with the theme, in COSMIC
 and in the GTK apps (Firefox, the file pickers), which also go dark or light.
 A theme can name other icons with `icons = "<name>"` in its `colors.toml`.
+
+## Claude desktop
+
+The Claude desktop app takes the theme too, through a mod of this repo:
+`extensions/claude/dots-theme`, a plugin from the local marketplace `dots`
+that `claude/.claude/settings.json` declares and turns on. `theme` writes
+`~/.local/state/theme/claude-desktop.json` (`templates/claude-desktop.json.tpl`);
+the mod reads it when a session starts, and again every 3 seconds, so an open
+session changes with `theme`. The app checks the contrast of a theme against its
+own parts and paints none that falls short: everforest, gruvbox, miasma and
+rose-pine get the app's own colors, dark or light as the theme. Claude runs a
+copy of the mod: after changing it, raise `version` in its `plugin.json` and
+run `claude plugin update dots-theme@dots`.
+
+The app's terminal has colors of its own: the shell gives it the theme's when it
+starts there (`TERM_PROGRAM=claude-desktop`, in `shell/tools.sh`). An open one
+keeps its colors until a new one opens.
 
 ## Add a theme
 

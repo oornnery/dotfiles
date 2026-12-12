@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-# workspace <n>       go to workspace n (1 to 5) of the screen in focus
-# workspace move <n>  move the window there
-#
-# Each screen has its own 1 to 5 (Super+1..5). Hyprland numbers them
-# (screen id × 5) + n, the way waybar makes its persistent ones: 1-5 on the
-# first screen, 6-10 on the second... and the bar shows them as 1 to 5 again.
-# The screen ids: `hyprctl monitors`.
+# workspace send left|right  move every window of this workspace to the
+#                            workspace showing on the screen at that side
 set -euo pipefail
 
-action=focus
-if [ "${1:-}" = move ]; then action=window.move; shift; fi
-n=${1:-}
-case $n in
-    [1-5]) ;;
-    *) echo "workspace: a number from 1 to 5" >&2; exit 1 ;;
-esac
-
-id=$(hyprctl -j activeworkspace | jq '.monitorID')
-hyprctl dispatch "hl.dsp.$action({ workspace = $((id * 5 + n)) })" >/dev/null
+case ${2:-} in left|right) ;; *) echo "workspace send: left or right" >&2; exit 1 ;; esac
+src=$(hyprctl -j activeworkspace | jq '.id')
+# The nearest screen on that side, by x.
+target=$(hyprctl -j monitors | jq --arg d "$2" '
+    (map(select(.focused))[0].x) as $x
+    | map(select(if $d == "left" then .x < $x else .x > $x end))
+    | sort_by(if $d == "left" then -.x else .x end)
+    | .[0].activeWorkspace.id // empty')
+[ -n "$target" ] || exit 0
+hyprctl -j clients | jq -r --argjson w "$src" '.[] | select(.workspace.id == $w) | .address' |
+    while read -r a; do
+        hyprctl dispatch "hl.dsp.window.move({ workspace = $target, window = \"address:$a\", follow = false })" >/dev/null
+    done
+hyprctl dispatch "hl.dsp.focus({ workspace = $target })" >/dev/null

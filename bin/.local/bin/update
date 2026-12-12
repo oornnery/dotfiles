@@ -92,7 +92,7 @@ motd() {
     done
     printf -v joined '%s, ' "${parts[@]}"
     n=$(wc -l < "$CACHE")
-    printf '\033[33m%d update%s\033[0m \033[2m(%s) · update\033[0m\n' "$n" "$([ "$n" = 1 ] || echo s)" "${joined%, }"
+    printf '\033[33m󰚰 %d update%s\033[0m \033[2m(%s) · update\033[0m\n' "$n" "$([ "$n" = 1 ] || echo s)" "${joined%, }"
 }
 
 bar() {  # {"text": count, "tooltip": the list}; nothing hides the module.
@@ -100,7 +100,9 @@ bar() {  # {"text": count, "tooltip": the list}; nothing hides the module.
     if [ ! -s "$CACHE" ] || ! have jq; then echo; return 0; fi
     jq -Rsc 'split("\n") | map(select(length > 0) | split("\t")) | {
         text: (length | tostring),
-        tooltip: ((map("\(.[1])  \(.[2]) → \(.[3])") | .[:25] | join("\n"))
+        tooltip: ((group_by(.[0]) | map("\(.[0][0]) \(length)") | join(" · ")) + "\n\n"
+                  + (map("\(.[1])  \(.[2]) → \(.[3])" + (if .[0] == "pacman" then "" else "  (\(.[0]))" end))
+                     | .[:25] | join("\n"))
                   + (if length > 25 then "\n…" else "" end) + "\n\nClick to update")
     }' "$CACHE"
 }

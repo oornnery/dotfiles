@@ -5,10 +5,11 @@
 hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
 hyprlock hypridle hyprsunset hyprpicker waybar swaync libnotify swayosd
 grim slurp satty playerctl brightnessctl wireplumber
-networkmanager bluez bluetui wiremix   # Wi-Fi (nmtui), Bluetooth and audio TUIs
+networkmanager bluez bluez-utils bluetui wiremix   # Wi-Fi (nmtui), Bluetooth (bluetoothctl turns it on/off) and audio TUIs
 gnome-keyring libsecret                # the keyring: passwords and sign-ins, opened at login
 power-profiles-daemon calcurse         # power profiles and the calendar of the bar
 sound-theme-freedesktop                # the sound at the end of a pomodoro
+xdg-user-dirs                          # the home folders: Desktop, Documents, Downloads, Pictures...
 awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
 vicinae-bin                            # launcher: apps, clipboard, emoji, power, the docs
 

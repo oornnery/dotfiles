@@ -25,7 +25,7 @@ What could move, and the Quickshell module (v0.3.2) that does it:
 
 | Today | Quickshell | Notes |
 | ----- | ---------- | ----- |
-| waybar, its menus and `bar` | `PanelWindow`, `PopupWindow`; `Quickshell.Hyprland` (workspaces, monitors), `Services.SystemTray` + `DBusMenu`, `Services.Mpris`, `Services.Pipewire`, `Services.UPower`, `Networking`, `Bluetooth` | The core, and the biggest win: menus of our own (submenus and sliders, which waybar's crash or cannot do), the calendar on hover without waybar's bug, the 1-5 of each screen without the mapping |
+| waybar, its menus and `bar` | `PanelWindow`, `PopupWindow`; `Quickshell.Hyprland` (workspaces, monitors), `Services.SystemTray` + `DBusMenu`, `Services.Mpris`, `Services.Pipewire`, `Services.UPower`, `Networking`, `Bluetooth` | The core, and the biggest win: menus of our own (submenus, sliders, and switches that show what is on, such as Wi-Fi and Bluetooth: waybar's crash on submenus and read the menu file once, so they show no state), the calendar on hover without waybar's bug |
 | swaync | `Services.Notifications` (`NotificationServer`) | The pop-ups, the center, do not disturb, the quick toggles |
 | swayosd | a `PanelWindow` + `Services.Pipewire`; brightness through `brightnessctl` (`Process`) | The volume and brightness pop-up |
 | hyprlock | `Wayland.WlSessionLock` + `Services.Pam` | The lock screen |

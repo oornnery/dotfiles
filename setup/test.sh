@@ -280,6 +280,12 @@ quick() {
     else
         skip "Vicinae extension: no node_modules yet (./install.sh vicinae)"
     fi
+    if has node; then
+        check "Claude desktop: every theme gets its look" \
+            node extensions/claude/dots-theme/check-looks.mjs themes/.config/themes
+    else
+        skip "Claude desktop looks: no node"
+    fi
 }
 
 # --- The containers -------------------------------------------------------------

@@ -11,7 +11,7 @@
 #   theme <name>    switch to <name>
 #   theme toggle    dark <-> light: the last dark or light theme in use
 #   theme dark      the last dark theme (catppuccin at first); `light` too
-#   theme look      what is in use: the colors, shape, font and icons
+#   theme look      what is in use: the colors and the look
 #   theme -l        list the themes
 #
 # The look, the same for every theme (no value: pick one):
@@ -20,6 +20,14 @@
 #   theme font [<name>]               the font: bar, notifications, lock screen,
 #                                     terminal (a Nerd Font: FiraCode, JetBrainsMono...)
 #   theme icons [full|compact|text]   the bar: icons and numbers, icons alone, words
+#   theme bar [clear|solid|transparent]  the bar's background: the wallpaper a little
+#                                     through it, none of it, or no background at all
+#   theme app-icons [auto|<name>]     the icons of apps and files: Papirus, Cosmic...
+#                                     (auto: the theme's own, or Papirus); the Dark or
+#                                     Light kind follows the theme
+#
+# The pickers show a picture of each choice beside the list (Vicinae shows the
+# image; fzf draws it with chafa), made in ~/.local/state/theme/previews/.
 #
 # A theme is one file, ~/.config/themes/<name>/colors.toml, in the format Omarchy
 # uses (so any of its themes can be copied in). Each template in
@@ -34,6 +42,7 @@ out=${XDG_STATE_HOME:-$HOME/.local/state}/theme
 # The look: ~/.local/state/theme/look, lines like `shape = "square"`.
 shapes=$'round\nsoft\nsquare'
 icon_sets=$'full\ncompact\ntext'
+bars=$'clear\nsolid\ntransparent'
 
 look() {  # look <key> <default>: what `theme shape|font|icons` chose
     local value
@@ -45,12 +54,159 @@ fonts() {  # the Nerd Fonts installed with the Propo kind the bar needs: FiraCod
     fc-list : family 2>/dev/null | tr ',' '\n' | sed -n 's/ Nerd Font Propo$//p' | sort -u
 }
 
-pick() {  # pick <what>: a line of the input, with fzf in a terminal, Vicinae from a key
+pick() {  # pick <what> [pictures]: a line of the input, with fzf in a terminal, Vicinae from a key;
+          # each line with its picture <pictures>/<line> beside the list, when given
+    local line
     if [ -t 2 ]; then
-        fzf --height 40% --layout reverse --border none --input-label " $1 "
+        local seen=()
+        if [ -n "${2:-}" ] && command -v chafa >/dev/null; then
+            seen=(--preview "chafa --size=\${FZF_PREVIEW_COLUMNS}x\${FZF_PREVIEW_LINES} '$2'/{} 2>/dev/null"
+                  --preview-window 'right,60%')
+        fi
+        fzf --height 60% --layout reverse --border none --input-label " $1 " "${seen[@]}"
+    elif [ -n "${2:-}" ]; then
+        # A line that is the path of an image: Vicinae shows its name and the image.
+        line=$(sed "s|^|$2/|" | vicinae dmenu --no-metadata --placeholder "$1") || return 1
+        echo "${line##*/}"
     else
         vicinae dmenu --placeholder "$1"
     fi
+}
+
+# --- The pictures of the pickers ----------------------------------------------
+
+previews=$out/previews
+
+color_of() {  # color_of <key> <colors.toml> [fallback]
+    local v
+    v=$(sed -nE "/^$1[[:space:]]*=/{s/^[^\"]*\"([^\"]*)\".*/\1/p;q}" "$2" 2>/dev/null) || true
+    echo "${v:-${3:-#888888}}"
+}
+
+icon_bases() { printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/icons" /usr/share/icons; }
+
+icon_themes() {  # the icon themes installed, one per family: Papirus stands for Papirus-Dark and -Light
+    local base dir name
+    while IFS= read -r base; do
+        for dir in "$base"/*/; do
+            name=$(basename "$dir")
+            grep -qs '^Directories=.' "$dir/index.theme" || continue   # a cursor theme has none
+            case $name in hicolor|locolor|default|AdwaitaLegacy|*-Dark|*-Light|*-dark|*-light) continue ;; esac
+            echo "$name"
+        done
+    done < <(icon_bases) | sort -u
+}
+
+icon_variant() {  # icon_variant <family> <Dark|Light>: Papirus-Dark, breeze-dark, or the family itself
+    local v base
+    for v in "$1-$2" "$1-${2,,}"; do
+        while IFS= read -r base; do
+            if [ -d "$base/$v" ]; then echo "$v"; return; fi
+        done < <(icon_bases)
+    done
+    echo "$1"
+}
+
+icon_files() {  # icon_files <theme>: the files of the icons the picture shows, in the theme then in
+                # what it inherits (one level), the biggest first in each
+    local base dir t
+    while IFS= read -r base; do
+        [ -r "$base/$1/index.theme" ] || continue
+        for dir in "$base/$1" $(sed -n 's/^Inherits=//p' "$base/$1/index.theme" | head -n 1 | tr ',' ' '); do
+            case $dir in /*) ;; *) dir=$base/$dir ;; esac
+            [ -d "$dir" ] || continue
+            find -L "$dir" -not -path '*symbolic*' -not -path '*@*' \( -name 'folder.svg' -o -name 'folder.png' \
+                -o -name 'user-home.*' -o -name 'utilities-terminal.*' -o -name 'web-browser.*' \
+                -o -name 'firefox.*' -o -name 'preferences-system.*' -o -name 'accessories-text-editor.*' \
+                -o -name 'image-viewer.*' -o -name 'multimedia-photo-viewer.*' \) 2>/dev/null | sort -rV
+        done
+        return 0
+    done < <(icon_bases)
+}
+
+preview_svg() {  # preview_svg <key> <value>: the picture of that choice, as SVG, in the colors in use
+    local key=$1 v=$2 file bg fg sf ac mg r rs font a sample t n f x
+    file=$themes/$(cat "$out/name" 2>/dev/null || echo catppuccin)/colors.toml
+    bg=$(color_of background "$file"); fg=$(color_of bright_foreground "$file")
+    sf=$(color_of lighter_background "$file"); ac=$(color_of accent "$file"); mg=$(color_of magenta "$file" "$ac")
+    font="$(look font FiraCode) Nerd Font Propo"
+    # Twice the radius of the bar: the picture is bigger than the bar.
+    case $(look shape square) in round) r=24 rs=16 ;; soft) r=12 rs=8 ;; *) r=0 rs=0 ;; esac
+    echo '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240">'
+    case $key in
+        icons)
+            case $v in
+                full) sample='󰻠 16%   󰍛 34%   󰤨   󰕾 45%   󰁹 99%' ;;
+                compact) sample='󰻠     󰍛     󰤨     󰕾     󰁹' ;;
+                *) sample='cpu 16%  mem 34%  wifi  vol 45%  bat 99%' ;;
+            esac
+            # shortcut: the samples are written here, not read from waybar's icons/*.jsonc; read them if a set is added
+            printf '<rect width="640" height="240" fill="%s"/><rect x="24" y="80" width="592" height="80" rx="%s" fill="%s"/>' "$bg" "$r" "$sf"
+            printf '<text x="320" y="131" text-anchor="middle" font-family="%s" font-size="26" fill="%s">%s</text>' "$font" "$fg" "$sample" ;;
+        shape)
+            case $v in round) r=24 rs=16 ;; soft) r=12 rs=8 ;; *) r=0 rs=0 ;; esac
+            printf '<rect width="640" height="240" fill="%s"/><rect x="32" y="32" width="576" height="64" rx="%s" fill="%s"/>' "$bg" "$r" "$sf"
+            printf '<rect x="48" y="44" width="56" height="40" rx="%s" fill="%s"/>' "$rs" "$ac"
+            printf '<rect x="%s" y="44" width="56" height="40" rx="%s" fill="%s" fill-opacity="0.15"/>' 112 "$rs" "$fg" 176 "$rs" "$fg"
+            printf '<rect x="336" y="112" width="272" height="104" rx="%s" fill="%s"/>' "$r" "$sf"
+            printf '<rect x="348" y="124" width="248" height="36" rx="%s" fill="%s" fill-opacity="0.4"/>' "$rs" "$ac"
+            printf '<rect x="360" y="178" width="180" height="12" rx="%s" fill="%s" fill-opacity="0.3"/>' "$((rs / 2))" "$fg" ;;
+        bar)
+            case $v in solid) a=1 ;; transparent) a=0 ;; *) a=0.8 ;; esac
+            printf '<defs><linearGradient id="w" x2="1" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' "$ac" "$mg"
+            printf '<rect width="640" height="240" fill="url(#w)"/><rect width="640" height="72" fill="%s" fill-opacity="%s"/>' "$bg" "$a"
+            for x in 16:120 236:168 456:168; do
+                printf '<rect x="%s" y="14" width="%s" height="44" rx="%s" fill="%s"/>' "${x%:*}" "${x#*:}" "$r" "$sf"
+            done
+            printf '<text x="76" y="45" text-anchor="middle" font-family="%s" font-size="20" fill="%s">1  2  3</text>' "$font" "$fg"
+            printf '<text x="320" y="45" text-anchor="middle" font-family="%s" font-size="20" fill="%s">13:31</text>' "$font" "$fg"
+            printf '<text x="540" y="45" text-anchor="middle" font-family="%s" font-size="20" fill="%s">󰤨  󰕾 45%%</text>' "$font" "$fg" ;;
+        font)
+            printf '<rect width="640" height="240" fill="%s"/>' "$bg"
+            printf '<text x="40" y="84" font-family="%s Nerd Font" font-size="44" fill="%s">%s</text>' "$v" "$fg" "$v"
+            printf '<text x="40" y="146" font-family="%s Nerd Font" font-size="30" fill="%s">Aa Bb Gg 0O 1lI {}=&gt; </text>' "$v" "$fg"
+            printf '<text x="40" y="200" font-family="%s Nerd Font" font-size="24" fill="%s">the quick brown fox  󰣇  󰊢 </text>' "$v" "$ac" ;;
+        colors)  # <value> is "name mode"; the picture is in that theme's colors
+            t=$themes/${v%% *}/colors.toml
+            printf '<rect width="640" height="240" fill="%s"/>' "$(color_of background "$t")"
+            printf '<rect x="24" y="24" width="592" height="64" rx="%s" fill="%s"/>' "$r" "$(color_of lighter_background "$t")"
+            printf '<text x="48" y="66" font-family="%s" font-size="26" fill="%s">%s</text>' "$font" "$(color_of bright_foreground "$t")" "$v"
+            x=64
+            for n in red yellow green cyan blue magenta accent; do
+                printf '<circle cx="%s" cy="160" r="30" fill="%s"/>' "$x" "$(color_of "$n" "$t")"
+                x=$((x + 85))
+            done ;;
+        app-icons*)  # app-icons-dark or -light: the Dark or Light kind of the family
+            t=$v
+            if [ "$t" = auto ]; then t=$(color_of icons "$file" Papirus); fi
+            t=$(icon_variant "$t" "$([ "${key##*-}" = light ] && echo Light || echo Dark)")
+            local files
+            files=$(icon_files "$t")
+            x=24
+            for n in folder user-home utilities-terminal 'web-browser|firefox' preferences-system 'accessories-text-editor|image-viewer|multimedia-photo-viewer'; do
+                f=$(grep -m 1 -E "/($n)\.(svg|png)$" <<<"$files") || continue
+                printf '<image x="%s" y="64" width="88" height="88" href="data:image/%s;base64,%s"/>' \
+                    "$x" "$([ "${f##*.}" = svg ] && echo svg+xml || echo png)" "$(base64 -w 0 "$f")"
+                x=$((x + 102))
+            done ;;
+    esac
+    echo '</svg>'
+}
+
+make_previews() {  # make_previews <key> <value>...: the picture of each in $previews/<key>/<value>
+    local key=$1 v pic
+    command -v rsvg-convert >/dev/null || return 0
+    mkdir -p "$previews/$key"
+    shift
+    for v in "$@"; do
+        pic=$previews/$key/$v
+        # A theme's colors and an icon theme change rarely: their pictures are kept.
+        case $key in
+            colors) [ "$pic" -nt "$themes/${v%% *}/colors.toml" ] && continue ;;
+            app-icons*) [ "$v" != auto ] && [ -s "$pic" ] && continue ;;
+        esac
+        preview_svg "$key" "$v" | rsvg-convert -o "$pic" 2>/dev/null || rm -f "$pic"
+    done
 }
 
 set_look() {  # set_look <key> [value]: save it in the look (no value: pick it)
@@ -58,11 +214,20 @@ set_look() {  # set_look <key> [value]: save it in the look (no value: pick it)
     case $key in
         shape) choices=$shapes ;;
         icons) choices=$icon_sets ;;
+        bar) choices=$bars ;;
         font) choices=$(fonts) ;;
+        app-icons) choices=$(echo auto; icon_themes) ;;
     esac
-    if [ -z "$value" ]; then value=$(printf '%s\n' "$choices" | pick "$key") || exit 0; fi
+    if [ -z "$value" ]; then
+        local shown=$key values
+        # The icons' pictures are of the kind (Dark or Light) the theme in use takes.
+        if [ "$key" = app-icons ]; then shown=app-icons-$(mode_of "$(cat "$out/name" 2>/dev/null || echo catppuccin)"); fi
+        mapfile -t values <<<"$choices"
+        make_previews "$shown" "${values[@]}"
+        value=$(printf '%s\n' "$choices" | pick "$key" "$previews/$shown") || exit 0
+    fi
     # A font must be installed (when fc-list can tell).
-    if [ -n "$choices" ] && ! printf '%s\n' "$choices" | grep -qxF -- "$value"; then
+    if [ -n "$choices" ] && ! grep -qxF -- "$value" <<<"$choices"; then
         echo "theme: no $key '$value'; there are: $(printf '%s\n' "$choices" | paste -sd ' ')" >&2
         exit 1
     fi
@@ -146,7 +311,11 @@ pick_colors() {  # the colors picker: the name chosen, nothing on Esc
             --preview "'$0' --swatches {1}" --preview-window 'right,65%' \
             --bind "load:pos(${at:-1})" "${live[@]}") || return 0
     else
-        line=$(modes | vicinae dmenu --placeholder 'Theme') || return 0
+        # Each with a picture in its colors; "name mode", so typing light shows the light ones.
+        local lines
+        mapfile -t lines < <(modes | tr -s ' ')
+        make_previews colors "${lines[@]}"
+        line=$(printf '%s\n' "${lines[@]}" | pick Theme "$previews/colors") || return 0
     fi
     echo "${line%% *}"
 }
@@ -156,12 +325,14 @@ menu() {  # the menu of `theme`: what it changes, each with the one in use
     current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
     mode=$(mode_of "$current")
     if [ "$mode" = light ]; then other=dark; else other=light; fi
-    printf '%-7s %s\n' \
+    printf '%-9s %s\n' \
         colors "$current ($mode)" \
         toggle "$other: $(last "$other")" \
         shape "$(look shape square): the corners, round, soft or square" \
         font "$(look font FiraCode): bar, notifications, terminal, lock screen" \
-        icons "$(look icons full): the bar, full, compact or text"
+        icons "$(look icons full): the bar, full, compact or text" \
+        bar "$(look bar clear): the bar's background, clear, solid or transparent" \
+        app-icons "$(look app-icons auto): the icons of apps and files"
 }
 
 case ${1:-} in
@@ -172,17 +343,18 @@ case ${1:-} in
     '') choice=$(menu | pick Theme) || exit 0
         case ${choice%% *} in
             colors) name=$(pick_colors); [ -n "$name" ] || exit 0 ;;
-            toggle|shape|font|icons) exec "$0" "${choice%% *}" ;;
+            toggle|shape|font|icons|bar|app-icons) exec "$0" "${choice%% *}" ;;
             *) exit 0 ;;
         esac ;;
     colors) name=$(pick_colors); [ -n "$name" ] || exit 0 ;;
     dark|light) name=$(last "$1") ;;
-    shape|font|icons)
+    shape|font|icons|bar|app-icons)
         set_look "$1" "${2:-}"
         name=$(cat "$out/name" 2>/dev/null) || name=catppuccin ;;
     look) current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
-          printf 'colors %s (%s)\nshape  %s\nfont   %s\nicons  %s\n' "$current" "$(mode_of "$current")" \
-              "$(look shape square)" "$(look font FiraCode)" "$(look icons full)"; exit ;;
+          printf 'colors    %s (%s)\nshape     %s\nfont      %s\nicons     %s\nbar       %s\napp-icons %s\n' \
+              "$current" "$(mode_of "$current")" "$(look shape square)" "$(look font FiraCode)" \
+              "$(look icons full)" "$(look bar clear)" "$(look app-icons auto)"; exit ;;
     toggle) current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
             if [ "$(mode_of "$current")" = light ]; then name=$(last dark); else name=$(last light); fi ;;
     *) name=$1 ;;
@@ -211,7 +383,10 @@ neutrals=$(for k in 0 1 2 3 4 5 6 7 8 9 10; do echo "neutral_$k = \"$(mix "$bg" 
 mode=$(mode_of "$name")
 if [ "$mode" = light ]; then palette=Light; else palette=Dark; fi
 icons=$(value icons)
-if [ -z "$icons" ]; then
+app_icons=$(look app-icons auto)
+if [ "$app_icons" != auto ]; then
+    icons=$(icon_variant "$app_icons" "$palette")   # theme app-icons wins over the theme's own
+elif [ -z "$icons" ]; then
     if [ -d /usr/share/icons/Papirus ]; then icons=Papirus-$palette; else icons=Cosmic; fi
 fi
 
@@ -228,6 +403,7 @@ esac
 if [ "$radius" = 0 ]; then corners=sharp border=single; else corners=rounded border=rounded; fi
 font=$(look font FiraCode)
 bar_icons=$(look icons full)
+case $(look bar clear) in solid) bar_alpha=1 ;; transparent) bar_alpha=0 ;; *) bar_alpha=0.8 ;; esac
 # swaync wants the background as "r, g, b", to add its own transparency.
 background_rgb=$(printf '%d, %d, %d' "0x${bg:1:2}" "0x${bg:3:2}" "0x${bg:5:2}")
 
@@ -236,7 +412,8 @@ background_rgb=$(printf '%d, %d, %d' "0x${bg:1:2}" "0x${bg:3:2}" "0x${bg:5:2}")
 # theme: the first rule for a {{ key }} replaces it.
 rules=$(
     { printf '%s\n' "radius = \"$radius\"" "radius_small = \"$radius_small\"" "font = \"$font\"" \
-          "corners = \"$corners\"" "border = \"$border\"" "background_rgb = \"$background_rgb\""
+          "corners = \"$corners\"" "border = \"$border\"" "background_rgb = \"$background_rgb\"" \
+          "bar_alpha = \"$bar_alpha\""
       cat "$colors"; printf '%s\n' "name = \"$name\"" 'helix = "base16_terminal"' 'nvim = ""' \
         "orange = \"$orange\"" "brown = \"$brown\"" "cosmic_palette = \"$palette\"" \
         "icons = \"$icons\"" "$neutrals"; } |
@@ -320,4 +497,4 @@ if pgrep -x Hyprland >/dev/null; then
     if [ "$name" != "$previous" ] && [ -d "$walls" ]; then wallpaper random "$walls" || true; fi
 fi
 
-echo "theme: $name ($shape, $font, icons $bar_icons)"
+echo "theme: $name ($shape, $font, icons $bar_icons, bar $(look bar clear), app icons $icons)"

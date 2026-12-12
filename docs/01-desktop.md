@@ -113,23 +113,26 @@ then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 | `Alt+Tab` / `Alt+Shift+Tab` | Next / previous window of the workspace |
 
 The layout is dwindle: each new window splits the focused one. Gaps, borders
-and animations are in `look.lua`; which windows float in `rules.lua`
-(`hyprctl clients` shows the class and title of each window).
+and animations are in `look.lua`: workspaces slide side to side, windows glide
+when they move, and a window out of focus lets a little of what is behind it
+through, blurred (`inactive_opacity`; mpv, imv and picture in picture stay
+solid). Which windows float, or stay solid, is in `rules.lua` (`hyprctl
+clients` shows the class and title of each window).
 
 ## Workspaces
 
 | Keys | Does |
 | ---- | ---- |
-| `Super+1` … `Super+5` | Go to workspace 1 … 5 of the screen in focus |
+| `Super+1` … `Super+5` | Go to workspace 1 … 5, on the screen it is on |
 | `Super+Shift+1` … `5` | Move the window to that workspace |
 | `Super+Tab` / `Super+Shift+Tab` | Next / previous workspace of the screen |
 | `Super+S` | Show or hide the scratchpad |
 | `Super+Shift+S` | Send the window to the scratchpad |
 | 3 fingers sideways | Switch workspace on the touchpad |
 
-Each screen has its own 1 to 5. Hyprland numbers workspaces for all the
-screens at once, so `workspace` (see Scripts) turns 1 into the screen's own:
-1-5 on the first screen, 6-10 on the second, and the bar shows both as 1 to 5.
+One 1 to 5 for all the screens: `Super+2` shows 2 on the screen it is on, and
+every bar shows all five. `Super+Alt+←/→` sends the windows of this workspace
+to the one showing on the screen at that side.
 The number keys are bound by key code, so they are the same on the US and the
 ABNT2 keyboard.
 
@@ -148,8 +151,8 @@ ABNT2 keyboard.
 | `Super+Ctrl+W` | Wallpapers, as a grid with previews |
 | `Super+Ctrl+Shift+W` | A random wallpaper |
 
-In satty, `Enter` copies the image and `Ctrl+S` saves it to
-`~/Pictures/Screenshots`.
+satty opens floating in the middle of the screen. In it, `Enter` copies the
+image and `Ctrl+S` saves it to `~/Pictures/Screenshots`.
 
 ## Wallpaper
 
@@ -192,8 +195,9 @@ Hyprland use these.
 
 swaync shows them at the top right and keeps them in the notification center
 until you dismiss them. The center (`Super+Ctrl+,`, or a click on the bell in
-the bar) has, from the top: quick toggles (Wi-Fi, Bluetooth, microphone, night
-light, a screenshot, lock), the volume, the player when one plays, then the
+the bar) has, from the top: quick toggles that show what is on (Wi-Fi, airplane
+mode, Bluetooth, sound, microphone, night light) and two buttons (a screenshot,
+lock), the volume, the player when one plays, then the
 notifications with "Clear all" and the do not disturb switch. A click on a
 notification runs its action; its × dismisses it. `Esc` closes the center.
 
@@ -209,7 +213,7 @@ corners come from `theme`.
 waybar, at the top. On the left the apps, the workspaces and the player; in the
 middle the clock; on the right the tray (the apps running in the background,
 closed behind the arrow: hovering opens it), the tools (updates, screenshot,
-clipboard, focus timer, keep the screen on), CPU · memory, network ·
+clipboard, focus timer, keep the screen on), CPU · memory · GPU · disk, network ·
 Bluetooth, volume · brightness, the keyboard layout, power profile · battery,
 the notifications (the bell) and the power button, in blocks: each group sits
 on a block of its own, and a module turns the accent under the mouse. What has
@@ -222,19 +226,20 @@ Alt+click apart):
 
 | Module | Click: the menu | Right click |
 | ------ | --------------- | ----------- |
-| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, shape, font, icons · dark/light · wallpaper · night light) · keys, docs, snippets, update · settings, reload the desktop | Vicinae (`Super+R`) |
+| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, shape, font, icons, bar · dark/light · wallpaper · night light) · keys, docs, snippets, update · settings, reload the desktop | Vicinae (`Super+R`) |
+| Window | (the app's icon and the title of the window in focus; a long title slides along to show it all, `window-title`) | |
 | Clock | calendar, the next 7 days, to-dos, copy the date, the time, or both, settings | calcurse |
-| Updates | (a click updates; hover lists them) | |
+| Updates | (a click updates; hover lists them, with how many from each source: pacman, aur, mise, npm, uv) | |
 | Screenshot | an area, a window, the screen; an area in 5 seconds, the screen in 5 or 10; the folder | an area |
 | Clipboard | history, emoji, snippets, pick a color, empty it | the history (`Super+V`) |
 | Timer | start/pause, focus 25, 50 or 15 minutes, a break of 5 or 15, skip, stop | start, pause, go on |
 | Cup | (a click keeps the screen on: no lock, no screen off) | |
-| CPU, memory | processes, disk usage, force close a window · about this computer, containers, errors since boot | btop |
-| Network | Wi-Fi on/off, airplane mode, connect, edit the connections, copy the IP, settings | nmtui |
+| CPU, memory, GPU, disk (hover: each core, the frequency and load; swap; free space; VRAM, temperature, clock, power) | processes, disk usage, force close a window · about this computer, containers, errors since boot | btop |
+| Cable, Wi-Fi (the cable only while plugged in) | Wi-Fi on/off, airplane mode, connect, edit the connections, copy the IP, settings | nmtui |
 | Bluetooth | on/off, devices, settings | bluetui |
 | Volume | mute, mute the microphone · 25, 50, 75, 100% · devices and apps, settings · restart the audio | wiremix |
 | Brightness | 25, 50, 75, 100%, night light, settings | display settings |
-| Layout | switch, keyboard settings | switch (`Super+Space`) |
+| Layout (of the keyboard typed on last) | switch, keyboard settings | switch (`Super+Space`) |
 | Power profile | (a click: the next one, and a notification names it) | |
 | Battery | power saver, balanced, performance, battery details, settings | COSMIC's power page |
 | Bell | (a click opens the notification center; middle click dismisses all) | do not disturb on/off |

@@ -39,7 +39,7 @@ case ${1:-next} in
             mapfile -t have < <(available)
             order=()
             for p in power-saver balanced performance; do
-                if printf '%s\n' "${have[@]}" | grep -qx "$p"; then order+=("$p"); fi
+                if grep -qx -- "$p" < <(printf '%s\n' "${have[@]}"); then order+=("$p"); fi
             done
             target=${order[0]}
             for i in "${!order[@]}"; do

@@ -45,6 +45,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | ---- | ---- |
 | `packages` | What is missing of `packages/pacman.txt` with pacman; paru (built from the AUR when missing); what is missing of `packages/aur.txt` and, on the desktop, `packages/desktop.txt`. Upgrades are `update`'s |
 | `links` | Links the packages into `$HOME` with stow: on WSL without `hyprland`, `vicinae` and `alacritty`, and with `wsl`. A file already in the way moves to `~/.local/state/dotfiles/backup/<date>/` first |
+| `folders` | The desktop's home folders: Desktop, Documents, Downloads, Music, Pictures, Projects, Public, Templates, Videos (xdg-user-dirs, in English), and `~/Pictures/Screenshots` and `~/Pictures/Wallpapers`. A folder deleted later comes back. The wallpapers stay out of the repo: copy yours into `~/Pictures/Wallpapers` |
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
 | `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt`, and turns on clipboard history in COSMIC (`COSMIC_DATA_CONTROL_ENABLED=1` in `/etc/environment`, from the next login). Not on WSL |
 | `shell` | Makes zsh the login shell |
@@ -128,13 +129,10 @@ desktop, and the screenshot button of the bar.
 ## workspace
 
 ```bash
-workspace 2         # workspace 2 of the screen in focus
-workspace move 2    # move the window there
+workspace send right   # this workspace's windows to the screen at the right
 ```
 
-Each screen has its own 1 to 5 (`Super+1` … `Super+5`): Hyprland numbers them
-(screen id × 5) + n, the way waybar makes its own, so the second screen's 1 is
-Hyprland's 6. `hyprctl monitors` shows the ids.
+`Super+Alt+←` and `Super+Alt+→` run it.
 
 ## pomodoro
 
@@ -190,6 +188,14 @@ goes with it: `theme nord` takes a wallpaper from there.
 
 Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
 notification. `Super+Space` and a right click on the layout in the bar run it.
+`keyboard-layout status` gives the bar the layout of the keyboard typed on
+last.
+
+## window-title
+
+The title of the window in focus for the bar, following Hyprland's events. A
+title longer than 28 characters slides along to show it all; hovering shows it
+whole.
 
 ## claude-mcp
 
