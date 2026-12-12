@@ -1,0 +1,63 @@
+/* ~/.config/swayosd/style.css: the volume, brightness and player pop-up.
+ * The colors are in theme.css, a link that `theme` makes to
+ * ~/.local/state/theme/colors.css (the same as waybar's). */
+
+@import "theme.css";
+
+window#osd {
+  border-radius: 12px;
+  border: 2px solid @accent;
+  background: alpha(@background, 0.95);
+}
+
+#container {
+  margin: 14px 20px;
+}
+
+image,
+label {
+  color: @foreground;
+}
+
+label {
+  font-family: "FiraCode Nerd Font";
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+progressbar:disabled,
+image:disabled {
+  opacity: 0.5;
+}
+
+progressbar,
+segmentedprogress {
+  min-height: 6px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+trough,
+segment {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: alpha(@foreground, 0.2);
+}
+
+progress,
+segment.active {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: @accent;
+}
+
+segment {
+  margin-left: 8px;
+}
+
+segment:first-child {
+  margin-left: 0;
+}

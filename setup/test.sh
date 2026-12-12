@@ -190,6 +190,11 @@ EOF
     if has lua; then in_home "$home" lua "$mock"; else in_home "$home" nvim --clean -l "$mock"; fi
 }
 
+mako_config() {  # mako takes include only before the first [section]; after one it refuses the file and does not start
+    awk 'FNR == 1 { s = 0 } /^\[/ { s = 1 } s && /^include=/ { print FILENAME ":" FNR ": include after a [section]"; bad = 1 }
+         END { exit bad }' hyprland/.config/mako/config themes/.config/themes/templates/mako.ini.tpl
+}
+
 extension() {
     cd extensions/dotfiles && npx --no-install tsc --noEmit && npm run --silent lint
 }
@@ -199,6 +204,7 @@ quick() {
     if has zsh; then check "zsh reads the zsh and shell files" zsh_parses; else skip "zsh: not installed"; fi
     check "scripts in .local/bin are executable" executable
     check "TOML and JSON files parse" configs
+    check "mako config: include before any [section]" mako_config
     check "links in the docs" doc_links
 
     local tmp

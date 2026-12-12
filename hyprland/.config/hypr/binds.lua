@@ -99,6 +99,7 @@ bind("SUPER + SHIFT + R", "Reload Hyprland", "hyprctl reload")
 bind("SUPER + comma", "Dismiss notification", "makoctl dismiss")
 bind("SUPER + SHIFT + comma", "Dismiss all notifications", "makoctl dismiss --all")
 bind("SUPER + CTRL + comma", "Bring back the last notification", "makoctl restore")
+bind("SUPER + ALT + comma", "Do not disturb on/off", "dnd")
 
 -- Volume, brightness and media, shown by swayosd (also on the lock screen) ------
 local locked = { locked = true, repeating = true }

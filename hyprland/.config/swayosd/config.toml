@@ -1,0 +1,6 @@
+# ~/.config/swayosd/config.toml: the volume, brightness and player pop-up.
+# After a change: `dots reload swayosd`.
+
+[server]
+show_percentage = true   # the number next to the bar
+max_volume = 100

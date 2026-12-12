@@ -140,6 +140,16 @@ goes with it: `theme nord` takes a wallpaper from there.
 Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
 notification. `Super+Space` and a click on the layout in the bar run it.
 
+## dnd
+
+```bash
+dnd           # do not disturb on <-> off
+dnd status    # the bell for the bar (JSON)
+```
+
+While it is on, mako keeps the notifications without showing them.
+`Super+Alt+,` and a click on the bell in the bar run it.
+
 ## claude-mcp
 
 Adds the MCP servers of `~/.claude/mcp/servers.json` to Claude Code (user

@@ -36,9 +36,10 @@ same two.
 
 ## What changes
 
-At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, hyprlock,
-Vicinae and COSMIC (see below). Zellij on its next session. The wallpaper too, when
-`~/Pictures/Wallpapers/<theme>/` exists: one of its files, at random.
+At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, swayosd,
+hyprlock, Vicinae and COSMIC (see below). Zellij on its next session. The
+wallpaper too, when `~/Pictures/Wallpapers/<theme>/` exists: one of its files,
+at random.
 
 Everything else uses the 16 colors of the terminal, so it follows Alacritty:
 starship, fzf, bat, delta, lazygit, yazi, glow, fastfetch, herdr. fzf also

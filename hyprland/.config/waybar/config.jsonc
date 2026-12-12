@@ -1,33 +1,44 @@
 // ~/.config/waybar/config.jsonc: the top bar.
 // Reference: https://github.com/Alexays/Waybar/wiki
 //
-// A click on CPU, memory, network, bluetooth or volume opens its TUI in a
-// floating terminal (btop, nmtui, bluetui, wiremix); on the battery, the power
-// settings. A module with nothing to show hides (no player, no updates).
-// After a change: `pkill -USR2 waybar`.
+// Blocks, from left to right: apps, workspaces, the player; the date; then
+// the tray (hover opens it), updates / do not disturb / keep awake, CPU and
+// memory, network and Bluetooth, volume and brightness, keyboard layout,
+// power profile and battery, the power menu. Hovering shows details; a click
+// opens the matching tool. What has nothing to show hides (no player, no
+// updates, no backlight on a desktop).
+//
+// The icons are all Material Design (nf-md-*), the font the "Propo" Nerd Font:
+// icons of one family and one width keep the bar aligned.
+// The style reloads on its own; the rest after `pkill -USR2 waybar`.
 {
   "layer": "top",
   "position": "top",
-  "height": 28,
-  "spacing": 2,
+  "height": 32,
+  "spacing": 0,
+  "reload_style_on_change": true,
 
-  "modules-left": ["hyprland/workspaces", "mpris"],
+  "modules-left": ["custom/launcher", "hyprland/workspaces", "mpris"],
   "modules-center": ["clock"],
   "modules-right": [
-    "custom/updates",
-    "tray",
-    "idle_inhibitor",
-    "cpu",
-    "memory",
-    "network",
-    "bluetooth",
-    "pulseaudio",
-    "backlight",
-    "hyprland/language",
-    "power-profiles-daemon",
-    "battery",
+    "group/tray-expander",
+    "group/status",
+    "group/system",
+    "group/connect",
+    "group/sound",
+    "group/input",
+    "group/energy",
     "custom/power"
   ],
+
+  // --- Left ---------------------------------------------------------------------
+
+  "custom/launcher": {
+    "format": "󰣇",
+    "tooltip-format": "Apps (Super+R)\nRight click: a terminal",
+    "on-click": "vicinae toggle",
+    "on-click-right": "alacritty"
+  },
 
   "hyprland/workspaces": {
     "on-click": "activate",
@@ -36,13 +47,14 @@
 
   // The player (Firefox, mpv, Spotify...): click pauses, right click skips.
   "mpris": {
-    "format": "{player_icon} {dynamic}",
-    "format-paused": "{status_icon} <i>{dynamic}</i>",
-    "player-icons": { "default": "󰐊", "firefox": "", "spotify": "", "mpv": "" },
-    "status-icons": { "paused": "󰏤" },
+    "format": "󰝚 {dynamic}",
+    "format-paused": "󰏤 {dynamic}",
     "dynamic-order": ["title", "artist"],
-    "dynamic-len": 40
+    "dynamic-len": 36,
+    "tooltip-format": "{player}: {title}\n{artist}\n\nClick: play/pause · right click: next"
   },
+
+  // --- Center -------------------------------------------------------------------
 
   // Hover: the month. Right click: the year. Scroll: other months.
   // Click: calcurse, a calendar with appointments and to-dos.
@@ -69,6 +81,22 @@
     "on-click": "alacritty --class TUI.float -e calcurse"
   },
 
+  // --- Right --------------------------------------------------------------------
+
+  // The tray stays closed behind the arrow; hovering opens it.
+  "group/tray-expander": {
+    "orientation": "inherit",
+    "drawer": { "transition-duration": 300, "children-class": "tray-item" },
+    "modules": ["custom/expand", "tray"]
+  },
+  "custom/expand": { "format": "󰅁", "tooltip": false },
+  "tray": { "icon-size": 15, "spacing": 10 },
+
+  "group/status": {
+    "orientation": "inherit",
+    "modules": ["custom/updates", "custom/dnd", "idle_inhibitor"]
+  },
+
   // Pending updates (from `update`'s cache); click runs `update`.
   "custom/updates": {
     "exec": "update bar",
@@ -79,51 +107,86 @@
     "on-click": "alacritty --class TUI.float -e sh -c 'update; pkill -RTMIN+8 waybar; printf \"\\nEnter closes \"; read -r _'"
   },
 
-  "tray": { "spacing": 8 },
+  // Do not disturb (`dnd`, Super+Alt+,): the bell with a line through it.
+  "custom/dnd": {
+    "exec": "dnd status",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 9,
+    "on-click": "dnd",
+    "on-click-right": "makoctl restore"
+  },
 
-  // On: the screen does not lock or turn off (hypridle waits).
+  // Full cup: the screen does not lock or turn off (hypridle waits).
   "idle_inhibitor": {
     "format": "{icon}",
-    "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+    "format-icons": { "activated": "󰅶", "deactivated": "󰛊" },
     "tooltip-format-activated": "The screen stays on",
     "tooltip-format-deactivated": "Click to keep the screen on"
   },
 
+  "group/system": {
+    "orientation": "inherit",
+    "modules": ["cpu", "memory"]
+  },
+
   "cpu": {
-    "format": " {usage}%",
+    "format": "󰻠 {usage}%",
     "interval": 5,
+    "states": { "warning": 70, "critical": 90 },
+    "tooltip-format": "CPU {usage}% · load {load}",
     "on-click": "alacritty --class TUI.float -e btop"
   },
 
   "memory": {
     "format": "󰍛 {percentage}%",
     "interval": 10,
-    "tooltip-format": "{used:0.1f} of {total:0.1f} GiB",
+    "states": { "warning": 75, "critical": 90 },
+    "tooltip-format": "Memory: {used:0.1f} of {total:0.1f} GiB",
     "on-click": "alacritty --class TUI.float -e btop"
   },
 
+  "group/connect": {
+    "orientation": "inherit",
+    "modules": ["network", "bluetooth"]
+  },
+
   "network": {
-    "format-wifi": "",
+    "interval": 5,
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
     "format-ethernet": "󰈀",
     "format-disconnected": "󰤮",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname}\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+    "tooltip-format-disconnected": "Disconnected",
     "on-click": "alacritty --class TUI.float -e nmtui"
   },
 
   "bluetooth": {
-    "format": "",
+    "format": "󰂯",
     "format-disabled": "󰂲",
+    "format-off": "󰂲",
     "format-connected": "󰂱",
+    "tooltip-format": "Bluetooth: {status}",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "on-click": "alacritty --class TUI.float -e bluetui"
   },
 
+  "group/sound": {
+    "orientation": "inherit",
+    "modules": ["pulseaudio", "backlight"]
+  },
+
+  // The microphone shows only when it is muted.
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟",
-    "format-icons": { "headphone": "󰋋", "default": ["", "", ""] },
+    "format": "{icon} {volume}%{format_source}",
+    "format-muted": "󰝟{format_source}",
+    "format-source": "",
+    "format-source-muted": "  󰍭",
+    "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+    "tooltip-format": "{desc}: {volume}%",
     "scroll-step": 5,
     "on-click": "alacritty --class TUI.float -e wiremix",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
@@ -133,21 +196,32 @@
   "backlight": {
     "format": "{icon} {percent}%",
     "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "tooltip": false,
     "on-scroll-up": "swayosd-client --brightness raise",
     "on-scroll-down": "swayosd-client --brightness lower"
+  },
+
+  "group/input": {
+    "orientation": "inherit",
+    "modules": ["hyprland/language"]
   },
 
   // The keyboard layout; click (or Super+Space) switches it.
   "hyprland/language": {
     "format": "󰌌 {short}",
-    "tooltip-format": "{long}",
+    "tooltip-format": "{long}\nClick to switch (Super+Space)",
     "on-click": "keyboard-layout"
+  },
+
+  "group/energy": {
+    "orientation": "inherit",
+    "modules": ["power-profiles-daemon", "battery"]
   },
 
   // Click cycles power saver, balanced and performance.
   "power-profiles-daemon": {
     "format": "{icon}",
-    "tooltip-format": "Power profile: {profile}",
+    "tooltip-format": "Power profile: {profile}\nClick to change",
     "format-icons": {
       "default": "󰾅",
       "performance": "󰓅",
@@ -157,18 +231,19 @@
   },
 
   "battery": {
+    "interval": 10,
     "states": { "warning": 25, "critical": 10 },
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
-    "format-plugged": " {capacity}%",
-    "format-icons": ["", "", "", "", ""],
-    "tooltip-format": "{timeTo}\n{power:.1f} W · health {health}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "tooltip-format": "{timeTo}\n{power:.1f} W · health {health}%\nClick: power settings",
     "on-click": "cosmic-settings power"
   },
 
   "custom/power": {
-    "format": "⏻",
-    "tooltip": false,
+    "format": "󰐥",
+    "tooltip-format": "Lock, suspend, log out, reboot, power off",
     "on-click": "vicinae 'vicinae://launch/power'"
   }
 }

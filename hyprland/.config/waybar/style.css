@@ -1,50 +1,91 @@
 /* ~/.config/waybar/style.css
- * The colors (@background, @foreground, @accent...) are in theme.css, a link
- * that `theme` makes to ~/.local/state/theme/colors.css. */
+ * The colors (@background, @surface, @foreground, @muted, @accent, @red...)
+ * are in theme.css, a link that `theme` makes to ~/.local/state/theme/colors.css.
+ *
+ * Each block of the bar is a rounded "pill" on @surface: the groups of the
+ * config (#status, #system...) and the modules on their own (clock, player).
+ * Inside a group every module has the same padding, so they line up. */
 
 @import "theme.css";
 
 * {
-  font-family: "FiraCode Nerd Font";
+  /* Propo: the Nerd Font whose icons take their real width (the plain one
+   * squeezes them into one cell, and they overlap or shift the text). */
+  font-family: "FiraCode Nerd Font Propo", "FiraCode Nerd Font", sans-serif;
   font-size: 13px;
   min-height: 0;
   border: none;
   border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
 }
 
 window#waybar {
-  background: @background;
+  background: alpha(@background, 0.94);
   color: @foreground;
 }
 
 tooltip {
   background: @background;
   border: 1px solid @accent;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-#workspaces button {
-  padding: 0 8px;
-  color: @muted;
-  background: transparent;
+tooltip label {
+  color: @foreground;
+  padding: 2px 4px;
 }
 
-#workspaces button.active {
-  color: @accent;
+.modules-left {
+  margin-left: 6px;
 }
 
-#workspaces button.urgent {
-  color: @red;
+.modules-right {
+  margin-right: 6px;
 }
 
-#workspaces button:hover {
-  background: @surface;
-}
+/* --- The pills ------------------------------------------------------------ */
 
-#clock,
+#custom-launcher,
+#workspaces,
 #mpris,
-#custom-updates,
+#clock,
+#tray-expander,
+#status,
+#system,
+#connect,
+#sound,
+#input,
+#energy,
+#custom-power {
+  background: @surface;
+  border-radius: 8px;
+  margin: 4px 3px;
+}
+
+/* Modules on their own */
+#custom-launcher,
+#mpris,
+#clock,
+#custom-power {
+  padding: 0 12px;
+}
+
+/* Modules inside a group: the group adds 5px at each end */
+#status,
+#system,
+#connect,
+#sound,
+#input,
+#energy,
+#tray-expander {
+  padding: 0 5px;
+}
+
+#custom-expand,
 #tray,
+#custom-updates,
+#custom-dnd,
 #idle_inhibitor,
 #cpu,
 #memory,
@@ -54,44 +95,113 @@ tooltip {
 #backlight,
 #language,
 #power-profiles-daemon,
-#battery,
-#custom-power {
-  padding: 0 10px;
+#battery {
+  padding: 0 6px;
 }
 
-#network.disconnected,
-#pulseaudio.muted,
-#mpris.paused,
-#idle_inhibitor.deactivated {
+/* --- Left ----------------------------------------------------------------- */
+
+#custom-launcher {
+  color: @accent;
+  font-size: 15px;
+}
+
+#workspaces {
+  padding: 0 3px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  margin: 3px 1px;
+  border-radius: 6px;
+  color: @foreground;
+  background: transparent;
+}
+
+#workspaces button.empty {
   color: @muted;
+}
+
+#workspaces button.active {
+  color: @background;
+  background: @accent;
+}
+
+#workspaces button.urgent {
+  color: @background;
+  background: @red;
+}
+
+#workspaces button:hover {
+  background: alpha(@accent, 0.25);
 }
 
 #mpris {
   color: @green;
 }
 
+#mpris.paused {
+  color: @muted;
+}
+
+/* --- Center --------------------------------------------------------------- */
+
+#clock {
+  font-weight: bold;
+}
+
+/* --- Right ---------------------------------------------------------------- */
+
+#custom-expand {
+  color: @muted;
+}
+
 #custom-updates {
   color: @yellow;
 }
 
-#idle_inhibitor.activated,
-#power-profiles-daemon.performance {
+#custom-dnd.on,
+#idle_inhibitor.activated {
   color: @accent;
 }
 
-#power-profiles-daemon.power-saver {
-  color: @green;
+#custom-dnd.off,
+#idle_inhibitor.deactivated,
+#network.disconnected,
+#bluetooth.disabled,
+#bluetooth.off,
+#pulseaudio.muted {
+  color: @muted;
 }
 
+#network.wifi,
+#network.ethernet,
+#bluetooth.connected {
+  color: @blue;
+}
+
+#cpu.warning,
+#memory.warning,
 #battery.warning:not(.charging) {
   color: @yellow;
 }
 
+#cpu.critical,
+#memory.critical,
 #battery.critical:not(.charging) {
+  color: @red;
+}
+
+#battery.charging,
+#battery.plugged,
+#power-profiles-daemon.power-saver {
+  color: @green;
+}
+
+#power-profiles-daemon.performance {
   color: @red;
 }
 
 #custom-power {
   color: @red;
-  padding-right: 14px;
 }

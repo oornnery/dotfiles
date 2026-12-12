@@ -161,6 +161,7 @@ link helix.toml "$HOME/.config/helix/themes/current.toml"
 link zellij.kdl "$HOME/.config/zellij/themes/current.kdl"
 # The desktop ones only where there is a desktop (not on WSL).
 if [ -d "$HOME/.config/waybar" ]; then link colors.css "$HOME/.config/waybar/theme.css"; fi
+if [ -d "$HOME/.config/swayosd" ]; then link colors.css "$HOME/.config/swayosd/theme.css"; fi
 if command -v vicinae >/dev/null; then
     link vicinae.toml "${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes/current.toml"
 fi
@@ -196,6 +197,8 @@ fi
 if pgrep -x Hyprland >/dev/null; then
     hyprctl reload >/dev/null || true
     pkill -USR2 -x waybar || true     # waybar reloads its style
+    # swayosd reads its style when it starts.
+    if pgrep -x swayosd-server >/dev/null && command -v dots >/dev/null; then dots reload swayosd || true; fi
     makoctl reload 2>/dev/null || true
     # A wallpaper of this theme, when there is a folder for it.
     walls=${WALLPAPERS:-$HOME/Pictures/Wallpapers}/$name

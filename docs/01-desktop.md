@@ -155,7 +155,8 @@ From the terminal: `wallpaper <file>`, `wallpaper random` (see Scripts).
 
 The keys on the keyboard work, also on the lock screen: volume, mute, microphone
 mute, brightness, play/pause, next and previous. swayosd shows each on the
-screen: the level, or the player's state. On the bar, scrolling over the volume
+screen: the level with its number, or the player's state, in the colors of the
+theme (`~/.config/swayosd/`). On the bar, scrolling over the volume
 or the brightness changes it, and a right click on the volume mutes. The player
 on the bar (left, next to the workspaces) shows what is playing: a click pauses
 or plays, a right click skips.
@@ -167,23 +168,30 @@ or plays, a right click skips.
 | `Super+,` | Dismiss the newest |
 | `Super+Shift+,` | Dismiss all |
 | `Super+Ctrl+,` | Bring back the last one |
+| `Super+Alt+,` | Do not disturb on/off (`dnd`) |
 
 A left click on a notification runs its action, a right click dismisses it.
-The config is `~/.config/mako/config`.
+While do not disturb is on, the bell on the bar is crossed out and the
+notifications wait unseen: `Super+Ctrl+,` brings them back one by one. The
+config is `~/.config/mako/config`.
 
 ## The bar
 
-waybar, at the top. On the left the workspaces and the player, in the middle
-the date, and on the right: pending updates, the tray, keep the screen on, CPU,
-memory, network, Bluetooth, volume, brightness, keyboard layout, power profile,
-battery and the power button. What has nothing to show hides (no player, no
-updates, no backlight on a desktop). A click opens the matching tool:
+waybar, at the top, in rounded blocks. On the left the apps, the workspaces and
+the player; in the middle the date; on the right the tray (closed behind an
+arrow: hovering opens it), updates · do not disturb · keep the screen on, CPU ·
+memory, network · Bluetooth, volume · brightness, the keyboard layout, power
+profile · battery, and the power button. What has nothing to show hides (no
+player, no updates, no backlight on a desktop). Hovering shows details; a click
+opens the matching tool:
 
 | Click on | Does |
 | -------- | ---- |
+| Apps (the Arch logo) | Vicinae, like `Super+R` (right click: a terminal) |
 | The date | calcurse, the calendar (hover shows the month, right click the year, scroll other months) |
 | Updates | `update` (hover lists them) |
-| Keep the screen on | hypridle waits: no lock, no screen off |
+| The bell | do not disturb on/off (right click: the last notification again) |
+| The cup | keep the screen on: hypridle waits, no lock, no screen off |
 | CPU, memory | btop |
 | Network | nmtui (Wi-Fi) |
 | Bluetooth | bluetui |
@@ -193,7 +201,11 @@ updates, no backlight on a desktop). A click opens the matching tool:
 | Battery | COSMIC Settings, Power & Battery |
 | Power | the power menu |
 
-After a change in `~/.config/waybar/`: `pkill -USR2 waybar`.
+The icons are all of one family (Material Design, `nf-md-*` in the Nerd Fonts
+cheat sheet) and the font is FiraCode Nerd Font Propo, whose icons keep their
+width: mixing icon families or squeezing them into one cell is what shifts a
+bar out of line. The style (`style.css`) takes the theme's colors and reloads
+on its own; after a change in `config.jsonc`: `pkill -USR2 waybar`.
 
 ## Lock and idle
 

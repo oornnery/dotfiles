@@ -19,8 +19,13 @@ max-history=20
 on-button-left=invoke-default-action
 on-button-right=dismiss
 
+# The colors of the theme (written by `theme`). mako reads include only before
+# the first [section]: after one, it refuses the whole file and does not start.
+include=~/.local/state/theme/mako.ini
+
 [urgency=critical]
 default-timeout=0
 
-# Last, so the colors of the theme win (written by `theme`).
-include=~/.local/state/theme/mako.ini
+# Do not disturb (`dnd`): the notifications wait in the history, unseen.
+[mode=do-not-disturb]
+invisible=1
