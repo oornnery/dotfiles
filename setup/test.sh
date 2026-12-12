@@ -133,11 +133,14 @@ links() {  # <wsl|desktop> <home>
 
 themes() {  # <home>: every theme fills every template, nothing like {{ key }} left
     local home=$1 name left
-    # Stand-ins for what would reach the apps running now (helix, Hyprland...).
+    # Stand-ins for what would reach the apps running now (helix, Hyprland,
+    # COSMIC, the GTK settings...).
     pkill() { :; }
     pgrep() { return 1; }
     touch() { :; }
-    export -f pkill pgrep touch
+    cosmic-settings() { :; }
+    gsettings() { :; }
+    export -f pkill pgrep touch cosmic-settings gsettings
     for name in $(in_home "$home" "$home/.local/bin/theme" -l); do
         in_home "$home" "$home/.local/bin/theme" "$name" >/dev/null || return
         left=$(grep -l '{{' "$home/.local/state/theme/"* | sed 's|.*/||' | tr '\n' ' ')
@@ -318,6 +321,14 @@ inside() {  # in the container, as root: <wsl|desktop> <step>...
     fi
     if [[ $steps = *" theme "* ]]; then
         check "theme" as 'test "$(cat ~/.local/state/theme/name)" = catppuccin && test -L ~/.config/helix/themes/current.toml'
+        if [ "$profile" = desktop ]; then
+            # cosmic-settings reads the file of a light and of a dark theme, and switches.
+            check "COSMIC takes a light and a dark theme" as 'for t in catppuccin-latte tokyo-night; do
+                    err=$(~/.local/bin/theme "$t" 2>&1 >/dev/null); [ -z "$err" ] || { echo "$err"; exit 1; }
+                    mode=$(cat ~/.config/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark)
+                    [ "$mode" = "$([ "$t" = tokyo-night ] && echo true || echo false)" ] || { echo "$t: is_dark is $mode"; exit 1; }
+                done; ~/.local/bin/theme catppuccin >/dev/null'
+        fi
     fi
     if [[ $steps = *" vicinae "* ]]; then
         check "Vicinae extension built" as 'test -d ~/.local/share/vicinae/extensions/dotfiles'

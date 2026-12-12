@@ -22,8 +22,8 @@ themes are Omarchy's 24:
 
 ## What changes
 
-At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, hyprlock and
-Vicinae. Zellij on its next session. The wallpaper too, when
+At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, hyprlock,
+Vicinae and COSMIC (see below). Zellij on its next session. The wallpaper too, when
 `~/Pictures/Wallpapers/<theme>/` exists: one of its files, at random.
 
 Everything else uses the 16 colors of the terminal, so it follows Alacritty:
@@ -32,6 +32,24 @@ starship, fzf, bat, delta, lazygit, yazi, fastfetch, herdr.
 Helix and Neovim use a theme they ship with when the palette names one
 (`helix = "catppuccin_mocha"`); otherwise Helix uses the terminal colors and
 Neovim builds a theme from the palette (mini.base16).
+
+## COSMIC
+
+`theme` also writes `~/.local/state/theme/cosmic.ron`, a COSMIC theme like the
+ones its Settings exports, and applies it with
+`cosmic-settings appearance import`. COSMIC works out its colors from the base
+ones (background, text, accent, green, yellow, red) and switches to dark or
+light with the theme. It works from Hyprland too: COSMIC has it at the next
+login there.
+
+The same file turns on frosted glass (blur behind the panel, the menus and the
+windows; maximized apps stay solid) and sets the icons and fonts. The import
+takes the whole file, so these win over what was set in COSMIC's Settings:
+change them in `templates/cosmic.ron.tpl`.
+
+Icons: Papirus (`papirus-icon-theme`), dark or light with the theme, in COSMIC
+and in the GTK apps (Firefox, the file pickers), which also go dark or light.
+A theme can name other icons with `icons = "<name>"` in its `colors.toml`.
 
 ## Add a theme
 

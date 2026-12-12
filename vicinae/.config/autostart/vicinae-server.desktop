@@ -1,0 +1,9 @@
+# Starts the Vicinae server in COSMIC, so the shortcut that runs `vicinae toggle`
+# opens it at once. Only there: Hyprland starts it itself (hypr/autostart.lua),
+# and uwsm skips this file there because of OnlyShowIn.
+[Desktop Entry]
+Type=Application
+Name=Vicinae server
+Exec=vicinae server
+OnlyShowIn=COSMIC;
+NoDisplay=true

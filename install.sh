@@ -119,6 +119,12 @@ vicinae() {
         bsdtar -xf "$zip" --strip-components 1 -C "$target" || { rm -rf "$target"; return 1; }
     done
     rm -f "$zip"
+
+    # Clipboard history in COSMIC: it lets a clipboard manager read the clipboard
+    # only when the session starts with this variable (Hyprland always lets it).
+    # /etc/environment is read at login; it counts from the next one.
+    grep -qx COSMIC_DATA_CONTROL_ENABLED=1 /etc/environment 2>/dev/null ||
+        echo COSMIC_DATA_CONTROL_ENABLED=1 | sudo tee -a /etc/environment >/dev/null
 }
 
 shell() {

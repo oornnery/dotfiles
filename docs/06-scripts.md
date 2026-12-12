@@ -45,7 +45,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | `packages` | What is missing of `packages/pacman.txt` with pacman; paru (built from the AUR when missing); what is missing of `packages/aur.txt` and, on the desktop, `packages/desktop.txt`. Upgrades are `update`'s |
 | `links` | Links the packages into `$HOME` with stow: on WSL without `hyprland`, `vicinae` and `alacritty`, and with `wsl`. A file already in the way moves to `~/.local/state/dotfiles/backup/<date>/` first |
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
-| `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt` (not on WSL) |
+| `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt`, and turns on clipboard history in COSMIC (`COSMIC_DATA_CONTROL_ENABLED=1` in `/etc/environment`, from the next login). Not on WSL |
 | `shell` | Makes zsh the login shell |
 | `services` | Docker, and you in its group; on the desktop also NetworkManager, Bluetooth and COSMIC's login screen (when there is no other) |
 

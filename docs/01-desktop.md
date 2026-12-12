@@ -206,3 +206,16 @@ Sources, and switch with the "Switch keyboard language input source" shortcut.
 `monitors.lua` gives every screen its preferred mode, placed automatically.
 `hyprctl monitors` lists the names; the file has examples for a fixed position,
 scale or refresh rate.
+
+## COSMIC
+
+The other session at the login screen. The terminal, the shell and the colors
+come along: `theme` paints COSMIC too, glass and icons included (see
+[Themes](05-themes.md)).
+
+Vicinae: its server starts with the session (only in COSMIC:
+`vicinae/.config/autostart/vicinae-server.desktop`). The key is set once, in
+Settings → Keyboard → Keyboard shortcuts → Custom shortcuts: command
+`vicinae toggle`, keys `Super+Space`. Clipboard history needs
+`COSMIC_DATA_CONTROL_ENABLED=1`, which `./install.sh vicinae` puts in
+`/etc/environment`; it counts from the next login.
