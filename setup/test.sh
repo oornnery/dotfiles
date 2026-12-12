@@ -196,8 +196,10 @@ mako_config() {  # mako takes include only before the first [section]; after one
 }
 
 waybar_menus() {  # every "menu-actions" key of the bar is an item of its menu file
+    # Also: no id twice and no submenu in a menu file. Waybar 0.16 crashes
+    # (segfault, no bar) on a submenu.
     python3 - <<'PY'
-import json, re, sys, xml.etree.ElementTree as ET
+import collections, json, re, sys, xml.etree.ElementTree as ET
 text = open("hyprland/.config/waybar/config.jsonc").read()
 config = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
 bad = 0
@@ -206,9 +208,16 @@ for name, module in config.items():
         continue
     path = module["menu-file"].replace("~/.config/", "hyprland/.config/")
     try:
-        ids = {o.get("id") for o in ET.parse(path).iter("object")}
+        tree = ET.parse(path)
     except Exception as e:
         print(f"{name}: {e}"); bad = 1; continue
+    all_ids = [o.get("id") for o in tree.iter("object")]
+    ids = set(all_ids)
+    for id_, n in collections.Counter(all_ids).items():
+        if n > 1:
+            print(f"{path}: the id {id_} is there {n} times"); bad = 1
+    if tree.find(".//property[@name='submenu']") is not None:
+        print(f"{path}: a submenu (waybar 0.16 crashes on them)"); bad = 1
     if "menu" not in ids:
         print(f"{path}: no GtkMenu with id menu"); bad = 1
     for key in module.get("menu-actions", {}):

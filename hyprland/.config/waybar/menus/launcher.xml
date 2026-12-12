@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The menu of the Arch logo (custom/launcher) in ../config.jsonc. Each item id is a key
-     of "menu-actions" there, which says what it runs. -->
+     of "menu-actions" there, which says what it runs. No submenus: waybar 0.16
+     crashes on them. -->
 <interface>
   <object class="GtkMenu" id="menu">
     <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
@@ -51,51 +52,38 @@
       <object class="GtkSeparatorMenuItem" id="separator2"/>
     </child>
     <child>
-      <object class="GtkMenuItem" id="look">
-        <property name="label">󰸌  Look</property>
-        <property name="submenu">
-          <object class="GtkMenu" id="look-menu">
-            <property name="reserve-toggle-size">False</property>
-            <child>
-              <object class="GtkMenuItem" id="theme">
-                <property name="label">󰏘  Theme</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkMenuItem" id="dark-light">
-                <property name="label">󰔎  Dark / light</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkMenuItem" id="shape">
-                <property name="label">󰠲  Shape: round, soft, square</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkMenuItem" id="font">
-                <property name="label">󰛖  Font</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkMenuItem" id="icons">
-                <property name="label">󰋲  Bar icons</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkSeparatorMenuItem" id="separator1"/>
-            </child>
-            <child>
-              <object class="GtkMenuItem" id="wallpaper">
-                <property name="label">󰋩  Wallpaper</property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkMenuItem" id="night-light">
-                <property name="label">󰖔  Night light</property>
-              </object>
-            </child>
-          </object>
-        </property>
+      <object class="GtkMenuItem" id="theme">
+        <property name="label">󰏘  Theme</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="dark-light">
+        <property name="label">󰔎  Dark / light</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="shape">
+        <property name="label">󰠲  Shape: round, soft, square</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="font">
+        <property name="label">󰛖  Font</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="icons">
+        <property name="label">󰋲  Bar icons</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="wallpaper">
+        <property name="label">󰋩  Wallpaper</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="night-light">
+        <property name="label">󰖔  Night light</property>
       </object>
     </child>
     <child>

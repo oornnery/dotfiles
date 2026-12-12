@@ -162,11 +162,16 @@ case $cmd in
         git -C "$repo" status --short --branch
         git -C "$repo" log --oneline '@{upstream}..' 2>/dev/null | sed 's/^/not pushed: /' || true ;;
     pull)
-        # Everything a change in the repo needs, only where it changed: works
-        # after a `git pull` of your own too (then there is nothing to pull).
+        # Everything a change in the repo needs, only where it changed since
+        # the last `dots pull`: so a `git pull` of your own before it still
+        # counts. The first time, everything.
         cd "$repo"
-        before=$(git rev-parse HEAD)
+        applied=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/applied
+        before=$(cat "$applied" 2>/dev/null) || before=''
         git pull --ff-only
+        if [ -z "$before" ] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+            before=$(git rev-list --max-parents=0 HEAD | tail -n 1)
+        fi
         changed() { ! git diff --quiet "$before" HEAD -- "$@"; }
         steps=(packages links)   # packages asks nothing when every one is there
         if ! is_wsl && changed extensions packages/vicinae.txt; then steps+=(vicinae); fi
@@ -177,6 +182,8 @@ case $cmd in
         if desktop && pgrep -x Hyprland >/dev/null; then
             for what in "${desktop_parts[@]}"; do reload "$what"; done
         fi
+        mkdir -p "${applied%/*}"
+        git rev-parse HEAD > "$applied"
         # New aliases or PATH: the shell starts again (see reload above).
         if changed zsh bash shell starship; then exit 10; fi ;;
     *)

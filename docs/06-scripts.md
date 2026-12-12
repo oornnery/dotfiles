@@ -25,7 +25,7 @@ dots help             # the commands
 | `edit` | Pick a file of the repo and open it in the editor |
 | `status` | What changed in the repo and was not committed or pushed |
 | `link` | Link the repo into `$HOME` again (`install.sh links`), after adding or moving files |
-| `pull` | The one command after a change: `git pull`, then `install.sh packages links` (and `vicinae` when its extension changed), the theme again when the themes changed, a reload of the desktop parts, and of the shell when its files changed |
+| `pull` | The one command after a change: `git pull`, then what changed since the last `dots pull` (so a `git pull` of your own counts too): `install.sh packages links`, `vicinae` when its extension changed, the theme again, a reload of the desktop parts, and of the shell when its files changed |
 | `install [step]...` | `install.sh` |
 | `test [what]` | `setup/test.sh` |
 
