@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# launcher: the launcher of the desktop, Vicinae or Walker, opened at one of its
+# lists. The keys (binds.lua) and the bar's menu go through it, so they open the
+# one in use; the choice is a file, so it stays after a new login.
+#
+#   launcher                    the apps (Super+R)
+#   launcher <list>             clipboard, emoji, keys, docs, snippets, wallpapers, power
+#   launcher use                which one is in use
+#   launcher use vicinae|walker switch; walker starts its services, vicinae stops them
+#   launcher start              at login (autostart.lua): Walker's services, when it
+#                               is the one in use
+#
+# Vicinae is the default, and its server runs either way: the pickers of `theme`
+# and `wallpaper` are its dmenu. Walker and what it needs: docs/09-walker.md.
+set -euo pipefail
+
+state=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/launcher
+lists='clipboard emoji keys docs snippets wallpapers power'
+
+in_use() {  # walker, or vicinae for anything else (no file yet too)
+    if [ "$(cat "$state" 2>/dev/null)" = walker ]; then echo walker; else echo vicinae; fi
+}
+
+spawn() {  # a daemon that outlives this script: its own unit in the uwsm session
+    if command -v uwsm-app >/dev/null; then
+        setsid -f uwsm-app -- "$@" >/dev/null 2>&1
+    else
+        setsid -f "$@" >/dev/null 2>&1
+    fi
+}
+
+# elephant has the data (apps, clipboard, the menus of ~/.config/elephant);
+# walker's service opens at once on a key.
+start_walker() {
+    pgrep -x elephant >/dev/null || spawn elephant
+    pgrep -x walker >/dev/null || spawn walker --gapplication-service
+}
+
+open_vicinae() {
+    local path
+    case $1 in
+        apps)      exec vicinae toggle ;;
+        clipboard) path=clipboard/history ;;
+        emoji)     path=core/search-emojis ;;
+        power)     path=power ;;
+        *)         path=@oornnery/dotfiles/$1 ;;   # the repo's extension
+    esac
+    # ?toggle=true: the same key closes it.
+    exec vicinae "vicinae://launch/$path?toggle=true"
+}
+
+open_walker() {
+    start_walker   # back after a crash, or the first time after `launcher use`
+    case $1 in
+        apps)      exec walker ;;
+        clipboard) exec walker -m clipboard ;;
+        emoji)     exec walker -m symbols ;;
+        *)         exec walker -m "menus:$1" ;;   # ~/.config/elephant/menus/
+    esac
+}
+
+use() {
+    case ${1:-} in
+        '') in_use; return ;;
+        vicinae) pkill -x walker || true; pkill -x elephant || true ;;
+        walker)
+            if ! command -v walker >/dev/null || ! command -v elephant >/dev/null; then
+                echo "launcher: Walker is not installed; see docs/09-walker.md:" >&2
+                echo "  paru -S --needed \$(sed 's/#.*//' ~/dotfiles/packages/walker.txt)" >&2
+                return 1
+            fi
+            start_walker ;;
+        *) echo "launcher: use vicinae or walker" >&2; return 2 ;;
+    esac
+    mkdir -p "${state%/*}"
+    echo "$1" > "$state"
+    echo "launcher: $1 (Super+R and the other keys open it now)"
+}
+
+case ${1:-apps} in
+    use)   use "${2:-}" ;;
+    start) if [ "$(in_use)" = walker ]; then start_walker; fi ;;
+    apps)  "open_$(in_use)" apps ;;
+    *)
+        if [[ " $lists " != *" $1 "* ]]; then
+            echo "launcher: no list $1 (apps $lists)" >&2
+            exit 2
+        fi
+        "open_$(in_use)" "$1" ;;
+esac

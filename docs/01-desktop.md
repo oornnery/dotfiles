@@ -47,6 +47,9 @@ the screen (class `TUI.float`, see `rules.lua`).
 (`2+2*3`). `Enter` runs the first action, `Ctrl+B` shows every action of an
 item, `Esc` goes back, `Ctrl+,` opens its settings.
 
+Walker can take its place, on the same keys: `launcher use walker`, and
+`launcher use vicinae` to come back (see [Walker](09-walker.md)).
+
 | Keys | Opens in Vicinae | In the terminal (fzf) |
 | ---- | ---------------- | --------------------- |
 | `Super+V` | Clipboard history | |
