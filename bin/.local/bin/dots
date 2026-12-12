@@ -20,8 +20,7 @@ commands() {
     printf '%s\t%s\n' \
         docs      'search the docs (Alt+/)' \
         keys      'every key: desktop, shell, terminal apps, editors (Alt+?)' \
-        theme     'switch the colors of everything' \
-        look      'round or square corners, the font, the bar icons' \
+        theme     'colors, dark/light, round or square, font, bar icons' \
         update    'pending updates, then upgrade what you pick' \
         tui       'open a terminal app (Alt+U)' \
         reload    'load a part again: hypr, waybar, swaync, shell... (all: every one)' \
@@ -76,16 +75,6 @@ reloads() {
 }
 
 table() { awk -F'\t' '{ printf "%-11s %s\n", $1, $2 }'; }
-
-looks() {  # what `dots look` changes, with the one in use
-    local now
-    now=$(theme look 2>/dev/null) || now=''
-    in_use() { awk -v key="$1" '$1 == key { print $2 }' <<<"$now"; }
-    printf '%s\t%s\n' \
-        shape "the corners: round, soft or square (now $(in_use shape))" \
-        font  "the font of the bar, the terminal, the lock screen (now $(in_use font))" \
-        icons "the bar: full, compact or text (now $(in_use icons))"
-}
 
 pick() {  # pick <label> <list>: one line in fzf, its name out
     table <<<"$2" |
@@ -142,15 +131,6 @@ case $cmd in
 
     docs)      exec docs "$@" ;;
     theme)     exec theme "$@" ;;
-    look)
-        # Pick shape, font or icons, then theme picks the value.
-        if [ $# = 0 ]; then
-            [ -t 0 ] || exec theme look
-            what=$(pick look "$(looks)") || true
-            [ -n "$what" ] || exit 0
-            set -- "$what"
-        fi
-        exec theme "$@" ;;
     update)    exec update "$@" ;;
     wallpaper) if [ $# = 0 ]; then exec wallpaper pick; else exec wallpaper "$@"; fi ;;
     keys)      exec keys "$@" ;;

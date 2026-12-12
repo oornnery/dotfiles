@@ -6,16 +6,29 @@ desktop and the lock screen.
 ## Switch
 
 ```bash
-theme               # pick one (fzf in a terminal)
+theme               # the menu: colors, dark/light, shape, font, bar icons
+theme colors        # pick the colors (fzf in a terminal)
 theme tokyo-night   # switch to one
 theme toggle        # dark <-> light
+theme look          # what is in use
 theme -l            # list them
 ```
 
-In Alacritty the picker shows each theme on the whole terminal as you move to
-it; Esc puts the colors back. (Not in Zellij, nor in Windows Terminal, whose
-colors `theme` does not change.) `Super+Ctrl+T` picks one in Vicinae. The
-themes are Omarchy's 24:
+`theme` alone (also `dots theme`, `Super+Ctrl+T` in Vicinae, and the bar's
+menu: a right click on the Arch logo → Theme) is one menu for all of it, each
+line with the one in use:
+
+```text
+colors  catppuccin (dark)
+toggle  light: catppuccin-latte
+shape   square: the corners, round, soft or square
+font    FiraCode: bar, notifications, terminal, lock screen
+icons   full: the bar, full, compact or text
+```
+
+In Alacritty the colors picker shows each theme on the whole terminal as you
+move to it; Esc puts the colors back. (Not in Zellij, nor in Windows Terminal,
+whose colors `theme` does not change.) The themes are Omarchy's 24:
 
 | Dark | Light |
 | ---- | ----- |
@@ -54,16 +67,14 @@ Neovim builds a theme from the palette (mini.base16).
 
 ## Shape, font and icons
 
-The look on top of the colors, the same with every theme. Each takes a value,
-or picks one with no value (fzf in a terminal, Vicinae from the bar's menu:
-a right click on the Arch logo → Look). `dots look` asks which of the three
-first:
+The look on top of the colors, the same with every theme. The `theme` menu has
+them; each also takes a value, or picks one with no value (fzf in a terminal,
+Vicinae from a key):
 
 ```bash
 theme shape square    # the corners: round, soft or square (the default)
 theme font Hack       # the font: a Nerd Font installed (FiraCode is the default)
 theme icons compact   # the bar: full (icon and number), compact (icon), text (words)
-theme look            # what is in use
 ```
 
 The shape goes everywhere that has corners: the bar and its menus, the window

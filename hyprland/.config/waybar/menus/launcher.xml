@@ -53,27 +53,12 @@
     </child>
     <child>
       <object class="GtkMenuItem" id="theme">
-        <property name="label">󰏘  Theme</property>
+        <property name="label">󰏘  Theme: colors, shape, font, icons</property>
       </object>
     </child>
     <child>
       <object class="GtkMenuItem" id="dark-light">
         <property name="label">󰔎  Dark / light</property>
-      </object>
-    </child>
-    <child>
-      <object class="GtkMenuItem" id="shape">
-        <property name="label">󰠲  Shape: round, soft, square</property>
-      </object>
-    </child>
-    <child>
-      <object class="GtkMenuItem" id="font">
-        <property name="label">󰛖  Font</property>
-      </object>
-    </child>
-    <child>
-      <object class="GtkMenuItem" id="icons">
-        <property name="label">󰋲  Bar icons</property>
       </object>
     </child>
     <child>

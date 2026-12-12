@@ -46,7 +46,7 @@ item, `Esc` goes back, `Ctrl+,` opens its settings.
 | `Super+F1` | These docs, searchable by any word | `docs` |
 | `Super+Shift+/` | Snippets (pet): copy or paste a command | `Ctrl+X Ctrl+R` |
 | `Super+Ctrl+W` | Wallpapers, with previews | `wallpaper` |
-| `Super+Ctrl+T` | Theme | `theme` |
+| `Super+Ctrl+T` | Theme: colors, dark/light, shape, font, icons | `theme` |
 | `Super+Escape` | Lock, suspend, log out, reboot, power off | |
 
 The terminal ones are full screen in fzf, laid out like television: the search
@@ -133,7 +133,7 @@ ABNT2 keyboard.
 | `Super+Shift+C` | Pick a color from the screen (copied) |
 | `Super+N` | Night light on/off (hyprsunset, 4500 K) |
 | `Super+Shift+R` | Reload Hyprland |
-| `Super+Ctrl+T` | Switch the theme |
+| `Super+Ctrl+T` | The theme menu: colors, dark/light, shape, font, bar icons |
 | `Super+Ctrl+Shift+T` | Dark ↔ light: the last theme of the other kind (`theme toggle`) |
 | `Super+Ctrl+W` | Wallpapers, as a grid with previews |
 | `Super+Ctrl+Shift+W` | A random wallpaper |
@@ -209,7 +209,7 @@ right click opens its menu with the rest (waybar cannot tell Alt+click apart):
 
 | Block | Click | Right click: the menu |
 | ----- | ----- | --------------------- |
-| Arch logo | Vicinae (`Super+R`) | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme, dark/light, shape, font, bar icons, wallpaper, night light) · keys, docs, snippets, update |
+| Arch logo | Vicinae (`Super+R`) | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, shape, font, icons · dark/light · wallpaper · night light) · keys, docs, snippets, update |
 | Clock | calcurse | calendar, the next 7 days, to-dos, copy the date, settings |
 | Updates | update (hover lists them) | |
 | Screenshot | an area | an area, a window, the screen, the screen in 5 seconds, the folder |

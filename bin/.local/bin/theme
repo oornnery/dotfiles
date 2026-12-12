@@ -3,20 +3,23 @@
 # COSMIC). In Hyprland it also takes a wallpaper from
 # ~/Pictures/Wallpapers/<name>/, if that folder exists.
 #
-#   theme           pick one (fzf in a terminal, Vicinae from a key); in
-#                   Alacritty the terminal shows each theme as you move to it
+#   theme           one menu for all of it, each with the one in use: the
+#                   colors, dark or light, the shape, the font, the bar icons
+#                   (fzf in a terminal, Vicinae from a key)
+#   theme colors    pick the colors; in Alacritty the terminal shows each theme
+#                   as you move to it
 #   theme <name>    switch to <name>
 #   theme toggle    dark <-> light: the last dark or light theme in use
 #   theme dark      the last dark theme (catppuccin at first); `light` too
+#   theme look      what is in use: the colors, shape, font and icons
 #   theme -l        list the themes
 #
-# And the look, the same for every theme (no value: pick one):
+# The look, the same for every theme (no value: pick one):
 #   theme shape [round|soft|square]   the corners: bar, windows, menus, notifications,
 #                                     the boxes of fzf, Zellij, Neovim, lazygit
 #   theme font [<name>]               the font: bar, notifications, lock screen,
 #                                     terminal (a Nerd Font: FiraCode, JetBrainsMono...)
 #   theme icons [full|compact|text]   the bar: icons and numbers, icons alone, words
-#   theme look                        the shape, font and icons in use
 #
 # A theme is one file, ~/.config/themes/<name>/colors.toml, in the format Omarchy
 # uses (so any of its themes can be copied in). Each template in
@@ -120,42 +123,66 @@ palette() {  # the terminal takes the colors of a theme now, as Alacritty's temp
     printf '%s' "$codes" > /dev/tty
 }
 
+pick_colors() {  # the colors picker: the name chosen, nothing on Esc
+    local line
+    if [ -t 0 ]; then
+        # In Alacritty the terminal takes the colors of the theme under the
+        # cursor, and goes back to its config's when the picker closes. Not in
+        # Zellij: it keeps those escape codes to itself. The line under the
+        # cursor takes black and bright magenta, which --palette sets to the
+        # theme's selection and accent. Black is the theme's lighter
+        # background, so the line still reads well in a terminal that sets
+        # ALACRITTY_WINDOW_ID but ignores the codes (COSMIC's).
+        local live=() at
+        if [ -n "${ALACRITTY_WINDOW_ID:-}" ] && [ -z "${ZELLIJ:-}" ]; then
+            live=(--color 'bg+:0,fg+:-1,pointer:13' --bind "focus:execute-silent('$0' --palette {1})")
+            trap 'printf "\e]104\a\e]110\a\e]111\a\e]112\a" > /dev/tty' EXIT
+        fi
+        # Start on the theme in use.
+        # Each line is "name  dark|light": typing light shows the light ones.
+        at=$(list | grep -nxF -- "$(cat "$out/name" 2>/dev/null)" | cut -d: -f1) || true
+        line=$(modes | fzf --border none --height 100% --layout reverse \
+            --input-label ' Theme ' --list-label ' Themes ' --preview-label ' Colors ' \
+            --preview "'$0' --swatches {1}" --preview-window 'right,65%' \
+            --bind "load:pos(${at:-1})" "${live[@]}") || return 0
+    else
+        line=$(modes | vicinae dmenu --placeholder 'Theme') || return 0
+    fi
+    echo "${line%% *}"
+}
+
+menu() {  # the menu of `theme`: what it changes, each with the one in use
+    local current mode other
+    current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
+    mode=$(mode_of "$current")
+    if [ "$mode" = light ]; then other=dark; else other=light; fi
+    printf '%-7s %s\n' \
+        colors "$current ($mode)" \
+        toggle "$other: $(last "$other")" \
+        shape "$(look shape square): the corners, round, soft or square" \
+        font "$(look font FiraCode): bar, notifications, terminal, lock screen" \
+        icons "$(look icons full): the bar, full, compact or text"
+}
+
 case ${1:-} in
     -l|--list) list; exit ;;
-    -h|--help) sed -n '2,25p' "$0" | cut -c3-; exit ;;
+    -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | cut -c3-; exit ;;
     --swatches) swatches "$2"; exit ;;
     --palette) palette "$2"; exit ;;
-    '') if [ -t 0 ]; then
-            # In Alacritty the terminal takes the colors of the theme under the
-            # cursor, and goes back to its config's when the picker closes. Not in
-            # Zellij: it keeps those escape codes to itself. The line under the
-            # cursor takes black and bright magenta, which --palette sets to the
-            # theme's selection and accent. Black is the theme's lighter
-            # background, so the line still reads well in a terminal that sets
-            # ALACRITTY_WINDOW_ID but ignores the codes (COSMIC's).
-            live=()
-            if [ -n "${ALACRITTY_WINDOW_ID:-}" ] && [ -z "${ZELLIJ:-}" ]; then
-                live=(--color 'bg+:0,fg+:-1,pointer:13' --bind "focus:execute-silent('$0' --palette {1})")
-                trap 'printf "\e]104\a\e]110\a\e]111\a\e]112\a" > /dev/tty' EXIT
-            fi
-            # Start on the theme in use.
-            # Each line is "name  dark|light": typing light shows the light ones.
-            at=$(list | grep -nxF -- "$(cat "$out/name" 2>/dev/null)" | cut -d: -f1) || true
-            name=$(modes | fzf --border none --height 100% --layout reverse \
-                --input-label ' Theme ' --list-label ' Themes ' --preview-label ' Colors ' \
-                --header 'Round or square, the font, the bar icons: dots look' \
-                --preview "'$0' --swatches {1}" --preview-window 'right,65%' \
-                --bind "load:pos(${at:-1})" "${live[@]}") || exit 0
-        else
-            name=$(modes | vicinae dmenu --placeholder 'Theme')
-        fi
-        name=${name%% *} ;;
+    '') choice=$(menu | pick Theme) || exit 0
+        case ${choice%% *} in
+            colors) name=$(pick_colors); [ -n "$name" ] || exit 0 ;;
+            toggle|shape|font|icons) exec "$0" "${choice%% *}" ;;
+            *) exit 0 ;;
+        esac ;;
+    colors) name=$(pick_colors); [ -n "$name" ] || exit 0 ;;
     dark|light) name=$(last "$1") ;;
     shape|font|icons)
         set_look "$1" "${2:-}"
         name=$(cat "$out/name" 2>/dev/null) || name=catppuccin ;;
-    look) printf 'shape  %s\nfont   %s\nicons  %s\n' "$(look shape square)" \
-              "$(look font FiraCode)" "$(look icons full)"; exit ;;
+    look) current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
+          printf 'colors %s (%s)\nshape  %s\nfont   %s\nicons  %s\n' "$current" "$(mode_of "$current")" \
+              "$(look shape square)" "$(look font FiraCode)" "$(look icons full)"; exit ;;
     toggle) current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
             if [ "$(mode_of "$current")" = light ]; then name=$(last dark); else name=$(last light); fi ;;
     *) name=$1 ;;
