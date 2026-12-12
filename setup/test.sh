@@ -148,6 +148,7 @@ bad = [c for c in colors if not re.fullmatch(r"#[0-9a-fA-F]{6}", c)]
 assert palette["version"] == 2 and not bad, f"noctalia.json: not colors: {bad}"
 look = tomllib.load(open(f"{d}/noctalia.toml", "rb"))
 assert look["theme"]["custom_palette"] == "dotfiles", "noctalia.toml: not the palette dotfiles"
+assert look["widget"]["theme-button"]["glyph"] in ("moon", "sun"), "noctalia.toml: no icon of the mode"
 PY
 }
 

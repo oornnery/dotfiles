@@ -118,8 +118,8 @@ into its folder:
   `theme.toml` sets the mode to the theme's.
 - `theme.toml`: the palette above, the font of `theme interface font`, the
   corners of `theme interface shape` (square, soft or round: 0, half or all of
-  Noctalia's own 12 px), and the bar's background of `theme interface
-  background`.
+  Noctalia's own 12 px), the bar's background of `theme interface
+  background`, and the icon of the dark/light block (moon or sun).
 
 With Noctalia on, `theme` (and `dots reload`, `dots pull`) runs `panel theme`
 in place of reloading waybar, swaync and swayosd, which stay off: it makes the
@@ -144,6 +144,8 @@ control center.
 | Tray | the apps' own menus | |
 | Camera | `screenshot` | |
 | Clipboard | `launcher clipboard` | |
+| Moon or sun | the other mode: `theme toggle` (the icon is the mode in use) | |
+| Sunset | night light: hyprsunset at 4500 K on or off | |
 | CPU, memory, disk | the System tab: graphs | |
 | Network | the Network tab: Wi-Fi switch, the networks around | right: network on/off |
 | Bluetooth | the Bluetooth tab: switch, devices, pairing | right: Bluetooth on/off |

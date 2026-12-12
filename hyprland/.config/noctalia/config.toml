@@ -63,7 +63,8 @@ capsule = true
 start = ["launcher", "workspaces", "active_window", "media"]
 center = ["clock"]
 end = [
-  "tray", "screenshot-button", "clipboard-button", "cpu", "ram", "disk", "network", "bluetooth",
+  "tray", "screenshot-button", "clipboard-button", "theme-button", "nightlight-button",
+  "cpu", "ram", "disk", "network", "bluetooth",
   "volume", "brightness", "keyboard_layout", "power_profile", "battery",
   "notifications", "session",
 ]
@@ -87,6 +88,24 @@ glyph = "clipboard"
 tooltip = "Clipboard history (the launcher)"
 [widget.clipboard-button.actions]
 left = "exec launcher clipboard"
+
+# Its own theme_mode block would switch only Noctalia; this one runs `theme`.
+# theme.toml sets its icon: the mode in use, moon or sun.
+[widget.theme-button]
+type = "custom_button"
+glyph = "contrast"
+tooltip = "Dark or light (theme toggle)"
+[widget.theme-button.actions]
+left = "exec theme toggle"
+
+# hyprsunset, as waybar's menu, not Noctalia's own night light: only one can tint the screen.
+[widget.nightlight-button]
+type = "custom_button"
+glyph = "sunset"
+tooltip = "Night light (hyprsunset at 4500 K)"
+[widget.nightlight-button.actions]
+# shortcut: inline until dev's `nightlight` script is merged here; then left = "exec nightlight"
+left = "exec pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500"
 
 [widget.cpu]
 type = "sysmon"

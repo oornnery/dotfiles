@@ -16,3 +16,6 @@ corner_radius_scale = {{ radius_scale }}   # 0 square, 1 Noctalia's own (12 px)
 [bar.main]
 capsule_radius = {{ radius }}             # the blocks, as waybar's
 background_opacity = {{ bar_alpha }}      # theme interface background
+
+[widget.theme-button]
+glyph = "{{ mode_glyph }}"                # the mode in use: moon or sun

@@ -12,7 +12,7 @@ mix() {  # mix <#rrggbb> <#rrggbb> <k>: the color k tenths of the way from one t
 }
 
 theme_render() {  # theme_render <name>
-    local name=$1 colors=$THEMES/$1/colors.toml orange brown bg fg neutrals mode palette icons
+    local name=$1 colors=$THEMES/$1/colors.toml orange brown bg fg neutrals mode palette mode_glyph icons
     local radius radius_small radius_scale corners border bar_alpha background_rgb rules template file
     [ -r "$colors" ] || die "no theme '$name' (theme -l lists them)"
 
@@ -21,11 +21,12 @@ theme_render() {  # theme_render <name>
     orange=$(toml_get "$colors" orange "$(toml_get "$colors" yellow)")
     brown=$(toml_get "$colors" brown "$orange")
     # What COSMIC needs on top of the palette: a scale of 11 grays from the
-    # background to the text, the kind of palette, and an icon theme.
+    # background to the text, the kind of palette, and an icon theme. Noctalia's
+    # dark/light button shows the mode's icon (mode_glyph, a Tabler name).
     bg=$(toml_get "$colors" background); fg=$(toml_get "$colors" bright_foreground)
     neutrals=$(for k in 0 1 2 3 4 5 6 7 8 9 10; do echo "neutral_$k = \"$(mix "$bg" "$fg" "$k")\""; done)
     mode=$(theme_mode "$name")
-    if [ "$mode" = light ]; then palette=Light; else palette=Dark; fi
+    if [ "$mode" = light ]; then palette=Light mode_glyph=sun; else palette=Dark mode_glyph=moon; fi
     icons=$(icon_theme_for "$name")
 
     # The look: the corners (in pixels: the blocks, and what is inside them),
@@ -54,7 +55,7 @@ theme_render() {  # theme_render <name>
           cat "$colors"
           printf '%s\n' "name = \"$name\"" 'helix = "base16_terminal"' 'nvim = ""' \
               "orange = \"$orange\"" "brown = \"$brown\"" "cosmic_palette = \"$palette\"" \
-              "icons = \"$icons\"" "$neutrals"; } |
+              "icons = \"$icons\"" "mode_glyph = \"$mode_glyph\"" "$neutrals"; } |
         sed -nE 'h
             s/^([a-z0-9_]+)[[:space:]]*=[[:space:]]*"([^"]*)".*/s|{{ \1 }}|\2|g/p
             g
