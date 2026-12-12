@@ -1,0 +1,36 @@
+# Super+Escape in Walker: lock, suspend, log out, reboot, power off. The same
+# commands as the bar's power menu (waybar/config.jsonc, "custom/power").
+name = "power"
+name_pretty = "Power"
+icon = "system-shutdown"
+fixed_order = true
+
+[[entries]]
+text = "Lock"
+icon = "system-lock-screen"
+actions = { run = "loginctl lock-session" }
+
+[[entries]]
+text = "Suspend"
+icon = "system-suspend"
+actions = { run = "systemctl suspend" }
+
+[[entries]]
+text = "Log out"
+icon = "system-log-out"
+actions = { run = "hyprctl dispatch 'hl.dsp.exit()'" }
+
+[[entries]]
+text = "Reboot"
+icon = "system-reboot"
+actions = { run = "systemctl reboot" }
+
+[[entries]]
+text = "Reboot to the firmware (UEFI)"
+icon = "system-reboot"
+actions = { run = "systemctl reboot --firmware-setup" }
+
+[[entries]]
+text = "Power off"
+icon = "system-shutdown"
+actions = { run = "systemctl poweroff" }

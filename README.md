@@ -40,6 +40,7 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | [Scripts](docs/06-scripts.md) | `install.sh`, the scripts, the Vicinae extension |
 | [AI](docs/07-ai.md) | Claude Code, opencode, shared skills |
 | [WSL](docs/08-wsl.md) | Arch on WSL from the bare image, `windows`, PowerShell |
+| [Walker](docs/09-walker.md) | The other launcher, to compare with Vicinae: `launcher use walker` |
 
 What is still to do: [TODO.md](TODO.md).
 
@@ -63,6 +64,7 @@ one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
 | `alacritty` | `~/.config/alacritty/` | |
 | `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `window-move`, `window-title`, `pomodoro`, `power-profile`, `bar` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
+| `walker` | `~/.config/{walker,elephant}/` | Walker, the other launcher, and its menus; `launcher` (in `hyprland`) switches |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
 | `bin` | `~/.local/bin/`, `~/.local/lib/dots/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp`; the lib they share (one file per `dots` command, the pickers, the parts of `theme`) |
 | `wsl` | `~/.local/bin/` | only on WSL: `browser`, `windows` |
@@ -71,7 +73,7 @@ one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
 | `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
 | others | `atuin`, `bat`, `fastfetch`, `glow`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
-Not linked: `packages/` (the pacman, AUR, desktop and Vicinae store lists),
+Not linked: `packages/` (the pacman, AUR, desktop, Vicinae store and Walker lists),
 `docs/`, `extensions/` (the Vicinae extension, built by `install.sh`),
 `windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
 (`arch-wsl.sh`, run as root before `install.sh`, and `test.sh`, the checks).

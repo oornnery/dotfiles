@@ -1,0 +1,139 @@
+/* Walker's look, the theme "dotfiles" (config.toml). The colors, the font and
+ * the corners come from `theme`: ~/.local/state/theme/walker.css, made from
+ * themes/.config/themes/templates/walker.css.tpl. The sizes are the ones of the
+ * bar and its menus (docs/05-themes.md, "The sizes"). The classes: Walker's own
+ * theme, /etc/xdg/walker/themes/default/. */
+@import url("../../../../.local/state/theme/walker.css");
+
+/* As Walker's own theme: none of GTK's look. */
+* {
+  all: unset;
+}
+
+.box-wrapper {
+  background: @background;
+  color: @foreground;
+  border: 1px solid @accent;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.input {
+  background: @surface;
+  color: @foreground;
+  caret-color: @accent;
+  padding: 8px;
+}
+
+.input placeholder,
+.placeholder,
+.elephant-hint {
+  color: @muted;
+}
+
+.input selection {
+  background: @selection;
+}
+
+.content-container {
+  margin-top: 4px;
+}
+
+scrollbar {
+  opacity: 0;
+}
+
+.item-box {
+  padding: 4px 8px;
+}
+
+child:selected .item-box,
+row:selected .item-box {
+  background: @surface;
+}
+
+.item-subtext {
+  font-size: 12px;
+  color: @muted;
+}
+
+.item-quick-activation {
+  background: @surface;
+  padding: 4px 8px;
+}
+
+.normal-icons {
+  -gtk-icon-size: 16px;
+}
+
+.large-icons {
+  -gtk-icon-size: 32px;
+}
+
+.item-image-text,
+.symbols .item-image {
+  font-size: 24px;
+}
+
+.calc .item-text {
+  font-size: 24px;
+}
+
+.providerlist .item-subtext {
+  font-size: unset;
+}
+
+.preview {
+  border: 1px solid @surface;
+  padding: 4px;
+}
+
+.preview .large-icons {
+  -gtk-icon-size: 64px;
+}
+
+.preview-content.archlinuxpkgs {
+  font-family: monospace;
+}
+
+popover {
+  background: @background;
+  border: 1px solid @accent;
+  padding: 4px;
+}
+
+.keybinds {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid @surface;
+  font-size: 12px;
+  color: @muted;
+}
+
+.keybind-button:hover {
+  color: @foreground;
+}
+
+.keybind-bind {
+  text-transform: lowercase;
+}
+
+.keybind-label {
+  padding: 2px 4px;
+  border: 1px solid @muted;
+}
+
+.error {
+  padding: 8px;
+  background: @red;
+  color: @background;
+}
+
+.bluetooth.disconnected,
+.todo.done .item-text-box {
+  opacity: 0.5;
+}
+
+:not(.calc).current {
+  font-style: italic;
+}

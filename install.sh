@@ -7,9 +7,9 @@
 # -y answers yes to pacman and paru (an unattended run).
 #
 # The machine is the desktop or WSL, found on its own: on WSL the desktop
-# packages (packages/desktop.txt, hyprland, vicinae, alacritty) are skipped and
-# the wsl package is linked instead. A bare Arch on WSL gets here through
-# setup/arch-wsl.sh first.
+# packages (packages/desktop.txt, hyprland, vicinae, walker, alacritty) are
+# skipped and the wsl package is linked instead. A bare Arch on WSL gets here
+# through setup/arch-wsl.sh first.
 #
 # Links: every folder here but packages/, docs/, extensions/, windows/ and
 # setup/ is a GNU Stow package. .stowrc makes the target $HOME and links file by
@@ -64,7 +64,7 @@ links() {
         dir=${dir%/}
         case $dir in
             packages|docs|extensions|windows|setup) continue ;;   # not stow packages
-            hyprland|vicinae|alacritty) is_wsl && continue ;;     # the desktop only
+            hyprland|vicinae|walker|alacritty) is_wsl && continue ;;   # the desktop only
             wsl) is_wsl || continue ;;                            # WSL only
         esac
         dirs+=("$dir")

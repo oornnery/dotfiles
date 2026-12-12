@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A row of the wallpapers menu (menus/wallpapers.lua): a 16:9 picture, the
+     name, and the folder under it. Walker's own item.xml with a GtkPicture
+     in place of the icon; Walker fills the one named ItemImage. -->
+<interface>
+  <requires lib="gtk" version="4.0"></requires>
+  <object class="GtkBox" id="ItemBox">
+    <style>
+      <class name="item-box"></class>
+    </style>
+    <property name="orientation">horizontal</property>
+    <property name="spacing">8</property>
+    <child>
+      <object class="GtkPicture" id="ItemImage">
+        <style>
+          <class name="item-picture"></class>
+        </style>
+        <property name="width-request">128</property>
+        <property name="height-request">72</property>
+        <property name="content-fit">cover</property>
+        <property name="can-shrink">true</property>
+        <property name="overflow">hidden</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox" id="ItemTextBox">
+        <style>
+          <class name="item-text-box"></class>
+        </style>
+        <property name="orientation">vertical</property>
+        <property name="hexpand">true</property>
+        <property name="valign">center</property>
+        <child>
+          <object class="GtkLabel" id="ItemText">
+            <style>
+              <class name="item-text"></class>
+            </style>
+            <property name="ellipsize">end</property>
+            <property name="xalign">0</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="ItemSubtext">
+            <style>
+              <class name="item-subtext"></class>
+            </style>
+            <property name="ellipsize">end</property>
+            <property name="xalign">0</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="QuickActivation">
+        <style>
+          <class name="item-quick-activation"></class>
+        </style>
+        <property name="valign">center</property>
+      </object>
+    </child>
+  </object>
+</interface>

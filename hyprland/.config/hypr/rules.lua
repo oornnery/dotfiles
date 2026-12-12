@@ -32,5 +32,6 @@ hl.window_rule({ match = { title = "^(Open|Save|Choose).*" }, float = true, cent
 -- Picture in picture: floating, small, on every workspace.
 hl.window_rule({ match = { title = "^(Picture.in.[Pp]icture)$" }, float = true, pin = true, size = { 640, 360 } })
 
--- Vicinae, the launcher, shows up at once, without the fade.
+-- The launcher, Vicinae or Walker, shows up at once, without the fade.
 hl.layer_rule({ match = { namespace = "vicinae" }, name = "vicinae-no-animation", no_anim = true })
+hl.layer_rule({ match = { namespace = "walker" }, name = "walker-no-animation", no_anim = true })
