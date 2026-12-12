@@ -38,6 +38,24 @@ bind -x '"\eg": lazygit'
 # Alt-/ searches the docs, Alt-? opens their Shell page (keys, aliases...).
 bind -x '"\e/": docs'
 bind -x '"\e?": docs "^Shell"'
+bind -x '"\eu": dots tui'   # Alt-u: open a terminal app
+
+# dots: its commands, then the themes, the reloads or the install steps.
+_dots() {
+    local words
+    if [ "$COMP_CWORD" = 1 ]; then
+        words=$(command dots --commands | cut -d: -f1)
+    else
+        case ${COMP_WORDS[1]} in
+            theme)   words=$(theme -l) ;;
+            reload)  words=$(command dots --reloads | cut -d: -f1) ;;
+            install) words='packages links theme vicinae shell services' ;;
+            *) return ;;
+        esac
+    fi
+    mapfile -t COMPREPLY < <(compgen -W "$words" -- "${COMP_WORDS[COMP_CWORD]}")
+}
+complete -F _dots dots
 
 # --- Shared with zsh --------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh; do

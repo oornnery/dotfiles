@@ -19,6 +19,7 @@ read `~/.config/shell/` (package `shell`): `env.sh`, `aliases.sh`,
 | `Alt+G` | lazygit |
 | `Alt+/` | Search these docs (`docs`) |
 | `Alt+?` | This page: the keys, aliases and functions of the shell |
+| `Alt+U` | Open a terminal app (`dots tui`) |
 | `Ctrl+Left/Right` | Word back / forward |
 | `Ctrl+Delete` | Delete the next word |
 
@@ -89,7 +90,7 @@ docker, pacman, logs, yt-dlp, ffmpeg. They are in
 - **fastfetch** runs once per terminal window, with one line under it of the
   updates that are pending (`12 updates (pacman 9, aur 2, npm 1) · update`).
   `update` lists them and upgrades what you pick (see Scripts). A dim line
-  after it recalls the keys: `Alt+/`, `Alt+?`, `Alt+E`, `Alt+G`, `Ctrl+R`.
+  after it recalls `dots` and the keys: `Alt+/`, `Alt+?`, `Alt+U`, `Alt+E`, `Alt+G`.
 
 ## Settings of one machine
 

@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# dots: one door to everything in ~/dotfiles. Alone it opens a menu; with a
+# command it runs the script that does the work.
+#
+#   dots                   the menu (fzf): pick what to do
+#   dots <command> [args]  the command, with its arguments
+#   dots help              the commands
+#
+# The commands only call what exists (install.sh, theme, update...), so each
+# still works on its own. The ones of the desktop or of WSL show only there.
+set -euo pipefail
+
+repo=${DOTFILES:-$HOME/dotfiles}
+has() { command -v "$1" >/dev/null; }
+is_wsl() { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; }
+desktop() { has hyprctl && ! is_wsl; }
+
+# Lists of name<TAB>what it does: for the menus, the help and the completion.
+commands() {
+    printf '%s\t%s\n' \
+        docs      'search the docs (Alt+/)' \
+        theme     'switch the colors of everything' \
+        update    'pending updates, then upgrade what you pick' \
+        tui       'open a terminal app (Alt+U)' \
+        reload    'restart what has no reload of its own: shell, waybar...' \
+        edit      'open a file of the repo in the editor' \
+        status    'changes in the repo not committed or not pushed' \
+        link      'link the repo again (stow), after adding or moving files' \
+        pull      'get the repo up to date, then link and install what is new' \
+        install   'run install.sh: all the steps, or the ones named' \
+        test      'the checks of the repo (setup/test.sh)'
+    if desktop; then
+        printf '%s\t%s\n' \
+            wallpaper 'pick the wallpaper' \
+            keys      'every key of the desktop (Super+/)'
+    fi
+    if is_wsl; then printf '%s\t%s\n' windows 'the Windows side: compare, push, pull'; fi
+}
+
+tuis() {  # only the installed ones
+    printf '%s\t%s\n' \
+        yazi       files \
+        lazygit    git \
+        lazydocker 'docker: containers, images, logs' \
+        btop       'processes, CPU, memory' \
+        ncdu       'what takes the disk' \
+        pacsea     'packages: pacman and the AUR' \
+        wiremix    audio \
+        bluetui    bluetooth \
+        nmtui      'wi-fi and network' \
+        herdr      'coding agents side by side' \
+        claude     'Claude Code' \
+        opencode   opencode |
+    while IFS=$'\t' read -r app what; do
+        if has "$app"; then printf '%s\t%s\n' "$app" "$what"; fi
+    done
+}
+
+# Hyprland and mako are not here: `hyprctl reload` and `makoctl reload` exist.
+reloads() {
+    printf '%s\t%s\n' shell 'start this shell again: new aliases, functions, PATH'
+    if desktop; then
+        printf '%s\t%s\n' \
+            waybar    'the bar: its config and style' \
+            hypridle  'the idle times: lock, screen off, suspend' \
+            swayosd   'the volume and brightness pop-up' \
+            vicinae   'the launcher' \
+            wallpaper 'the wallpaper, when it went black' \
+            portal    'screen sharing, when it stops working'
+    fi
+    printf '%s\t%s\n' audio 'PipeWire, when the sound is gone or stuck'
+}
+
+table() { awk -F'\t' '{ printf "%-11s %s\n", $1, $2 }'; }
+
+pick() {  # pick <label> <list>: one line in fzf, its name out
+    table <<<"$2" |
+        fzf --style full --border none --height 100% --layout reverse \
+            --input-label " $1 " --list-label ' Pick one ' |
+        awk '{ print $1 }'
+}
+
+restart() {  # restart <command>...: stop it, then start it as Hyprland does
+    pkill -x "$1" || true
+    for _ in $(seq 30); do pgrep -x "$1" >/dev/null || break; sleep 0.1; done
+    setsid -f uwsm-app -- "$@" >/dev/null 2>&1
+}
+
+reload() {
+    case $1 in
+        waybar)    pkill -USR2 -x waybar || restart waybar ;;
+        hypridle)  restart hypridle ;;
+        swayosd)   restart swayosd-server ;;
+        vicinae)   restart vicinae server ;;
+        wallpaper) wallpaper restore ;;
+        portal)    systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal ;;
+        audio)     systemctl --user restart pipewire pipewire-pulse wireplumber ;;
+        *) echo "dots reload: no '$1' (dots reload lists them)" >&2; return 1 ;;
+    esac
+    echo "reloaded: $1"
+}
+
+cmd=${1:-}
+[ $# = 0 ] || shift
+case $cmd in
+    '')
+        [ -t 0 ] || exec "$0" help
+        cmd=$(pick dots "$(commands)") || true
+        if [ -n "$cmd" ]; then exec "$0" "$cmd"; fi ;;
+    help|-h|--help)
+        sed -n '2,7p' "$0" | cut -c3-
+        echo
+        commands | table | sed 's/^/  /' ;;
+    --commands) commands | tr '\t' ':' ;;   # for the completion
+    --reloads)  reloads | tr '\t' ':' ;;
+
+    docs)      exec docs "$@" ;;
+    theme)     exec theme "$@" ;;
+    update)    exec update "$@" ;;
+    wallpaper) if [ $# = 0 ]; then exec wallpaper pick; else exec wallpaper "$@"; fi ;;
+    keys)      exec keys "$@" ;;
+    windows)   exec windows "$@" ;;
+    install)   cd "$repo" && exec ./install.sh "$@" ;;
+    link)      cd "$repo" && exec ./install.sh links ;;
+    test)      exec "$repo/setup/test.sh" "$@" ;;
+    tui)
+        app=${1:-$(pick TUI "$(tuis)")} || true
+        if [ -n "$app" ]; then exec "$app"; fi ;;
+    reload)
+        if [ $# = 0 ]; then
+            [ -t 0 ] || { reloads | table; exit; }
+            what=$(pick reload "$(reloads)") || true
+            [ -n "$what" ] || exit 0
+            set -- "$what"
+        fi
+        again=0
+        for what; do
+            if [ "$what" = shell ]; then again=1; else reload "$what"; fi
+        done
+        # A script cannot restart the shell that runs it: exit code 10 asks the
+        # `dots` function of the shell (functions.sh) to do it.
+        if [ "$again" = 1 ]; then exit 10; fi ;;
+    edit)
+        cd "$repo"
+        file=$(git ls-files | grep -v '^claude/.claude/skills/' |
+            fzf --style full --border none --height 100% --layout reverse \
+                --input-label ' Edit ' --list-label ' The repo ' --preview-label ' File ' \
+                --preview 'bat --color=always --style=numbers --line-range=:200 {}') || true
+        if [ -n "$file" ]; then exec "${EDITOR:-helix}" "$file"; fi ;;
+    status)
+        git -C "$repo" status --short --branch
+        git -C "$repo" log --oneline '@{upstream}..' 2>/dev/null | sed 's/^/not pushed: /' || true ;;
+    pull)
+        git -C "$repo" pull --ff-only
+        cd "$repo"
+        if is_wsl; then exec ./install.sh packages links; fi
+        exec ./install.sh packages links vicinae ;;
+    *)
+        echo "dots: no command '$cmd' (dots help lists them)" >&2
+        exit 1 ;;
+esac

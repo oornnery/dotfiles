@@ -4,6 +4,34 @@ Every script is short enough to read in a minute. The ones you run are in
 `~/.local/bin` (in `PATH`): `bin/` has those of every machine, `hyprland/` those
 of the desktop and `wsl/` those of WSL. The setup is `install.sh`.
 
+## dots
+
+One door to all of them. Alone it opens a menu (fzf); with a command it runs
+the script that does the work, so each script still works on its own.
+
+```bash
+dots                  # the menu: pick what to do
+dots theme nord       # = theme nord
+dots reload waybar    # restart what has no reload of its own
+dots help             # the commands
+```
+
+| Command | Does |
+| ------- | ---- |
+| `docs`, `theme`, `update`, `wallpaper`, `keys`, `windows` | The scripts below, with the same arguments |
+| `tui` | Pick a terminal app and open it (`Alt+U`): yazi, lazygit, btop... the installed ones |
+| `reload [what]` | Restart what has no reload of its own: `shell`, `waybar`, `hypridle`, `swayosd`, `vicinae`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire). Hyprland and mako have theirs: `hyprctl reload`, `makoctl reload` |
+| `edit` | Pick a file of the repo and open it in the editor |
+| `status` | What changed in the repo and was not committed or pushed |
+| `link` | Link the repo into `$HOME` again (`install.sh links`), after adding or moving files |
+| `pull` | `git pull`, then `install.sh packages links` (and `vicinae` on the desktop) |
+| `install [step]...` | `install.sh` |
+| `test [what]` | `setup/test.sh` |
+
+Tab completes the commands, the themes and what `reload` knows. `dots reload
+shell` restarts the shell you are in: a script cannot, so the `dots` function
+of the shell does it when the script asks.
+
 ## install.sh
 
 ```bash
@@ -22,7 +50,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | `services` | Docker, and you in its group; on the desktop also NetworkManager, Bluetooth and COSMIC's login screen (when there is no other) |
 
 The machine is the desktop or WSL, found on its own (`$WSL_DISTRO_NAME`). Every
-step can run again. After a `git pull`: `./install.sh packages links vicinae`.
+step can run again. After a `git pull`: `dots pull` (or `./install.sh packages links vicinae`).
 
 ## setup/test.sh
 

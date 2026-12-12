@@ -72,7 +72,7 @@ bindkey '^X^R' pet-select
 # set aside and comes back; the leading space keeps the command out of history.
 # Alt-/ searches the docs, Alt-? opens their Shell page (keys, aliases...).
 typeset -gA _tool_keys=(tool-yazi ' y' tool-lazygit ' lazygit'
-    tool-docs ' docs' tool-help " docs '^Shell'")
+    tool-docs ' docs' tool-help " docs '^Shell'" tool-tui ' dots tui')
 _tool_key() { zle push-input; BUFFER=${_tool_keys[$WIDGET]}; zle accept-line; }
 for _key in ${(k)_tool_keys}; do zle -N $_key _tool_key; done
 unset _key
@@ -80,6 +80,22 @@ bindkey '^[e' tool-yazi
 bindkey '^[g' tool-lazygit
 bindkey '^[/' tool-docs
 bindkey '^[?' tool-help
+bindkey '^[u' tool-tui     # Alt-u: open a terminal app
+
+# dots: its commands, then the themes, the reloads or the install steps.
+_dots() {
+    local -a items
+    if (( CURRENT == 2 )); then
+        items=(${(f)"$(command dots --commands)"}); _describe command items
+    else
+        case $words[2] in
+            theme)   compadd -- ${(f)"$(theme -l)"} ;;
+            reload)  items=(${(f)"$(command dots --reloads)"}); _describe reload items ;;
+            install) compadd -- packages links theme vicinae shell services ;;
+        esac
+    fi
+}
+compdef _dots dots
 
 # --- Shared with bash -------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh(N); do

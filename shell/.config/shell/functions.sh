@@ -72,3 +72,12 @@ prev() {
 sudo-unlock() {
     sudo faillock --user "${1:-$USER}" --reset
 }
+
+# dots (~/.local/bin/dots) ends with code 10 after `dots reload shell`: a script
+# cannot restart the shell that runs it, this function does.
+dots() {
+    command dots "$@"
+    local code=$?
+    if [ "$code" = 10 ]; then reload; fi
+    return "$code"
+}
