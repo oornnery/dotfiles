@@ -24,6 +24,27 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 The machine is the desktop or WSL, found on its own (`$WSL_DISTRO_NAME`). Every
 step can run again. After a `git pull`: `./install.sh packages links vicinae`.
 
+## setup/test.sh
+
+The checks of the repo, to run after changing it. Your `$HOME` is never
+touched: the links go to a temporary folder, the installs into containers.
+
+```bash
+setup/test.sh                  # the quick checks, in seconds
+setup/test.sh wsl              # the bare Arch WSL image: arch-wsl.sh, then install.sh
+setup/test.sh desktop          # plain Arch, install.sh as on the PC (a few GB)
+setup/test.sh wsl links theme  # only these install.sh steps
+```
+
+The quick ones: shellcheck on the scripts, zsh reads its files, the scripts in
+`.local/bin` are executable, the TOML and JSON parse, the links in the docs
+lead somewhere, `install.sh links` works for the desktop and for WSL with no
+broken link, every theme fills every template, the Hyprland config loads with
+every key described and none bound twice (with `lua`, or Neovim's), and the
+Vicinae extension type-checks. The containers (podman or docker) run the real
+install and then check the packages, the links, that zsh and bash start without
+errors, `update` and the theme. Their logs: `~/.cache/dotfiles-test/`.
+
 ## update
 
 ```bash

@@ -1,0 +1,335 @@
+#!/usr/bin/env bash
+# Checks for this repo. Your $HOME is never touched: the links go to a
+# temporary folder, the installs into throwaway containers.
+#
+#   setup/test.sh                    the quick checks, in seconds
+#   setup/test.sh wsl [step]...      the bare Arch WSL image: setup/arch-wsl.sh,
+#                                    then install.sh (packages links theme)
+#   setup/test.sh desktop [step]...  plain Arch, install.sh as on the PC
+#                                    (packages links theme vicinae: a few GB)
+#   setup/test.sh all                the three
+#
+# The containers take the repo as it is now, uncommitted changes too, and need
+# podman or docker (CONTAINER=docker to choose). `shell` and `services` are not
+# tested there: no login, no systemd. Logs go to ~/.cache/dotfiles-test/.
+# Behind a proxy: export https_proxy, and TEST_CA=<its CA file> if it has one.
+
+# SC2016: the commands in '...' run in another shell, which expands them.
+# SC2317: the stand-ins in themes() run inside `theme`, through export -f.
+# shellcheck disable=SC2016,SC2317
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+cd "$repo"
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-test
+fails=0
+
+if [ -t 1 ]; then green=$'\e[32m' red=$'\e[31m' yellow=$'\e[33m' off=$'\e[0m'; else green='' red='' yellow='' off=''; fi
+
+# check <name> <command>...: ok, or FAIL with what the command printed. Under
+# `if` bash ignores set -e, so a check fails by its exit status alone: the
+# functions below chain with && or return.
+check() {
+    local name=$1 out
+    shift
+    if out=$("$@" 2>&1); then
+        echo "${green}ok${off}    $name"
+    else
+        echo "${red}FAIL${off}  $name"
+        printf '%s\n' "$out" | sed 's/^/    │ /'
+        fails=$((fails + 1))
+    fi
+}
+skip() { echo "${yellow}skip${off}  $*"; }
+has() { command -v "$1" >/dev/null; }
+is_wsl() { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; }
+
+# --- The quick checks -----------------------------------------------------------
+
+scripts() {
+    local f files=()
+    for f in */.local/bin/* install.sh setup/*.sh; do
+        case $(head -1 "$f") in '#!'*sh) files+=("$f") ;; esac
+    done
+    # SC1091: a sourced file only the machine has.
+    shellcheck -e SC1091 "${files[@]}" &&
+        shellcheck -e SC1091 -s bash shell/.config/shell/*.sh bash/.bash*
+}
+
+zsh_parses() {
+    local f
+    for f in zsh/.zsh* shell/.config/shell/*.sh; do zsh -n "$f" || return; done
+}
+
+executable() {
+    local f bad=0
+    for f in */.local/bin/*; do
+        [ -x "$f" ] || { echo "not executable: $f"; bad=1; }
+    done
+    return $bad
+}
+
+configs() {
+    # The skills in claude/ come from elsewhere.
+    local toml=() json=() bad=0
+    mapfile -t toml < <(git ls-files '*.toml' | grep -v '^claude/.claude/skills/')
+    mapfile -t json < <(git ls-files '*.json' | grep -v '^claude/.claude/skills/')
+    if ! has python3; then :
+    elif python3 - "${toml[@]}" <<'EOF'
+import sys, tomllib
+bad = 0
+for path in sys.argv[1:]:
+    try:
+        tomllib.load(open(path, "rb"))
+    except Exception as e:
+        print(f"{path}: {e}"); bad = 1
+sys.exit(bad)
+EOF
+    then :; else bad=1; fi
+    if has jq && ! jq empty "${json[@]}"; then bad=1; fi
+    return $bad
+}
+
+doc_links() {
+    # [text](path) outside `code`, to a file of the repo.
+    local md link bad=0
+    for md in *.md docs/*.md; do
+        while read -r link; do
+            link=${link%%#*}
+            [ -z "$link" ] || [ -e "$(dirname "$md")/$link" ] || { echo "$md: $link"; bad=1; }
+        done < <(sed 's/`[^`]*`//g' "$md" | grep -o '](\([^)]*\))' | sed 's/^](//; s/)$//' | grep -v '^[a-z]*:' || true)
+    done
+    return $bad
+}
+
+# A command with $HOME in a temporary folder, and none of the XDG folders, so
+# nothing reaches the real ones.
+in_home() {
+    local home=$1
+    shift
+    env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME \
+        -u WSL_DISTRO_NAME HOME="$home" "$@"
+}
+
+links() {  # <wsl|desktop> <home>
+    local profile=$1 home=$2 f broken
+    mkdir -p "$home"
+    if [ "$profile" = wsl ]; then
+        in_home "$home" env WSL_DISTRO_NAME=test ./install.sh links || return
+    else
+        in_home "$home" ./install.sh links || return
+    fi
+    broken=$(find "$home" -xtype l)
+    [ -z "$broken" ] || { echo "broken links:"; echo "$broken"; return 1; }
+    local want=(.zshrc .bashrc .gitconfig .config/helix/config.toml .local/bin/update)
+    local not=()
+    if [ "$profile" = wsl ]; then
+        want+=(.local/bin/browser); not=(.config/hypr .config/waybar)
+    else
+        want+=(.config/hypr/hyprland.lua .local/bin/wallpaper); not=(.local/bin/browser)
+    fi
+    for f in "${want[@]}"; do [ -L "$home/$f" ] || { echo "not linked: ~/$f"; return 1; }; done
+    for f in "${not[@]}"; do [ ! -e "$home/$f" ] || { echo "linked, but not for $profile: ~/$f"; return 1; }; done
+}
+
+themes() {  # <home>: every theme fills every template, nothing like {{ key }} left
+    local home=$1 name left
+    # Stand-ins for what would reach the apps running now (helix, Hyprland...).
+    pkill() { :; }
+    pgrep() { return 1; }
+    touch() { :; }
+    export -f pkill pgrep touch
+    for name in $(in_home "$home" "$home/.local/bin/theme" -l); do
+        in_home "$home" "$home/.local/bin/theme" "$name" >/dev/null || return
+        left=$(grep -l '{{' "$home/.local/state/theme/"* | sed 's|.*/||' | tr '\n' ' ')
+        [ -z "$left" ] || { echo "$name leaves a {{ key }} in $left"; return 1; }
+    done
+}
+
+hyprland() {  # <home>: the config loads, every key has a description, none twice
+    local home=$1 mock=$1/mock.lua
+    cat > "$mock" <<'EOF'
+-- A stand-in for Hyprland's `hl`: takes any call, records the binds.
+local binds, seen, problems = 0, {}, {}
+local function stub(path)
+  return setmetatable({}, {
+    __index = function(_, key) return stub(path .. "." .. key) end,
+    __call = function(_, ...)
+      local args = { ... }
+      if path == "hl.bind" then
+        local keys, opts = args[1], args[3]
+        binds = binds + 1
+        if seen[keys] then problems[#problems + 1] = "bound twice: " .. tostring(keys) end
+        seen[keys] = true
+        if type(opts) ~= "table" or not opts.description then
+          problems[#problems + 1] = "no description: " .. tostring(keys)
+        end
+      elseif path == "hl.on" and type(args[2]) == "function" then
+        args[2]()
+      elseif path == "hl.exec_cmd" and tostring(args[1]):find("hyprctl notify") then
+        problems[#problems + 1] = args[1]  -- how hyprland.lua shows a file that failed
+      end
+      return stub(path .. "()")
+    end,
+  })
+end
+hl = stub("hl")
+dofile(os.getenv("HOME") .. "/.config/hypr/hyprland.lua")
+for _, p in ipairs(problems) do print(p) end
+print(binds .. " binds")
+if #problems > 0 or binds == 0 then os.exit(1) end
+EOF
+    # Lua, or the LuaJIT inside Neovim.
+    if has lua; then in_home "$home" lua "$mock"; else in_home "$home" nvim --clean -l "$mock"; fi
+}
+
+extension() {
+    cd extensions/dotfiles && npx --no-install tsc --noEmit && npm run --silent lint
+}
+
+quick() {
+    if has shellcheck; then check "shell scripts (shellcheck)" scripts; else skip "shellcheck: not installed"; fi
+    if has zsh; then check "zsh reads the zsh and shell files" zsh_parses; else skip "zsh: not installed"; fi
+    check "scripts in .local/bin are executable" executable
+    check "TOML and JSON files parse" configs
+    check "links in the docs" doc_links
+
+    local tmp
+    tmp=$(mktemp -d)
+    # shellcheck disable=SC2064  # $tmp now
+    trap "rm -rf '$tmp'" EXIT
+    check "install.sh links, WSL" links wsl "$tmp/wsl"
+    if is_wsl; then
+        skip "the desktop links: this is WSL"
+    else
+        check "install.sh links, desktop" links desktop "$tmp/desktop"
+        check "every theme fills every template" themes "$tmp/desktop"
+        if has lua || has nvim; then
+            check "hyprland config loads, keys described, none twice" hyprland "$tmp/desktop"
+        else
+            skip "hyprland config: no lua or nvim"
+        fi
+    fi
+    if [ -d extensions/dotfiles/node_modules ]; then
+        check "Vicinae extension: types and manifest" extension
+    else
+        skip "Vicinae extension: no node_modules yet (./install.sh vicinae)"
+    fi
+}
+
+# --- The containers -------------------------------------------------------------
+
+wsl_image() {  # <engine> <image>: what `wsl --install archlinux` installs
+    local engine=$1 image=$2 file=$cache/archlinux.wsl before z=()
+    before=$(stat -c %Y "$file" 2>/dev/null || echo 0)
+    [ -e "$file" ] && z=(-z "$file")   # download only when the mirror has a newer one
+    echo "--> the Arch WSL image"
+    curl -fsSLR "${z[@]}" -o "$file" https://geo.mirror.pkgbuild.com/wsl/latest/archlinux.wsl
+    if [ "$(stat -c %Y "$file")" != "$before" ] || ! "$engine" image inspect "$image" >/dev/null 2>&1; then
+        "$engine" import "$file" "$image" >/dev/null
+    fi
+}
+
+container() {  # <wsl|desktop> [step]...
+    local profile=$1 engine image log args
+    shift
+    engine=${CONTAINER:-$(command -v podman || command -v docker || true)}
+    [ -n "$engine" ] || { skip "$profile: no podman or docker"; return; }
+    if [ "$profile" = desktop ] && is_wsl; then skip "desktop: inside WSL the container is WSL too"; return; fi
+    if [ $# = 0 ]; then
+        if [ "$profile" = wsl ]; then set -- packages links theme; else set -- packages links theme vicinae; fi
+    fi
+    mkdir -p "$cache"
+    log=$cache/$profile.log
+    if [ "$profile" = wsl ]; then
+        image=localhost/dotfiles-test:archwsl
+        wsl_image "$engine" "$image"
+    else
+        image=docker.io/library/archlinux:latest
+        "$engine" pull -q "$image" >/dev/null
+    fi
+    # On screen only this test's lines and install.sh's steps; the rest (pacman,
+    # makepkg, curl) in the log.
+    local shown='^(--> |ok |FAIL |skip |    │ )|^==> (packages|links|theme|vicinae|shell|services)$'
+    # --privileged: pacman downloads in a sandbox (Landlock, the alpm user) that
+    # a container refuses otherwise.
+    args=(run --rm -i --privileged -v "$repo:/repo:ro")
+    if [ -n "${https_proxy:-}" ]; then
+        args+=(--network host -e "https_proxy=$https_proxy" -e "HTTPS_PROXY=$https_proxy")
+    fi
+    if [ -n "${TEST_CA:-}" ]; then args+=(-v "$TEST_CA:/ca.crt:ro"); fi
+    echo "$profile: install.sh $*, the whole output in $log"
+    if "$engine" "${args[@]}" "$image" bash /repo/setup/test.sh --inside "$profile" "$@" 2>&1 |
+        tee "$log" | { grep --line-buffered -E "$shown" || true; }; then
+        echo "${green}ok${off}    $profile"
+    else
+        echo "${red}FAIL${off}  $profile, the end of $log:"
+        tail -15 "$log" | sed 's/^/    │ /'
+        fails=$((fails + 1))
+    fi
+}
+
+inside() {  # in the container, as root: <wsl|desktop> <step>...
+    local profile=$1 user=tester
+    shift
+    if [ -r /ca.crt ]; then
+        cp /ca.crt /etc/ca-certificates/trust-source/anchors/test.crt && update-ca-trust
+    fi
+    if [ "$profile" = wsl ]; then
+        export WSL_DISTRO_NAME=archlinux   # what WSL sets, and the scripts look for
+        echo "--> setup/arch-wsl.sh $user"
+        bash setup/arch-wsl.sh "$user"
+        check "arch-wsl.sh runs again" bash setup/arch-wsl.sh "$user"
+        check "wsl.conf: systemd and $user" grep -qx "default=$user" /etc/wsl.conf
+        check "locale" grep -qx LANG=en_US.UTF-8 /etc/locale.conf
+    else
+        echo "--> pacman: base-devel sudo git, user $user"
+        pacman -Syu --noconfirm --needed base-devel sudo git
+        useradd -m -G wheel -s /bin/bash "$user"
+    fi
+    # For the test only: sudo without the password, and the repo as it is in
+    # place of the clone.
+    echo "$user ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/99-test
+    chmod 440 /etc/sudoers.d/99-test
+    rm -rf "/home/$user/dotfiles"
+    cp -a /repo "/home/$user/dotfiles"
+    rm -rf "/home/$user/dotfiles/extensions/dotfiles/node_modules"
+    chown -R "$user:" "/home/$user/dotfiles"
+    as() {
+        sudo -u "$user" -i env WSL_DISTRO_NAME="${WSL_DISTRO_NAME:-}" TERM=xterm-256color \
+            https_proxy="${https_proxy:-}" HTTPS_PROXY="${https_proxy:-}" bash -c "$1"
+    }
+    echo "--> install.sh -y $*"
+    as "cd ~/dotfiles && ./install.sh -y $*" || { echo "FAIL  install.sh -y $*"; exit 1; }
+    chsh -s /usr/bin/zsh "$user" >/dev/null   # the shell step, without its password
+
+    local steps=" $* "
+    if [[ $steps = *" packages "* ]]; then
+        local lists="pacman.txt aur.txt"
+        [ "$profile" = wsl ] || lists="$lists desktop.txt"
+        check "every package in $lists is installed" \
+            as "cd ~/dotfiles/packages && pacman -T \$(sed 's/#.*//' $lists)"
+    fi
+    if [[ $steps = *" links "* ]]; then
+        check "links in place, none broken" as 'test -L ~/.zshrc && test -L ~/.local/bin/update && ! find ~ -xtype l | grep .'
+        # The first start installs the zsh plugins; the second must say nothing.
+        check "zsh starts without errors" as 'zsh -i -c exit >/dev/null 2>&1; err=$(zsh -i -c exit 2>&1 >/dev/null); [ -z "$err" ] || { echo "$err"; false; }'
+        check "bash starts without errors" as 'err=$(bash -i -c exit 2>&1 >/dev/null | grep -v "job control\|process group"); [ -z "$err" ] || { echo "$err"; false; }'
+        check "update finds the updates" as '$HOME/.local/bin/update refresh && $HOME/.local/bin/update list'
+    fi
+    if [[ $steps = *" theme "* ]]; then
+        check "theme" as 'test "$(cat ~/.local/state/theme/name)" = catppuccin && test -L ~/.config/helix/themes/current.toml'
+    fi
+    if [[ $steps = *" vicinae "* ]]; then
+        check "Vicinae extension built" as 'test -d ~/.local/share/vicinae/extensions/dotfiles'
+    fi
+}
+
+case ${1:-} in
+    '') quick ;;
+    wsl|desktop) container "$@" ;;
+    all) quick; container wsl; container desktop ;;
+    --inside) shift; inside "$@" ;;
+    -h|--help) sed -n '2,15p' "$0" | cut -c3-; exit ;;
+    *) echo "test.sh: what is '$1'? (see --help)" >&2; exit 2 ;;
+esac
+if [ "$fails" != 0 ]; then echo "${red}$fails failed${off}"; exit 1; fi

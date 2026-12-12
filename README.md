@@ -68,7 +68,7 @@ What is still to do: [TODO.md](TODO.md).
 Not linked: `packages/` (the pacman, AUR, desktop and Vicinae store lists),
 `docs/`, `extensions/` (the Vicinae extension, built by `install.sh`),
 `windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
-(what runs as root before `install.sh`: `arch-wsl.sh`).
+(`arch-wsl.sh`, run as root before `install.sh`, and `test.sh`, the checks).
 
 `.stowrc` links file by file (`--no-folding`): the folders in `$HOME` stay real,
 so what the apps write next to their config never lands in the repo.
