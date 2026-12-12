@@ -30,6 +30,11 @@ if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/lazygit.yml" ]; then
     export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,${XDG_STATE_HOME:-$HOME/.local/state}/theme/lazygit.yml"
 fi
 
+# Zellij: its config.kdl with the corners `theme shape` chose (theme writes the copy)
+if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/zellij-config.kdl" ]; then
+    export ZELLIJ_CONFIG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/theme/zellij-config.kdl"
+fi
+
 # Per-folder environments (.envrc)
 _has direnv && eval "$(direnv hook "$_sh")"
 

@@ -36,7 +36,7 @@ same two.
 
 ## What changes
 
-At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, mako, swayosd,
+At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, swaync, swayosd,
 hyprlock, Vicinae and COSMIC (see below). Zellij on its next session. The
 wallpaper too, when `~/Pictures/Wallpapers/<theme>/` exists: one of its files,
 at random.
@@ -66,9 +66,15 @@ theme look            # what is in use
 ```
 
 The shape goes everywhere that has corners: the bar and its menus, the window
-borders (Hyprland), the notifications (mako), the volume pop-up (swayosd), the
-lock screen; and in the terminal the boxes of fzf, the floats of Neovim and
-lazygit's panels (those are round or square: soft is round there). The font
+borders (Hyprland), the notifications and their center (swaync), the volume
+pop-up (swayosd), the lock screen; and in the terminal the boxes of fzf, the
+floats of Neovim, lazygit's panels and Zellij's panes (those are round or
+square: soft is round there). Zellij has no include, so `theme` writes a copy
+of its `config.kdl` with the corners at the end
+(`~/.local/state/theme/zellij-config.kdl`) and the shell points Zellij at it
+(`ZELLIJ_CONFIG_FILE`); a Zellij already open redraws with them. After
+editing `config.kdl`, run `theme` (or `dots pull`) for Zellij to see the
+change. The font
 goes to the bar, the notifications, the pop-up, the lock screen, Alacritty and
 COSMIC's monospace font: the bar takes its "Propo" kind, the terminal the plain
 one, so `theme font` lists only the Nerd Fonts installed with both.

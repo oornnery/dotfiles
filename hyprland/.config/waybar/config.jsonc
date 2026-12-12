@@ -161,7 +161,7 @@
       "custom/clipboard",
       "custom/pomodoro",
       "custom/updates",
-      "custom/dnd",
+      "custom/notifications",
       "idle_inhibitor"
     ]
   },
@@ -226,21 +226,29 @@
     "on-click": "bar update"
   },
 
-  // The bell: click for the menu (do not disturb, bring back, dismiss all);
-  // right click turns do not disturb on or off. Crossed out while it is on.
-  "custom/dnd": {
-    "exec": "dnd status",
+  // The bell: swaync tells it the count and do not disturb. Click: the
+  // notification center (Super+Ctrl+,); right click: do not disturb on/off;
+  // middle click: dismiss all. A dot on it while there are some, crossed out
+  // while do not disturb is on.
+  "custom/notifications": {
+    "exec": "swaync-client --subscribe-waybar",
     "return-type": "json",
-    "interval": 30,
-    "signal": 9,
-    "on-click-right": "dnd",
-    "menu": "on-click",
-    "menu-file": "~/.config/waybar/menus/notifications.xml",
-    "menu-actions": {
-      "dnd": "dnd",
-      "restore": "makoctl restore",
-      "dismiss": "makoctl dismiss --all"
-    }
+    "restart-interval": 2,
+    "format": "{icon}",
+    "format-icons": {
+      "none": "󰂚",
+      "notification": "󱅫",
+      "dnd-none": "󰂛",
+      "dnd-notification": "󰂛",
+      "inhibited-none": "󰂚",
+      "inhibited-notification": "󱅫",
+      "dnd-inhibited-none": "󰂛",
+      "dnd-inhibited-notification": "󰂛"
+    },
+    "tooltip-format": "Notifications: {text}\nClick: the center · right click: do not disturb · middle click: dismiss all",
+    "on-click": "swaync-client --toggle-panel --skip-wait",
+    "on-click-right": "swaync-client --toggle-dnd --skip-wait",
+    "on-click-middle": "swaync-client --close-all --skip-wait"
   },
 
   // Full cup: the screen does not lock or turn off (hypridle waits).

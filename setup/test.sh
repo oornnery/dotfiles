@@ -190,9 +190,24 @@ EOF
     if has lua; then in_home "$home" lua "$mock"; else in_home "$home" nvim --clean -l "$mock"; fi
 }
 
-mako_config() {  # mako takes include only before the first [section]; after one it refuses the file and does not start
-    awk 'FNR == 1 { s = 0 } /^\[/ { s = 1 } s && /^include=/ { print FILENAME ":" FNR ": include after a [section]"; bad = 1 }
-         END { exit bad }' hyprland/.config/mako/config themes/.config/themes/templates/mako.ini.tpl
+swaync_commands() {  # swaync splits a command at the spaces of "quoted text", even inside '...'
+    python3 - <<'PY'
+import json, re, sys
+bad = 0
+def walk(node):
+    global bad
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in ("command", "update-command") and re.search(r'"[^"]* [^"]*"', value):
+                print(f'swaync config.json: {value}\n  no "text with spaces" in a command: swaync cuts it there')
+                bad = 1
+            walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            walk(value)
+walk(json.load(open("hyprland/.config/swaync/config.json")))
+sys.exit(bad)
+PY
 }
 
 waybar_menus() {  # every "menu-actions" key of the bar is an item of its menu file
@@ -236,8 +251,12 @@ quick() {
     if has zsh; then check "zsh reads the zsh and shell files" zsh_parses; else skip "zsh: not installed"; fi
     check "scripts in .local/bin are executable" executable
     check "TOML and JSON files parse" configs
-    check "mako config: include before any [section]" mako_config
-    if has python3; then check "waybar menus: every action has its item" waybar_menus; else skip "waybar menus: no python3"; fi
+    if has python3; then
+        check "waybar menus: every action has its item" waybar_menus
+        check "swaync buttons: no quoted text with spaces" swaync_commands
+    else
+        skip "waybar menus and swaync buttons: no python3"
+    fi
     check "links in the docs" doc_links
 
     local tmp

@@ -3,7 +3,7 @@
 
 # Hyprland, and what the hyprland package of the repo uses
 hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
-hyprlock hypridle hyprsunset hyprpicker waybar mako libnotify swayosd
+hyprlock hypridle hyprsunset hyprpicker waybar swaync libnotify swayosd
 grim slurp satty playerctl brightnessctl wireplumber
 networkmanager bluez bluetui wiremix   # Wi-Fi (nmtui), Bluetooth and audio TUIs
 power-profiles-daemon calcurse         # power profiles and the calendar of the bar

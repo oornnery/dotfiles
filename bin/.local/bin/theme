@@ -11,7 +11,8 @@
 #   theme -l        list the themes
 #
 # And the look, the same for every theme (no value: pick one):
-#   theme shape [round|soft|square]   the corners: bar, windows, menus, notifications
+#   theme shape [round|soft|square]   the corners: bar, windows, menus, notifications,
+#                                     the boxes of fzf, Zellij, Neovim, lazygit
 #   theme font [<name>]               the font: bar, notifications, lock screen,
 #                                     terminal (a Nerd Font: FiraCode, JetBrainsMono...)
 #   theme icons [full|compact|text]   the bar: icons and numbers, icons alone, words
@@ -121,7 +122,7 @@ palette() {  # the terminal takes the colors of a theme now, as Alacritty's temp
 
 case ${1:-} in
     -l|--list) list; exit ;;
-    -h|--help) sed -n '2,24p' "$0" | cut -c3-; exit ;;
+    -h|--help) sed -n '2,25p' "$0" | cut -c3-; exit ;;
     --swatches) swatches "$2"; exit ;;
     --palette) palette "$2"; exit ;;
     '') if [ -t 0 ]; then
@@ -199,13 +200,15 @@ esac
 if [ "$radius" = 0 ]; then corners=sharp border=single; else corners=rounded border=rounded; fi
 font=$(look font FiraCode)
 bar_icons=$(look icons full)
+# swaync wants the background as "r, g, b", to add its own transparency.
+background_rgb=$(printf '%d, %d, %d' "0x${bg:1:2}" "0x${bg:3:2}" "0x${bg:5:2}")
 
 # One sed rule per `key = "value"` line: {{ key }} -> value, and {{ key_strip }}
 # -> value without the '#'. The look comes first and the defaults after the
 # theme: the first rule for a {{ key }} replaces it.
 rules=$(
     { printf '%s\n' "radius = \"$radius\"" "radius_small = \"$radius_small\"" "font = \"$font\"" \
-          "corners = \"$corners\"" "border = \"$border\""
+          "corners = \"$corners\"" "border = \"$border\"" "background_rgb = \"$background_rgb\""
       cat "$colors"; printf '%s\n' "name = \"$name\"" 'helix = "base16_terminal"' 'nvim = ""' \
         "orange = \"$orange\"" "brown = \"$brown\"" "cosmic_palette = \"$palette\"" \
         "icons = \"$icons\"" "$neutrals"; } |
@@ -228,6 +231,15 @@ echo "$name" > "$out/$mode"   # the last dark or light one, for `theme toggle`
 link() { mkdir -p "${2%/*}"; ln -sfn "$out/$1" "$2"; }
 link helix.toml "$HOME/.config/helix/themes/current.toml"
 link zellij.kdl "$HOME/.config/zellij/themes/current.kdl"
+# Zellij reads one config file and has no include: the shell points it at a
+# copy of config.kdl with the corners of the look at the end (tools.sh). It
+# sees the copy change and redraws.
+if [ -r "$HOME/.config/zellij/config.kdl" ]; then
+    if [ "$radius" = 0 ]; then rounded=false; else rounded=true; fi
+    { cat "$HOME/.config/zellij/config.kdl"
+      printf '\n// Added by theme (theme shape).\nui {\n    pane_frames {\n        rounded_corners %s\n    }\n}\n' "$rounded"
+    } > "$out/zellij-config.kdl"
+fi
 # The desktop ones only where there is a desktop (not on WSL).
 if [ -d "$HOME/.config/waybar" ]; then
     link waybar.css "$HOME/.config/waybar/theme.css"
@@ -235,6 +247,7 @@ if [ -d "$HOME/.config/waybar" ]; then
     ln -sfn "icons/$bar_icons.jsonc" "$HOME/.config/waybar/icons.jsonc"
 fi
 if [ -d "$HOME/.config/swayosd" ]; then link swayosd.css "$HOME/.config/swayosd/theme.css"; fi
+if [ -d "$HOME/.config/swaync" ]; then link swaync.css "$HOME/.config/swaync/theme.css"; fi
 if command -v vicinae >/dev/null; then
     link vicinae.toml "${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes/current.toml"
 fi
@@ -265,14 +278,14 @@ if command -v gsettings >/dev/null; then
     gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
     gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
 fi
-# The desktop. Hyprland and mako read the theme file through an include;
-# Vicinae sees its theme file change by itself.
+# The desktop. Hyprland reads the theme file through an include; Vicinae
+# sees its theme file change by itself.
 if pgrep -x Hyprland >/dev/null; then
     hyprctl reload >/dev/null || true
     pkill -USR2 -x waybar || true     # waybar reloads its config and style
     # swayosd reads its style when it starts.
     if pgrep -x swayosd-server >/dev/null && command -v dots >/dev/null; then dots reload swayosd || true; fi
-    makoctl reload 2>/dev/null || true
+    swaync-client --reload-css --skip-wait >/dev/null 2>&1 || true   # the notifications
     # A wallpaper of this theme, when there is a folder for it and the theme
     # changed (`dots pull` fills the same one in again: the wallpaper stays).
     walls=${WALLPAPERS:-$HOME/Pictures/Wallpapers}/$name

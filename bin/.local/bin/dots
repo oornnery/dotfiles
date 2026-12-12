@@ -23,7 +23,7 @@ commands() {
         theme     'switch the colors of everything' \
         update    'pending updates, then upgrade what you pick' \
         tui       'open a terminal app (Alt+U)' \
-        reload    'load a part again: hypr, waybar, mako, shell... (all: every one)' \
+        reload    'load a part again: hypr, waybar, swaync, shell... (all: every one)' \
         edit      'open a file of the repo in the editor' \
         status    'changes in the repo not committed or not pushed' \
         link      'link the repo again (stow), after adding or moving files' \
@@ -64,7 +64,7 @@ reloads() {
         printf '%s\t%s\n' \
             hypr      'Hyprland: keys, rules, monitors, look' \
             waybar    'the bar: its config and style' \
-            mako      'the notifications' \
+            swaync    'the notifications and their center' \
             hypridle  'the idle times: lock, screen off, suspend' \
             swayosd   'the volume and brightness pop-up' \
             vicinae   'the launcher' \
@@ -90,13 +90,20 @@ restart() {  # restart <command>...: stop it, then start it as Hyprland does
 }
 
 # What `dots reload all` and `dots pull` load again.
-desktop_parts=(hypr waybar mako swayosd hypridle)
+desktop_parts=(hypr waybar swaync swayosd hypridle)
 
 reload() {
     case $1 in
         hypr)      hyprctl reload >/dev/null ;;
         waybar)    pkill -USR2 -x waybar || restart waybar ;;
-        mako)      makoctl reload 2>/dev/null || restart mako ;;
+        swaync)    # mako, the one before it, holds the notifications until it stops
+                   if pkill -x mako; then sleep 0.5; fi
+                   if pgrep -x swaync >/dev/null; then
+                       swaync-client --reload-config --skip-wait >/dev/null
+                       swaync-client --reload-css --skip-wait >/dev/null
+                   else
+                       restart swaync
+                   fi ;;
         hypridle)  restart hypridle ;;
         swayosd)   restart swayosd-server ;;
         vicinae)   restart vicinae server ;;
@@ -178,7 +185,8 @@ case $cmd in
         ./install.sh "${steps[@]}"
         # New or changed templates: the theme in use, filled in again.
         state=${XDG_STATE_HOME:-$HOME/.local/state}/theme/name
-        if changed themes bin/.local/bin/theme && [ -r "$state" ]; then theme "$(cat "$state")"; fi
+        # Zellij's config too: theme copies it, with the corners.
+        if changed themes zellij bin/.local/bin/theme && [ -r "$state" ]; then theme "$(cat "$state")"; fi
         if desktop && pgrep -x Hyprland >/dev/null; then
             for what in "${desktop_parts[@]}"; do reload "$what"; done
         fi

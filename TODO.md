@@ -19,5 +19,5 @@ Left out when the repo started over; bring back only if missed:
 - `windows`: install winget packages by group (core, dev, game...).
 - Automount: a service that mounts Windows drives plugged in after WSL started.
 - Screen recording and OCR in the desktop (wf-recorder, tesseract).
-- Do not disturb for mako, power profiles, a game mode for Hyprland.
+- A game mode for Hyprland.
 - The Windows Terminal colors following `theme`.

@@ -6,7 +6,7 @@ local function start(command) hl.exec_cmd("uwsm-app -- " .. command) end
 
 hl.on("hyprland.start", function()
   start("waybar")                                -- the bar
-  start("mako")                                  -- notifications
+  start("swaync")                                -- notifications and their center
   start("hypridle")                              -- lock and screen off when idle
   start("swayosd-server")                        -- volume and brightness on screen
   hl.exec_cmd("systemctl --user start hyprpolkitagent.service")   -- password prompts

@@ -1,0 +1,12 @@
+/* ~/.config/swaync/style.css: the notifications and the notification center.
+ * swaync reads this file instead of its own, so its own comes first; the
+ * colors, the font and the corners come after it, from `theme`.
+ * After a change: `dots reload swaync` (or `swaync-client -rs`). */
+@import url("file:///etc/xdg/swaync/style.css");
+@import url("theme.css");
+
+/* The quick toggles at the top of the center: big enough to hit. */
+.widget-buttons-grid flowboxchild > button {
+  min-height: 36px;
+  font-size: 1.2rem;
+}

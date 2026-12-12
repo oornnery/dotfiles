@@ -55,7 +55,7 @@ What is still to do: [TODO.md](TODO.md).
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,mako,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `dnd`, `workspace`, `pomodoro`, `power-profile`, `bar` |
+| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `pomodoro`, `power-profile`, `bar` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
 | `bin` | `~/.local/bin/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp` |

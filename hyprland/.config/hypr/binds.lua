@@ -103,10 +103,10 @@ bind("SUPER + N", "Night light on/off", "sh -c 'pkill -x hyprsunset || hyprsunse
 bind("SUPER + SHIFT + R", "Reload Hyprland", "hyprctl reload")
 
 -- Notifications -----------------------------------------------------------------
-bind("SUPER + comma", "Dismiss notification", "makoctl dismiss")
-bind("SUPER + SHIFT + comma", "Dismiss all notifications", "makoctl dismiss --all")
-bind("SUPER + CTRL + comma", "Bring back the last notification", "makoctl restore")
-bind("SUPER + ALT + comma", "Do not disturb on/off", "dnd")
+bind("SUPER + comma", "Dismiss notification", "swaync-client --close-latest --skip-wait")
+bind("SUPER + SHIFT + comma", "Dismiss all notifications", "swaync-client --close-all --skip-wait")
+bind("SUPER + CTRL + comma", "Notification center", "swaync-client --toggle-panel --skip-wait")
+bind("SUPER + ALT + comma", "Do not disturb on/off", "swaync-client --toggle-dnd --skip-wait")
 
 -- Volume, brightness and media, shown by swayosd (also on the lock screen) ------
 local locked = { locked = true, repeating = true }

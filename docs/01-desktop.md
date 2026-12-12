@@ -1,6 +1,6 @@
 # Desktop
 
-Hyprland, with Vicinae as the launcher, waybar at the top and mako for
+Hyprland, with Vicinae as the launcher, waybar at the top and swaync for
 notifications. The config is in `hyprland/.config/hypr/`, one file per topic.
 `Super+/` lists every key live, `Super+F1` opens these docs.
 
@@ -177,22 +177,29 @@ Hyprland use these.
 | ---- | ---- |
 | `Super+,` | Dismiss the newest |
 | `Super+Shift+,` | Dismiss all |
-| `Super+Ctrl+,` | Bring back the last one |
-| `Super+Alt+,` | Do not disturb on/off (`dnd`) |
+| `Super+Ctrl+,` | The notification center: open or close |
+| `Super+Alt+,` | Do not disturb on/off |
 
-A left click on a notification runs its action, a right click dismisses it.
-The bell on the bar opens a menu: do not disturb, bring back the last one,
-dismiss all.
-While do not disturb is on, the bell on the bar is crossed out and the
-notifications wait unseen: `Super+Ctrl+,` brings them back one by one. The
-config is `~/.config/mako/config`.
+swaync shows them at the top right and keeps them in the notification center
+until you dismiss them. The center (`Super+Ctrl+,`, or a click on the bell in
+the bar) has, from the top: quick toggles (Wi-Fi, Bluetooth, microphone, night
+light, a screenshot, lock), the volume, the player when one plays, then the
+notifications with "Clear all" and the do not disturb switch. A click on a
+notification runs its action; its × dismisses it. `Esc` closes the center.
+
+The bell shows a dot while there are notifications and is crossed out while do
+not disturb is on (they go to the center, unseen). Right click on it: do not
+disturb; middle click: dismiss all. `swaync-client` does all of it from a
+terminal (`swaync-client --help`). The config is `~/.config/swaync/config.json`
+(the widgets and the toggles) and `style.css`; the colors, the font and the
+corners come from `theme`.
 
 ## The bar
 
 waybar, at the top. On the left the apps, the workspaces and the player; in the
 middle the clock; on the right the tray (the apps running in the background,
 closed behind the arrow: hovering opens it), the tools (screenshot, clipboard,
-focus timer, updates, do not disturb, keep the screen on), CPU · memory,
+focus timer, updates, notifications, keep the screen on), CPU · memory,
 network · Bluetooth, volume · brightness, the keyboard layout, power profile ·
 battery, and the power button. What has nothing to show hides (no player, no
 updates, no backlight on a desktop). Hovering shows details.
@@ -208,7 +215,7 @@ thing (waybar cannot tell Alt+click apart):
 | Clipboard | history, emoji, pick a color, empty it | the history (`Super+V`) |
 | Timer | start/pause, focus 25 or 50 minutes, a break, skip, stop | start, pause, go on |
 | Updates | (a click updates; hover lists them) | |
-| Bell | do not disturb, bring back the last, dismiss all | do not disturb on/off |
+| Bell | (a click opens the notification center; middle click dismisses all) | do not disturb on/off |
 | Cup | (a click keeps the screen on: no lock, no screen off) | |
 | CPU, memory | processes, disk usage, force close a window | btop |
 | Network | Wi-Fi on/off, connect, copy the IP, settings | nmtui |

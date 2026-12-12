@@ -13,7 +13,7 @@ the script that does the work, so each script still works on its own.
 dots                  # the menu: pick what to do
 dots theme nord       # = theme nord
 dots pull             # after a change in the repo: pull it and apply it all
-dots reload waybar    # load one part again (hypr, mako, shell... or all)
+dots reload waybar    # load one part again (hypr, swaync, shell... or all)
 dots help             # the commands
 ```
 
@@ -21,7 +21,7 @@ dots help             # the commands
 | ------- | ---- |
 | `docs`, `theme`, `update`, `wallpaper`, `keys`, `windows` | The scripts below, with the same arguments |
 | `tui` | Pick a terminal app and open it (`Alt+U`): yazi, lazygit, btop... the installed ones |
-| `reload [what]` | Load a part again: `hypr`, `waybar`, `mako`, `swayosd`, `hypridle`, `shell`, `vicinae`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire), or `all` (the desktop ones and the shell) |
+| `reload [what]` | Load a part again: `hypr`, `waybar`, `swaync`, `swayosd`, `hypridle`, `shell`, `vicinae`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire), or `all` (the desktop ones and the shell) |
 | `edit` | Pick a file of the repo and open it in the editor |
 | `status` | What changed in the repo and was not committed or pushed |
 | `link` | Link the repo into `$HOME` again (`install.sh links`), after adding or moving files |
@@ -186,16 +186,6 @@ goes with it: `theme nord` takes a wallpaper from there.
 
 Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
 notification. `Super+Space` and a right click on the layout in the bar run it.
-
-## dnd
-
-```bash
-dnd           # do not disturb on <-> off
-dnd status    # the bell for the bar (JSON)
-```
-
-While it is on, mako keeps the notifications without showing them.
-`Super+Alt+,` and a right click on the bell in the bar run it.
 
 ## claude-mcp
 

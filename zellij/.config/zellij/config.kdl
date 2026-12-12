@@ -1,6 +1,10 @@
 // Zellij with its own keys and modes; the bar at the bottom shows them.
 // Added on top: Alt e (yazi) and Alt g (lazygit) as floating panes.
 // The theme "current" is written by `theme` (~/.config/zellij/themes/).
+// The corners come from `theme shape`: Zellij has no include, so `theme`
+// copies this file to ~/.local/state/theme/zellij-config.kdl with them at the
+// end, and the shell points Zellij there (ZELLIJ_CONFIG_FILE). After a change
+// here, run `theme` (or `dots pull`) for Zellij to see it.
 theme "current"
 simplified_ui true          // no arrow glyphs in the bars
 show_startup_tips false
