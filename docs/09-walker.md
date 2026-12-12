@@ -43,7 +43,7 @@ dmenu.
 use. In Walker it is a menu with an icon per line (`menus/dots.lua`): theme,
 wallpaper, docs, keys, reload, Wi-Fi and power open their own list in the same
 window; update, edit, status... open in a floating terminal. `Super+Ctrl+T` is
-the theme menu (`menus/theme.lua`): every choice with its picture, see
+the theme menu (`menus/theme*.lua`): a list per part, a picture of each choice, see
 [Themes](05-themes.md). The pickers left with no terminal (`dots tui`,
 `update`'s list...) are Walker's dmenu (`ui/walker.sh`): text only, as dmenu
 has no icons or preview.
@@ -98,7 +98,7 @@ The repo's menus, with their keys:
 | snippets | the pet snippets, the command under each | copy | `Ctrl+Enter` type it in the window (wtype), `Ctrl+E` edit |
 | wallpapers | `~/Pictures/Wallpapers` and its folders, a picture beside each and a large one on the right | set it (`wallpaper`) | `Ctrl+R` random from its folder, `Ctrl+O` open the folder, `Ctrl+Shift+C` copy the path |
 | power | lock, suspend, log out, reboot, reboot to the firmware, power off | that | |
-| theme | dark/light, night light, wallpaper, then each theme, icon set, shape, font, labels, background, with its picture | switch to it | |
+| theme | colors, dark/light, night light, wallpaper, icons, interface; each list opens its own (`theme-colors`, `theme-shape`...), a picture beside each choice | open it, or switch to it | `Esc` back |
 | dots | the system: the `dots` commands, Wi-Fi, power | open its list, or run it | |
 | reload | the parts `dots reload` loads again | reload it | |
 | wifi | the networks nearby, the signal as the icon; on/off, scan again, nmtui | join it, or leave the one in use | |

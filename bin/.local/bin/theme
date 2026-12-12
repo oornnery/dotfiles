@@ -70,45 +70,65 @@ interface_menu() {
     for key in $(option_keys interface); do printf '%s\t%s: %s\n' "$key" "$(look_get "$key")" "$(option_what "$key")"; done
 }
 
-entries() {  # Walker's theme menu (elephant's menus/theme.lua) reads these, one per line:
-    # text<TAB>what<TAB>icon<TAB>picture<TAB>command (menu:<name>: that menu)<TAB>1 if in use
-    # They are kept in ~/.local/state/theme/menu.tsv, made again after each change.
-    local current mode other key value shown cmd names values in_use
+entries() {  # Walker's theme menus (elephant's menus/theme*.lua) read these, one per line:
+    # menu<TAB>text<TAB>what<TAB>icon<TAB>picture<TAB>command<TAB>1 if in use
+    # menu: theme (the first screen), theme-interface or theme-<key>; command: what
+    # Enter runs, or menu:<name> to open that one. As `theme` with no value: colors,
+    # dark/light, night light, wallpaper, icons, interface (shape, font, labels,
+    # background). Kept in ~/.local/state/theme/menu.tsv, made again after each change.
+    local current mode other key value names summary=''
     current=$(theme_current)
     mode=$(theme_mode "$current")
     if [ "$mode" = light ]; then other=dark; else other=light; fi
-    mapfile -t names < <(theme_list)
-    make_previews colors "${names[@]}"
     png() {  # png <picture>: the same with .png (a link), which Walker's preview needs; empty if none
         [ -s "$1" ] || return 0
         ln -sfn "${1##*/}" "$1.png"
         echo "$1.png"
     }
-    line() {  # line <text> <what> <icon, if no picture> <picture> <command> <in use?>
+    item() {  # item <menu> <text> <what> <icon> <picture> <command>: a line that opens or runs something
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t\n' "$1" "$2" "$3" "$4" "$(png "$5")" "$6"
+    }
+    choice() {  # choice <menu> <text> <what> <picture> <command> <in use?>: its picture is its icon
         local pic
         pic=$(png "$4")
-        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "${pic:-$3}" "$pic" "$5" "$6"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${pic:-preferences-desktop-theme-global}" "$pic" "$5" "$6"
     }
-    printf '%s\t%s\t%s\t%s\t%s\t\n' \
-        'Dark ↔ light' "$mode now · Enter: $other, $(theme_last "$other")" weather-clear-night \
-            "$(png "$THEME_PREVIEWS/colors/$(theme_last "$other")")" 'theme toggle' \
-        'Night light' "$(nightlight status 2>/dev/null || echo off) · 4500 K, Super+N" cs-nightlight '' nightlight \
-        'Wallpaper' 'a picture of each' preferences-desktop-wallpaper '' menu:wallpapers
-    for value in "${names[@]}"; do
-        line "$value" "Colors · $(theme_mode "$value")" preferences-desktop-color \
-            "$THEME_PREVIEWS/colors/$value" "theme $value" "$([ "$value" = "$current" ] && echo 1)"
-    done
-    for key in $(option_keys top) $(option_keys interface); do
-        shown=$key cmd="theme interface $key"
+    options() {  # options <menu the key is in> <key>: its line there, and its own menu of choices
+        local key=$2 shown=$2 cmd="theme interface $2" icon in_use values
         if [ "$key" = icons ]; then shown=icons-$mode cmd='theme icons'; fi
+        case $key in
+            icons) icon=preferences-desktop-icons ;;
+            font) icon=preferences-desktop-font ;;
+            labels) icon=preferences-desktop-display ;;
+            background) icon=preferences-desktop ;;
+            *) icon=preferences-desktop-theme-global ;;
+        esac
         mapfile -t values < <(option_choices "$key")
         make_previews "$shown" "${values[@]}"
         in_use=$(look_get "$key")
+        item "$1" "${key^}" "$in_use: $(option_what "$key")" "$icon" "$THEME_PREVIEWS/$shown/$in_use" "menu:theme-$key"
         for value in "${values[@]}"; do
-            line "$value" "${key^}" preferences-desktop-theme-global "$THEME_PREVIEWS/$shown/$value" \
-                "$cmd $value" "$([ "$value" = "$in_use" ] && echo 1)"
+            choice "theme-$key" "$value" "${key^}" "$THEME_PREVIEWS/$shown/$value" "$cmd $value" \
+                "$([ "$value" = "$in_use" ] && echo 1)"
         done
+    }
+    mapfile -t names < <(theme_list)
+    make_previews colors "${names[@]}"
+    item theme Colors "$current ($mode)" preferences-desktop-color "$THEME_PREVIEWS/colors/$current" menu:theme-colors
+    item theme 'Dark ↔ light' "$mode now · Enter: $other, $(theme_last "$other")" weather-clear-night \
+        "$THEME_PREVIEWS/colors/$(theme_last "$other")" 'theme toggle'
+    item theme 'Night light' "$(nightlight status 2>/dev/null || echo off) · 4500 K, Super+N" cs-nightlight '' nightlight
+    item theme Wallpaper 'a picture of each' preferences-desktop-wallpaper '' menu:wallpapers
+    for value in "${names[@]}"; do
+        choice theme-colors "$value" "$(theme_mode "$value")" "$THEME_PREVIEWS/colors/$value" "theme $value" \
+            "$([ "$value" = "$current" ] && echo 1)"
     done
+    for key in $(option_keys top); do options theme "$key"; done
+    for key in $(option_keys interface); do
+        options theme-interface "$key"
+        summary+="$key $(look_get "$key") · "
+    done
+    item theme Interface "${summary% · }" preferences-desktop-theme '' menu:theme-interface
 }
 
 words() {  # what can follow <words> on the command line, for the completion

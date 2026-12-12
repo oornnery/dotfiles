@@ -77,12 +77,13 @@ each choice beside the list: Vicinae shows the image, fzf draws it with chafa.
 `theme` makes them when a picker opens, in `~/.local/state/theme/previews/`
 (those of the icons take a few seconds the first time, then are kept).
 
-With Walker as the launcher, `Super+Ctrl+T` is one list of all of it instead:
-dark/light, the night light, the wallpaper, then every theme, icon set, shape,
-font, labels and background, each with an icon, its picture beside it and the
-one in use marked; type to filter ("shape", "light", "nord"). `theme` writes
-that list to `~/.local/state/theme/menu.tsv` after each change
-(`theme --entries`), and elephant's `menus/theme.lua` reads it.
+With Walker as the launcher, `Super+Ctrl+T` is the same menu as Walker's own,
+with an icon on each line: colors, dark/light, the night light, the wallpaper,
+icons, interface. Colors, icons and each part of interface open their list in
+the same window, each choice with its picture beside it and the one in use
+marked; Esc goes back. `theme` writes the lines to
+`~/.local/state/theme/menu.tsv` after each change (`theme --entries`), and
+elephant's `menus/theme*.lua` read them (through `elephant/theme-menu.lua`).
 
 ```bash
 theme icons Pop                    # the icons of apps and files (GTK, COSMIC): auto (the
