@@ -28,6 +28,11 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="firmware">
+        <property name="label">󰍛  Reboot into the firmware (BIOS/UEFI)</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkMenuItem" id="poweroff">
         <property name="label">󰐥  Power off</property>
       </object>

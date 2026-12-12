@@ -15,6 +15,11 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="snippets">
+        <property name="label">󰧭  Snippets (pet)</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkMenuItem" id="color">
         <property name="label">󰈊  Pick a color (copies it)</property>
       </object>

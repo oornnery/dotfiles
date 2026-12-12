@@ -25,6 +25,16 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="area-later">
+        <property name="label">󰔛  An area in 5 seconds</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="later10">
+        <property name="label">󰔛  The screen in 10 seconds</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkSeparatorMenuItem" id="separator1"/>
     </child>
     <child>

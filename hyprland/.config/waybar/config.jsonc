@@ -8,9 +8,8 @@
 // the notifications, the power button. Hovering shows details. What has nothing to show
 // hides (no player, no updates, no backlight on a desktop).
 //
-// Clicks: a click does the block's main thing (opens its app, or its quick
-// action), a right click opens its menu with the rest (waybar cannot tell
-// Alt+click apart). The menus are waybar's own:
+// Clicks: a click opens the block's menu, a right click its app or its quick
+// action (waybar cannot tell Alt+click apart). The menus are waybar's own:
 // each is a file in menus/, and "menu-actions" here says what each item runs
 // (through sh -c). What takes more than one command is in `bar`
 // (~/.local/bin/bar). Apps start through uwsm-app (`bar tui` does too), so they
@@ -54,9 +53,9 @@
 
   "custom/launcher": {
     "format": "󰣇",
-    "tooltip-format": "Click: apps (Super+R) · right click: the menu",
-    "on-click": "vicinae toggle",
-    "menu": "on-click-right",
+    "tooltip-format": "Click: the menu · right click: apps (Super+R)",
+    "on-click-right": "vicinae toggle",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/launcher.xml",
     "menu-actions": {
       "apps": "vicinae toggle",
@@ -74,7 +73,9 @@
       "keys": "bar tui keys",
       "docs": "vicinae 'vicinae://launch/@oornnery/dotfiles/docs'",
       "snippets": "vicinae 'vicinae://launch/@oornnery/dotfiles/snippets'",
-      "update": "bar update"
+      "update": "bar update",
+      "settings": "uwsm-app -- cosmic-settings",
+      "reload": "dots reload hypr waybar swaync"
     }
   },
 
@@ -118,22 +119,24 @@
 
   // The clock, to the second (`bar clock`: waybar's own clock loses its hover
   // now and then). Hover: the month and today's appointments. Scroll: other
-  // months; middle click: this one. Click: calcurse. Right click: the menu
-  // (calendar, agenda, to-dos).
+  // months; middle click: this one. Click: the menu (calendar, agenda,
+  // to-dos). Right click: calcurse.
   "custom/clock": {
     "exec": "bar clock",
     "return-type": "json",
     "on-scroll-up": "bar clock prev",
     "on-scroll-down": "bar clock next",
     "on-click-middle": "bar clock now",
-    "on-click": "bar tui calcurse",
-    "menu": "on-click-right",
+    "on-click-right": "bar tui calcurse",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/clock.xml",
     "menu-actions": {
       "calendar": "bar tui calcurse",
       "agenda": "bar agenda",
       "todo": "bar todo",
       "copy-date": "date '+%Y-%m-%d' | tr -d '\\n' | wl-copy",
+      "copy-time": "date '+%H:%M' | tr -d '\\n' | wl-copy",
+      "copy-now": "date '+%Y-%m-%d %H:%M' | tr -d '\\n' | wl-copy",
       "settings": "uwsm-app -- cosmic-settings date-time"
     }
   },
@@ -164,52 +167,57 @@
     ]
   },
 
-  // Click: an area. Right click: an area, a window, the screen (now or in 5
-  // seconds), the folder. Each opens in satty to mark it up (`screenshot`).
+  // Click: an area, a window, the screen (now or in 5 seconds), the folder.
+  // Right click: an area. Each opens in satty to mark it up (`screenshot`).
   "custom/screenshot": {
     "format": "󰹑",
-    "tooltip-format": "Screenshot (Print)\nClick: an area · right click: the menu",
-    "on-click": "screenshot",
-    "menu": "on-click-right",
+    "tooltip-format": "Screenshot (Print)\nClick: the menu · right click: an area",
+    "on-click-right": "screenshot",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/screenshot.xml",
     "menu-actions": {
       "area": "screenshot",
       "window": "screenshot window",
       "screen": "screenshot screen",
       "later": "screenshot screen 5",
+      "area-later": "screenshot area 5",
+      "later10": "screenshot screen 10",
       "folder": "uwsm-app -- alacritty -e yazi ~/Pictures/Screenshots"
     }
   },
 
-  // Click: the history (Super+V). Right click: the history, emoji, a color
-  // from the screen, empty it.
+  // Click: the history, emoji, a color from the screen, empty it.
+  // Right click: the history (Super+V).
   "custom/clipboard": {
     "format": "󰨸",
-    "tooltip-format": "Clipboard (Super+V)\nClick: the history · right click: the menu",
-    "on-click": "vicinae 'vicinae://launch/clipboard/history'",
-    "menu": "on-click-right",
+    "tooltip-format": "Clipboard (Super+V)\nClick: the menu · right click: the history",
+    "on-click-right": "vicinae 'vicinae://launch/clipboard/history'",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/clipboard.xml",
     "menu-actions": {
       "history": "vicinae 'vicinae://launch/clipboard/history'",
       "emoji": "vicinae 'vicinae://launch/core/search-emojis'",
+      "snippets": "vicinae 'vicinae://launch/@oornnery/dotfiles/snippets'",
       "color": "hyprpicker --autocopy",
       "clear": "bar clear"
     }
   },
 
   // The focus timer (`pomodoro`): 25 minutes of focus, 5 of break, counted
-  // down here. Click: start, pause, go on. Right click: the menu.
+  // down here. Click: the menu. Right click: start, pause, go on.
   "custom/pomodoro": {
     "exec": "pomodoro watch",
     "return-type": "json",
-    "on-click": "pomodoro",
-    "menu": "on-click-right",
+    "on-click-right": "pomodoro",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/pomodoro.xml",
     "menu-actions": {
       "toggle": "pomodoro",
       "focus": "pomodoro start",
       "focus-long": "pomodoro start 50",
+      "focus-short": "pomodoro start 15",
       "break": "pomodoro break",
+      "break-long": "pomodoro break 15",
       "skip": "pomodoro skip",
       "stop": "pomodoro stop"
     }
@@ -237,18 +245,21 @@
     "modules": ["cpu", "memory"]
   },
 
-  // Click: btop. Right click: processes, disk usage, force close a window.
+  // Click: processes, disk usage, force close a window. Right click: btop.
   "cpu": {
     "interval": 5,
     "states": { "warning": 70, "critical": 90 },
     "tooltip-format": "CPU {usage}% · load {load}",
-    "on-click": "bar tui btop",
-    "menu": "on-click-right",
+    "on-click-right": "bar tui btop",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/monitor.xml",
     "menu-actions": {
       "processes": "bar tui btop",
       "disk": "bar tui ncdu ~",
-      "kill": "hyprctl kill"
+      "kill": "hyprctl kill",
+      "info": "bar info",
+      "docker": "bar tui lazydocker",
+      "log": "bar tui journalctl -b -p err -e"
     }
   },
 
@@ -256,13 +267,16 @@
     "interval": 10,
     "states": { "warning": 75, "critical": 90 },
     "tooltip-format": "Memory: {used:0.1f} of {total:0.1f} GiB",
-    "on-click": "bar tui btop",
-    "menu": "on-click-right",
+    "on-click-right": "bar tui btop",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/monitor.xml",
     "menu-actions": {
       "processes": "bar tui btop",
       "disk": "bar tui ncdu ~",
-      "kill": "hyprctl kill"
+      "kill": "hyprctl kill",
+      "info": "bar info",
+      "docker": "bar tui lazydocker",
+      "log": "bar tui journalctl -b -p err -e"
     }
   },
 
@@ -271,30 +285,32 @@
     "modules": ["network", "bluetooth"]
   },
 
-  // Click: nmtui. Right click: Wi-Fi on/off, connect, copy the IP, settings.
+  // Click: Wi-Fi on/off, connect, copy the IP, settings. Right click: nmtui.
   "network": {
     "interval": 5,
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname}\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
     "tooltip-format-disconnected": "Disconnected",
-    "on-click": "bar tui nmtui",
-    "menu": "on-click-right",
+    "on-click-right": "bar tui nmtui",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/network.xml",
     "menu-actions": {
       "wifi": "bar wifi",
+      "airplane": "bar airplane",
       "connect": "bar tui nmtui connect",
+      "edit": "bar tui nmtui edit",
       "ip": "bar ip",
       "settings": "uwsm-app -- cosmic-settings network"
     }
   },
 
-  // Click: bluetui. Right click: Bluetooth on/off, devices, settings.
+  // Click: Bluetooth on/off, devices, settings. Right click: bluetui.
   "bluetooth": {
     "tooltip-format": "Bluetooth: {status}",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
-    "on-click": "bar tui bluetui",
-    "menu": "on-click-right",
+    "on-click-right": "bar tui bluetui",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/bluetooth.xml",
     "menu-actions": {
       "power": "bar bluetooth",
@@ -321,34 +337,40 @@
   "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
   "backlight/slider": { "min": 5, "max": 100, "orientation": "horizontal" },
 
-  // Click: wiremix. Right click: mute, mute the microphone, devices, settings.
+  // Click: mute, mute the microphone, devices, settings. Right click: wiremix.
   // Scroll changes the volume. The microphone shows only when it is muted.
   "pulseaudio": {
     "tooltip-format": "{desc}: {volume}%",
     "scroll-step": 5,
-    "on-click": "bar tui wiremix",
-    "menu": "on-click-right",
+    "on-click-right": "bar tui wiremix",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/volume.xml",
     "menu-actions": {
       "mute": "swayosd-client --output-volume mute-toggle",
       "mic": "swayosd-client --input-volume mute-toggle",
+      "v25": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 25%",
+      "v50": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 50%",
+      "v75": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 75%",
+      "v100": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 100%",
       "mixer": "bar tui wiremix",
-      "settings": "uwsm-app -- cosmic-settings sound"
+      "settings": "uwsm-app -- cosmic-settings sound",
+      "restart": "dots reload audio"
     }
   },
 
-  // Only on screens with a backlight (laptops). Scroll changes it; click: the
-  // night light on/off; right click: a few levels, the night light, settings.
+  // Only on screens with a backlight (laptops). Scroll changes it; click: a
+  // few levels, the night light, settings. Right click: display settings.
   "backlight": {
     "tooltip-format": "Brightness: {percent}%",
     "on-scroll-up": "swayosd-client --brightness raise",
     "on-scroll-down": "swayosd-client --brightness lower",
-    "on-click": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
-    "menu": "on-click-right",
+    "on-click-right": "uwsm-app -- cosmic-settings displays",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/brightness.xml",
     "menu-actions": {
       "b25": "brightnessctl set 25%",
       "b50": "brightnessctl set 50%",
+      "b75": "brightnessctl set 75%",
       "b100": "brightnessctl set 100%",
       "night-light": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
       "settings": "uwsm-app -- cosmic-settings displays"
@@ -360,11 +382,11 @@
     "modules": ["hyprland/language"]
   },
 
-  // Click switches (like Super+Space). Right click: switch, keyboard settings.
+  // Click: switch, keyboard settings. Right click switches (like Super+Space).
   "hyprland/language": {
-    "tooltip-format": "{long}\nClick (or Super+Space) switches · right click: the menu",
-    "on-click": "keyboard-layout",
-    "menu": "on-click-right",
+    "tooltip-format": "{long}\nRight click (or Super+Space) switches",
+    "on-click-right": "keyboard-layout",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/language.xml",
     "menu-actions": {
       "switch": "keyboard-layout",
@@ -387,18 +409,19 @@
     "on-click": "power-profile"
   },
 
-  // Click: COSMIC's power page. Right click: the power profiles and the settings.
+  // Click: the power profiles and the settings. Right click: COSMIC's power page.
   "battery": {
     "interval": 10,
     "states": { "warning": 25, "critical": 10 },
     "tooltip-format": "{capacity}% · {timeTo}\n{power:.1f} W · health {health}%",
-    "on-click": "uwsm-app -- cosmic-settings power",
-    "menu": "on-click-right",
+    "on-click-right": "uwsm-app -- cosmic-settings power",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/battery.xml",
     "menu-actions": {
       "power-saver": "power-profile power-saver",
       "balanced": "power-profile balanced",
       "performance": "power-profile performance",
+      "details": "bar battery",
       "settings": "uwsm-app -- cosmic-settings power"
     }
   },
@@ -428,18 +451,19 @@
     "on-click-middle": "swaync-client --close-all --skip-wait"
   },
 
-  // Click: lock now. Right click: lock, suspend, log out, reboot, power off.
+  // Click: lock, suspend, log out, reboot, power off. Right click: lock now.
   "custom/power": {
     "format": "󰐥",
     "tooltip": false,
-    "on-click": "loginctl lock-session",
-    "menu": "on-click-right",
+    "on-click-right": "loginctl lock-session",
+    "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/power.xml",
     "menu-actions": {
       "lock": "loginctl lock-session",
       "suspend": "systemctl suspend",
       "logout": "uwsm stop",
       "reboot": "systemctl reboot",
+      "firmware": "systemctl reboot --firmware-setup",
       "poweroff": "systemctl poweroff"
     }
   }

@@ -15,7 +15,7 @@ theme -l            # list them
 ```
 
 `theme` alone (also `dots theme`, `Super+Ctrl+T` in Vicinae, and the bar's
-menu: a right click on the Arch logo → Theme) is one menu for all of it, each
+menu: a click on the Arch logo → Theme) is one menu for all of it, each
 line with the one in use:
 
 ```text

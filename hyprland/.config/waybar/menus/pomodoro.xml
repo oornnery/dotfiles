@@ -20,8 +20,18 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="focus-short">
+        <property name="label">󰔟  Focus 15 minutes</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkMenuItem" id="break">
         <property name="label">󰶟  A break now</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="break-long">
+        <property name="label">󰒲  A long break, 15 minutes</property>
       </object>
     </child>
     <child>

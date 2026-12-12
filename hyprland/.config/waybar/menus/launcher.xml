@@ -94,5 +94,18 @@
         <property name="label">󰚰  Update</property>
       </object>
     </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator4"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="settings">
+        <property name="label">󰒓  Settings</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="reload">
+        <property name="label">󰑓  Reload the desktop: Hyprland, bar, notifications</property>
+      </object>
+    </child>
   </object>
 </interface>

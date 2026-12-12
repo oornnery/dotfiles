@@ -6,8 +6,11 @@
 #   bar tui <app> [args]   a terminal app in a floating window (btop, nmtui...)
 #   bar update             `update` in a floating window, then the bar's count
 #   bar wifi               Wi-Fi on <-> off
+#   bar airplane           airplane mode: every radio off <-> on
 #   bar bluetooth          Bluetooth on <-> off
 #   bar ip                 copy the IP address
+#   bar battery            the charge, the health and the power drawn now
+#   bar info               fastfetch in a floating window
 #   bar agenda             the next 7 days of the calendar (calcurse)
 #   bar todo               the to-dos of the calendar
 #   bar player <button>    prev, toggle or next: one JSON line for waybar each
@@ -108,7 +111,7 @@ hover() {  # hover <months from now>: what hovering the clock shows
             pango "${today:-Nothing in the calendar today}"
             echo
         fi
-        echo "<span alpha='60%'>Scroll: other months · right click: the menu</span>"
+        echo "<span alpha='60%'>Scroll: other months · click: the menu</span>"
     else
         echo "<span alpha='60%'>Middle click: back to this month</span>"
     fi
@@ -149,6 +152,31 @@ case ${1:-} in
             rfkill unblock bluetooth 2>/dev/null || true   # when it was switched off by rfkill
             bluetoothctl power on >/dev/null && notify bluetooth '󰂯  Bluetooth on'
         fi ;;
+    airplane)
+        # Every radio NetworkManager has (Wi-Fi, mobile) and Bluetooth, together.
+        if [ "$(nmcli radio wifi)" = enabled ]; then
+            nmcli radio all off
+            bluetoothctl power off >/dev/null 2>&1 || true
+            notify network '󰀝  Airplane mode on' 'Wi-Fi, mobile and Bluetooth off'
+        else
+            nmcli radio all on && notify network '󰀞  Airplane mode off' 'Bluetooth stays off: the bar turns it on'
+        fi ;;
+    battery)
+        bat=$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' | head -n 1)
+        [ -n "$bat" ] || { notify battery '󰂑  No battery here'; exit 0; }
+        read -r capacity < "$bat/capacity"
+        read -r status < "$bat/status"
+        full=$(cat "$bat/energy_full" 2>/dev/null || cat "$bat/charge_full" 2>/dev/null || echo 0)
+        design=$(cat "$bat/energy_full_design" 2>/dev/null || cat "$bat/charge_full_design" 2>/dev/null || echo 0)
+        power=$(cat "$bat/power_now" 2>/dev/null || echo 0)
+        details=''
+        if [ "$design" -gt 0 ]; then details="Health $((full * 100 / design))% of new"; fi
+        if [ "$power" -gt 0 ]; then
+            details+="${details:+ · }$(awk -v p="$power" 'BEGIN { printf "%.1f W now", p / 1000000 }')"
+        fi
+        notify battery "󰁹  $capacity% · $status" "$details" ;;
+    info)
+        float sh -c 'fastfetch; printf "\nEnter closes "; read -r _' ;;
     ip)
         ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
         if [ -z "$ip" ]; then notify ip '󰤮  No network'; exit 0; fi
@@ -190,6 +218,6 @@ case ${1:-} in
         esac ;;
     clear)
         wl-copy --clear && notify clipboard '󰃢  Clipboard empty' 'The history keeps what was in it' ;;
-    -h|--help|'') sed -n '2,20p' "$0" | cut -c3- ;;
+    -h|--help|'') awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | cut -c3- ;;
     *) echo "bar: unknown action '$1' (bar --help lists them)" >&2; exit 1 ;;
 esac

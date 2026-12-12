@@ -34,7 +34,7 @@ tooltip label {
   padding: 2px 4px;
 }
 
-/* The menus (a right click on a block) */
+/* The menus (a click on a block) */
 menu {
   background: @background;
   border: 1px solid @accent;

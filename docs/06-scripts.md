@@ -161,7 +161,10 @@ What the bar's buttons and menus run when it is more than one command:
 | `bar tui <app>` | A terminal app in a floating window (btop, nmtui, bluetui...) |
 | `bar update` | `update` in a floating window, then the bar's count again |
 | `bar wifi`, `bar bluetooth` | Turn them on or off, with a notification |
+| `bar airplane` | Airplane mode: every radio and Bluetooth off, or the radios on again |
 | `bar ip` | Copy the IP address |
+| `bar battery` | The charge, the health and the power drawn now, in a notification |
+| `bar info` | fastfetch in a floating window |
 | `bar agenda`, `bar todo` | The next 7 days, or the to-dos, of calcurse in a notification |
 | `bar clear` | Empty the clipboard |
 | `bar player <button>` | The player's buttons (`prev`, `toggle`, `next`) |
@@ -186,7 +189,7 @@ goes with it: `theme nord` takes a wallpaper from there.
 ## keyboard-layout
 
 Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
-notification. `Super+Space` and a click on the layout in the bar run it.
+notification. `Super+Space` and a right click on the layout in the bar run it.
 
 ## claude-mcp
 

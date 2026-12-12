@@ -28,6 +28,16 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="copy-time">
+        <property name="label">󰅐  Copy the time</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="copy-now">
+        <property name="label">󰃰  Copy the date and time</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkMenuItem" id="settings">
         <property name="label">󰒓  Date and time settings</property>
       </object>

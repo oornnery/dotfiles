@@ -15,6 +15,11 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="b75">
+        <property name="label">󰃠  75%</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkMenuItem" id="b100">
         <property name="label">󰃠  100%</property>
       </object>

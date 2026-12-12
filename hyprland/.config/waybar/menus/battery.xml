@@ -20,6 +20,11 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="details">
+        <property name="label">󰂄  Battery details</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkSeparatorMenuItem" id="separator1"/>
     </child>
     <child>

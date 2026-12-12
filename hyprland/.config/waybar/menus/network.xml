@@ -10,8 +10,18 @@
       </object>
     </child>
     <child>
+      <object class="GtkMenuItem" id="airplane">
+        <property name="label">󰀝  Airplane mode on/off</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkMenuItem" id="connect">
         <property name="label">󰤨  Connect to a network</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="edit">
+        <property name="label">󰛳  Edit the connections</property>
       </object>
     </child>
     <child>
