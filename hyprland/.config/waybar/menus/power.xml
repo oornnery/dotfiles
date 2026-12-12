@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The menu of the power button on the bar (config.jsonc: custom/power).
-     Each item id is a key of "menu-actions" there, which says what it runs. -->
+<!-- The menu of the power button (custom/power) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
 <interface>
   <object class="GtkMenu" id="menu">
     <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->

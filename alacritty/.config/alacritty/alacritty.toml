@@ -1,4 +1,5 @@
-# Alacritty. The colors are an import written by `theme`.
+# Alacritty. The colors and the font are an import written by `theme`
+# (`theme font` changes the font).
 [general]
 import = ["~/.local/state/theme/alacritty.toml"]
 live_config_reload = true
@@ -8,7 +9,6 @@ TERM = "xterm-256color"
 
 [font]
 size = 11
-normal = { family = "FiraCode Nerd Font", style = "Regular" }
 
 [window]
 padding = { x = 12, y = 10 }

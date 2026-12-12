@@ -1,0 +1,195 @@
+#!/usr/bin/env bash
+# bar: what the menus and buttons of the bar run (waybar's config.jsonc and
+# menus/), when it is more than one command. Each says what it did in a
+# notification.
+#
+#   bar tui <app> [args]   a terminal app in a floating window (btop, nmtui...)
+#   bar update             `update` in a floating window, then the bar's count
+#   bar wifi               Wi-Fi on <-> off
+#   bar bluetooth          Bluetooth on <-> off
+#   bar ip                 copy the IP address
+#   bar agenda             the next 7 days of the calendar (calcurse)
+#   bar todo               the to-dos of the calendar
+#   bar player <button>    prev, toggle or next: one JSON line for waybar each
+#                          time the player changes, empty when none is open
+#   bar clock              the clock: one JSON line each second, the month
+#                          and today's appointments on hover
+#   bar clock prev|next|now   the month the hover shows (scroll, middle click)
+#   bar clear              empty the clipboard
+set -euo pipefail
+export LC_NUMERIC=C   # EPOCHREALTIME and `read -t` with a dot, in any language
+
+notify() {  # notify <kind> <title> [body]: one notification per kind, replaced
+    local id_file=${XDG_RUNTIME_DIR:-/tmp}/bar-$1.id id
+    id=$(cat "$id_file" 2>/dev/null || true)
+    notify-send --print-id ${id:+--replace-id="$id"} --expire-time=3000 \
+        --app-name=Bar "$2" "${3:-}" > "$id_file"
+}
+
+# Through uwsm-app, as the keys do: the app keeps running when waybar restarts.
+float() { exec uwsm-app -- alacritty --class TUI.float -e "$@"; }
+
+# --- The clock ------------------------------------------------------------------
+# Its own module, not waybar's clock: the hover of that one stops showing now
+# and then (it hands the same label to every tooltip it opens).
+
+month_file=${XDG_RUNTIME_DIR:-/tmp}/bar-clock.month
+
+json() {  # a JSON string: backslashes, quotes and new lines escaped
+    local s=${1//\\/\\\\}
+    s=${s//\"/\\\"}
+    printf '%s' "${s//$'\n'/\\n}"
+}
+
+pango() {  # text that Pango markup shows as it is
+    local s=${1//&/\&amp;}
+    s=${s//</\&lt;}
+    printf '%s' "${s//>/\&gt;}"
+}
+
+month() {  # month <months from now>: that month, a line per week, in Pango markup
+    local first title wd start col days=28 today=0 d x i day monday week line pad
+    # Noon of the 1st of that month: whole days later is still the right day
+    # when the clocks change.
+    first=$(( $(date -d "$(printf '%(%Y-%m-01)T' -1) $(printf '%+d' "$1") month" +%s) + 43200 ))
+    printf -v title '%(%B %Y)T' "$first"
+    title=${title^}
+    printf -v wd '%(%u)T' "$first"                       # 1 Monday ... 7 Sunday
+    for d in 29 30 31; do
+        printf -v x '%(%d)T' $((first + (d - 1) * 86400))
+        if [ "$x" = "$d" ]; then days=$d; fi
+    done
+    printf -v x '%(%Y%m)T' "$first"
+    printf -v d '%(%Y%m)T' -1
+    if [ "$x" = "$d" ]; then printf -v today '%(%d)T' -1; today=$((10#$today)); fi
+    # Weeks start on Monday or Sunday, as the language does.
+    if [ "$(locale first_weekday 2>/dev/null)" = 2 ]; then start=1; else start=7; fi
+    col=$(( (wd - start + 7) % 7 ))                     # the column of the 1st
+
+    printf -v pad '%*s' $(( (30 - ${#title}) / 2 )) ''   # 30: the week and 7 days of 4
+    echo "$pad<b>$title</b>"
+    line='  '   # under the week numbers
+    for i in 0 1 2 3 4 5 6; do   # the days of the week (1 January 2024 was a Monday)
+        printf -v x '%(%a)T' $((1704110400 + ((start - 1 + i) % 7) * 86400))
+        x=${x:0:3}
+        printf -v pad '%*s' $((4 - ${#x})) ''
+        line+="$pad$x"
+    done
+    echo "<b>$line</b>"
+    day=$((1 - col))
+    while [ "$day" -le "$days" ]; do
+        monday=$((day + (start == 7 ? 1 : 0)))
+        printf -v week '%(%V)T' $((first + (monday - 1) * 86400))
+        line="<span alpha='50%'>$week</span>"
+        for i in 0 1 2 3 4 5 6; do
+            if [ "$day" -lt 1 ] || [ "$day" -gt "$days" ]; then
+                line+='    '
+            elif [ "$day" = "$today" ]; then
+                printf -v pad '%*s' $((4 - ${#day})) ''
+                line+="$pad<b><u>$day</u></b>"
+            else
+                printf -v x '%4d' "$day"
+                line+=$x
+            fi
+            day=$((day + 1))
+        done
+        echo "$line"
+    done
+}
+
+hover() {  # hover <months from now>: what hovering the clock shows
+    echo "<tt>$(month "$1")</tt>"
+    echo
+    if [ "$1" = 0 ]; then
+        printf '<b>%(%A, %d %B %Y)T</b>\n' -1
+        if command -v calcurse >/dev/null; then
+            local today
+            today=$(calcurse -a 2>/dev/null | sed '1d; s/^\t/    /; /^$/d' | head -n 8 || true)
+            pango "${today:-Nothing in the calendar today}"
+            echo
+        fi
+        echo "<span alpha='60%'>Scroll: other months · click: the menu</span>"
+    else
+        echo "<span alpha='60%'>Middle click: back to this month</span>"
+    fi
+}
+
+clock() {  # one JSON line each second for waybar
+    local pause wait offset key shown='' tip
+    exec {pause}<> <(:)   # a pipe nothing writes to: `read -t` on it waits without a process
+    while :; do
+        offset=0
+        if [ -r "$month_file" ]; then read -r offset < "$month_file" || offset=0; fi
+        # The hover is made again each minute (the appointments) and for another month.
+        printf -v key '%(%F %H:%M)T %s' -1 "$offset"
+        if [ "$key" != "$shown" ]; then tip=$(json "$(hover "$offset")"); shown=$key; fi
+        printf '{"text": "%(%a %d %b  %H:%M:%S)T", "tooltip": "%s"}\n' -1 "$tip"
+        # Wait for the next second to begin.
+        printf -v wait '0.%06d' $((999999 - 10#${EPOCHREALTIME#*[.,]}))
+        read -rt "$wait" -u "$pause" || true
+    done
+}
+
+case ${1:-} in
+    tui)
+        shift
+        float "$@" ;;
+    update)
+        float sh -c 'update; pkill -RTMIN+8 -x waybar; printf "\nEnter closes "; read -r _' ;;
+    wifi)
+        if [ "$(nmcli radio wifi)" = enabled ]; then
+            nmcli radio wifi off && notify wifi '󰖪  Wi-Fi off'
+        else
+            nmcli radio wifi on && notify wifi '󰖩  Wi-Fi on' 'It joins a known network by itself'
+        fi ;;
+    bluetooth)
+        if bluetoothctl show | grep -q 'Powered: yes'; then
+            bluetoothctl power off >/dev/null && notify bluetooth '󰂲  Bluetooth off'
+        else
+            rfkill unblock bluetooth 2>/dev/null || true   # when it was switched off by rfkill
+            bluetoothctl power on >/dev/null && notify bluetooth '󰂯  Bluetooth on'
+        fi ;;
+    ip)
+        ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+        if [ -z "$ip" ]; then notify ip '󰤮  No network'; exit 0; fi
+        printf '%s' "$ip" | wl-copy
+        notify ip '󰆏  IP address copied' "$ip" ;;
+    agenda)
+        notify agenda '󰃭  The next 7 days' "$(calcurse -d 7 2>/dev/null | sed 's/^\t/    /' || true)" ;;
+    todo)
+        notify todo '󰄬  To-dos' "$(calcurse -t 2>/dev/null || true)" ;;
+    player)
+        # --follow prints the status again at each change, and an empty line
+        # when the last player closes (then the buttons hide).
+        button=${2:-toggle}
+        playerctl --follow status 2>/dev/null | while IFS= read -r status; do
+            if [ -z "$status" ]; then echo '{"text": ""}'; continue; fi
+            case $button in
+                prev) echo '{"text": "󰒮", "tooltip": "Previous"}' ;;
+                next) echo '{"text": "󰒭", "tooltip": "Next"}' ;;
+                *) if [ "$status" = Playing ]; then
+                       echo '{"text": "󰏤", "class": "playing", "tooltip": "Pause"}'
+                   else
+                       echo '{"text": "󰐊", "class": "paused", "tooltip": "Play"}'
+                   fi ;;
+            esac
+        done ;;
+    clock)
+        case ${2:-} in
+            '') clock ;;
+            prev|next|now)
+                offset=0
+                if [ -r "$month_file" ]; then read -r offset < "$month_file" || offset=0; fi
+                case $2 in
+                    prev) offset=$((offset - 1)) ;;
+                    next) offset=$((offset + 1)) ;;
+                    now) offset=0 ;;
+                esac
+                echo "$offset" > "$month_file" ;;
+            *) echo "bar clock: prev, next or now" >&2; exit 1 ;;
+        esac ;;
+    clear)
+        wl-copy --clear && notify clipboard '󰃢  Clipboard empty' 'The history keeps what was in it' ;;
+    -h|--help|'') sed -n '2,20p' "$0" | cut -c3- ;;
+    *) echo "bar: unknown action '$1' (bar --help lists them)" >&2; exit 1 ;;
+esac

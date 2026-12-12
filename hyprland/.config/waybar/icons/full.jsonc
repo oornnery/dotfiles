@@ -1,0 +1,55 @@
+// The bar's icons, "full": an icon and the number.
+// `theme icons full|compact|text` picks a set: ~/.config/waybar/icons.jsonc
+// links to it, and config.jsonc includes that. The sets name the same modules;
+// the buttons drawn by scripts (player, timer, bell...) keep their icons.
+{
+  "mpris": {
+    "format": "󰝚 {dynamic}",
+    "format-paused": "󰝚 {dynamic}"
+  },
+  "custom/updates": {
+    "format": "󰚰 {}"
+  },
+  "cpu": {
+    "format": "󰻠 {usage}%"
+  },
+  "memory": {
+    "format": "󰍛 {percentage}%"
+  },
+  "network": {
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤮",
+    "format-disabled": "󰤮"
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-off": "󰂲",
+    "format-connected": "󰂱"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%{format_source}",
+    "format-muted": "󰝟{format_source}",
+    "format-source": "",
+    "format-source-muted": "  󰍭",
+    "format-icons": {
+      "headphone": "󰋋",
+      "default": ["󰕿", "󰖀", "󰕾"]
+    }
+  },
+  "backlight": {
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"]
+  },
+  "hyprland/language": {
+    "format": "󰌌 {short}"
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+  }
+}

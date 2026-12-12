@@ -82,5 +82,5 @@
     frosted_maximized_apps: false,
     icon_theme: "{{ icons }}",
     font: (family: "Noto Sans"),
-    mono_font: (family: "FiraCode Nerd Font"),
+    mono_font: (family: "{{ font }} Nerd Font"),
 )

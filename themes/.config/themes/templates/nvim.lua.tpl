@@ -5,6 +5,7 @@ return {
   name = "{{ name }}",
   colorscheme = "{{ nvim }}",
   background = "{{ mode }}",
+  border = "{{ border }}",   -- the floats: rounded or single (theme shape)
   palette = {
     base00 = "{{ background }}",
     base01 = "{{ lighter_background }}",

@@ -1,18 +1,37 @@
 #!/usr/bin/env bash
-# screenshot [screen]: pick an area (or take the screen) and open it in satty to
-# mark it up. In satty, Enter copies it and Ctrl-S saves it to ~/Pictures/Screenshots.
-# Print and Shift+Print in Hyprland.
+# screenshot [area|window|screen] [seconds]: a picture of an area you drag (the
+# default), a window you click or the whole screen, opened in satty to mark it
+# up. In satty, Enter copies it and Ctrl-S saves it to ~/Pictures/Screenshots.
+# With seconds it waits that long first (to open a menu, say).
+# Print, Shift+Print, and the bar's screenshot button.
 set -euo pipefail
 
 dir=${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots
 mkdir -p "$dir"
+what=${1:-area}
 
-if [ "${1:-}" = screen ]; then
-    grim -
-else
-    area=$(slurp) || exit 0   # Esc cancels
-    grim -g "$area" -
-fi | satty --filename - \
+if [ -n "${2:-}" ]; then
+    notify-send --expire-time=1500 --app-name=Screenshot "󰹑  Screenshot in $2 seconds"
+    sleep "$2"
+elif [ "$what" = screen ]; then
+    sleep 0.3   # the bar's menu closes first
+fi
+
+case $what in
+    area) where=$(slurp) || exit 0 ;;   # Esc cancels
+    window)
+        # The windows on the screens, for slurp: a click picks one.
+        shown=$(hyprctl -j monitors | jq -c '[.[].activeWorkspace.id]')
+        where=$(hyprctl -j clients | jq -r --argjson shown "$shown" '.[]
+            | select(.workspace.id as $id | $shown | index($id))
+            | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp -r) || exit 0 ;;
+    screen) where='' ;;
+    *) echo "screenshot: area, window or screen" >&2; exit 1 ;;
+esac
+
+args=()
+if [ -n "$where" ]; then args=(-g "$where"); fi
+grim "${args[@]}" - | satty --filename - \
     --output-filename "$dir/$(date +%Y-%m-%d_%H-%M-%S).png" \
     --copy-command wl-copy \
     --early-exit

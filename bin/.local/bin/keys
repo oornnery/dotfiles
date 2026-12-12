@@ -46,6 +46,6 @@ tables() {  # Shell<TAB>Ctrl+R<TAB>Search the history: the rows of every table w
 { hyprland; [ ! -d "$docs" ] || tables; } |
 awk -F'\t' '{ printf "\033[2m%-20.20s\033[0m \033[33m%-22s\033[0m %s\t%s\n", $1, $2, $3, $2 }' |
 fzf --ansi --delimiter '\t' --with-nth 1 --query "$*" --no-sort \
-    --style full --border none --height 100% --layout reverse \
+    --border none --height 100% --layout reverse \
     --input-label ' Keys ' --list-label ' Every key ' --header 'Enter copies the keys' |
 cut -f2 | { read -r k || exit 0; if command -v wl-copy >/dev/null; then printf '%s' "$k" | wl-copy; fi; echo "$k"; }

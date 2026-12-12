@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the Arch logo (custom/launcher) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="apps">
+        <property name="label">󰀻  Apps</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="terminal">
+        <property name="label">󰆍  Terminal</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="files">
+        <property name="label">󰉋  Files</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="browser">
+        <property name="label">󰖟  Browser</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="clipboard">
+        <property name="label">󰨸  Clipboard</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="emoji">
+        <property name="label">󰇲  Emoji</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="screenshot">
+        <property name="label">󰹑  Screenshot</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="color-picker">
+        <property name="label">󰈊  Pick a color</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator2"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="look">
+        <property name="label">󰸌  Look</property>
+        <property name="submenu">
+          <object class="GtkMenu" id="look-menu">
+            <property name="reserve-toggle-size">False</property>
+            <child>
+              <object class="GtkMenuItem" id="theme">
+                <property name="label">󰏘  Theme</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="dark-light">
+                <property name="label">󰔎  Dark / light</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="shape">
+                <property name="label">󰠲  Shape: round, soft, square</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="font">
+                <property name="label">󰛖  Font</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="icons">
+                <property name="label">󰋲  Bar icons</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSeparatorMenuItem" id="separator1"/>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="wallpaper">
+                <property name="label">󰋩  Wallpaper</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="night-light">
+                <property name="label">󰖔  Night light</property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator3"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="keys">
+        <property name="label">󰌌  Keys</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="docs">
+        <property name="label">󰈙  Docs</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="snippets">
+        <property name="label">󰧭  Snippets</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="update">
+        <property name="label">󰚰  Update</property>
+      </object>
+    </child>
+  </object>
+</interface>

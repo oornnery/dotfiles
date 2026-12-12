@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the screenshot button (custom/screenshot) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="area">
+        <property name="label">󰆞  An area</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="window">
+        <property name="label">󰖯  A window</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="screen">
+        <property name="label">󰍹  The screen</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="later">
+        <property name="label">󰔛  The screen in 5 seconds</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="folder">
+        <property name="label">󰉏  The screenshots folder</property>
+      </object>
+    </child>
+  </object>
+</interface>

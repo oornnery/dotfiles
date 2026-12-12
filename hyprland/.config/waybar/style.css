@@ -1,17 +1,16 @@
 /* ~/.config/waybar/style.css
- * The colors (@background, @surface, @foreground, @muted, @accent, @red...)
- * are in theme.css, a link that `theme` makes to ~/.local/state/theme/colors.css.
+ * theme.css, a link that `theme` makes to ~/.local/state/theme/waybar.css, has
+ * the colors (@background, @surface, @foreground, @muted, @accent, @red...),
+ * the font (`theme font`) and the corners (`theme shape`: round, soft or
+ * square). This file has the rest.
  *
- * Each block of the bar is a rounded "pill" on @surface: the groups of the
- * config (#status, #system...) and the modules on their own (clock, player).
- * Inside a group every module has the same padding, so they line up. */
+ * Each block of the bar sits on @surface: the groups of the config (#status,
+ * #system...) and the modules on their own (clock, player). Inside a group
+ * every module has the same padding, so they line up. */
 
 @import "theme.css";
 
 * {
-  /* Propo: the Nerd Font whose icons take their real width (the plain one
-   * squeezes them into one cell, and they overlap or shift the text). */
-  font-family: "FiraCode Nerd Font Propo", "FiraCode Nerd Font", sans-serif;
   font-size: 13px;
   min-height: 0;
   border: none;
@@ -28,7 +27,6 @@ window#waybar {
 tooltip {
   background: @background;
   border: 1px solid @accent;
-  border-radius: 8px;
 }
 
 tooltip label {
@@ -36,17 +34,15 @@ tooltip label {
   padding: 2px 4px;
 }
 
-/* The menus (the Arch logo, the battery, the power button) */
+/* The menus (a click on a block) */
 menu {
   background: @background;
   border: 1px solid @accent;
-  border-radius: 8px;
   padding: 6px;
 }
 
 menuitem {
   padding: 6px 12px;
-  border-radius: 6px;
   color: @foreground;
 }
 
@@ -72,12 +68,11 @@ menu separator {
   margin-right: 6px;
 }
 
-/* --- The pills ------------------------------------------------------------ */
+/* --- The blocks ----------------------------------------------------------- */
 
 #custom-launcher,
 #workspaces,
-#mpris,
-#clock,
+#custom-clock,
 #tray-expander,
 #status,
 #system,
@@ -87,14 +82,13 @@ menu separator {
 #energy,
 #custom-power {
   background: @surface;
-  border-radius: 8px;
   margin: 4px 3px;
 }
 
 /* Modules on their own */
 #custom-launcher,
 #mpris,
-#clock,
+#custom-clock,
 #custom-power {
   padding: 0 12px;
 }
@@ -112,6 +106,9 @@ menu separator {
 
 #custom-expand,
 #tray,
+#custom-screenshot,
+#custom-clipboard,
+#custom-pomodoro,
 #custom-updates,
 #custom-dnd,
 #idle_inhibitor,
@@ -122,7 +119,7 @@ menu separator {
 #pulseaudio,
 #backlight,
 #language,
-#power-profiles-daemon,
+#custom-power-profile,
 #battery {
   padding: 0 6px;
 }
@@ -141,7 +138,6 @@ menu separator {
 #workspaces button {
   padding: 0 8px;
   margin: 3px 1px;
-  border-radius: 6px;
   color: @foreground;
   background: transparent;
 }
@@ -164,24 +160,72 @@ menu separator {
   background: alpha(@accent, 0.25);
 }
 
+/* The player: one pill of four pieces (title, previous, play/pause, next);
+ * each hides with the others when no player is open. */
+#mpris,
+#custom-player-prev,
+#custom-player-toggle,
+#custom-player-next {
+  background: @surface;
+  margin: 4px 0;
+}
+
 #mpris {
   color: @green;
+  margin-left: 3px;
+  padding-right: 6px;
 }
 
 #mpris.paused {
   color: @muted;
 }
 
+#custom-player-prev,
+#custom-player-toggle,
+#custom-player-next {
+  padding: 0 7px;
+}
+
+#custom-player-next {
+  margin-right: 3px;
+  padding-right: 12px;
+}
+
+#custom-player-prev:hover,
+#custom-player-toggle:hover,
+#custom-player-next:hover {
+  color: @accent;
+}
+
 /* --- Center --------------------------------------------------------------- */
 
-#clock {
+/* Digits of one width: the seconds do not shake the clock */
+#custom-clock {
   font-weight: bold;
+  font-feature-settings: "tnum";
 }
 
 /* --- Right ---------------------------------------------------------------- */
 
 #custom-expand {
   color: @muted;
+}
+
+#custom-screenshot:hover,
+#custom-clipboard:hover {
+  color: @accent;
+}
+
+#custom-pomodoro.focus {
+  color: @red;
+}
+
+#custom-pomodoro.break {
+  color: @green;
+}
+
+#custom-pomodoro.paused {
+  color: @yellow;
 }
 
 #custom-updates {
@@ -222,14 +266,43 @@ menu separator {
 
 #battery.charging,
 #battery.plugged,
-#power-profiles-daemon.power-saver {
+#custom-power-profile.power-saver {
   color: @green;
 }
 
-#power-profiles-daemon.performance {
+#custom-power-profile.performance {
   color: @red;
 }
 
 #custom-power {
   color: @red;
+}
+
+/* The volume and brightness sliders (open on hover) */
+#pulseaudio-slider,
+#backlight-slider {
+  padding: 0 6px;
+}
+
+#pulseaudio-slider slider,
+#backlight-slider slider {
+  min-width: 0;
+  min-height: 0;
+  opacity: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+#pulseaudio-slider trough,
+#backlight-slider trough {
+  min-width: 90px;
+  min-height: 6px;
+  background: alpha(@foreground, 0.2);
+}
+
+#pulseaudio-slider highlight,
+#backlight-slider highlight {
+  min-height: 6px;
+  background: @accent;
 }

@@ -100,6 +100,7 @@ then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 | `Super+Ctrl+h/j/k/l` | Resize (hold to repeat) |
 | `Super+left drag` | Move with the mouse |
 | `Super+right drag` | Resize with the mouse |
+| `Alt+Tab` / `Alt+Shift+Tab` | Next / previous window of the workspace |
 
 The layout is dwindle: each new window splits the focused one. Gaps, borders
 and animations are in `look.lua`; which windows float in `rules.lua`
@@ -109,13 +110,16 @@ and animations are in `look.lua`; which windows float in `rules.lua`
 
 | Keys | Does |
 | ---- | ---- |
-| `Super+1` … `Super+0` | Go to workspace 1 … 10 |
-| `Super+Shift+1` … `0` | Move the window to that workspace |
-| `Super+Tab` / `Super+Shift+Tab` | Next / previous workspace |
+| `Super+1` … `Super+5` | Go to workspace 1 … 5 of the screen in focus |
+| `Super+Shift+1` … `5` | Move the window to that workspace |
+| `Super+Tab` / `Super+Shift+Tab` | Next / previous workspace of the screen |
 | `Super+S` | Show or hide the scratchpad |
 | `Super+Shift+S` | Send the window to the scratchpad |
 | 3 fingers sideways | Switch workspace on the touchpad |
 
+Each screen has its own 1 to 5. Hyprland numbers workspaces for all the
+screens at once, so `workspace` (see Scripts) turns 1 into the screen's own:
+1-5 on the first screen, 6-10 on the second, and the bar shows both as 1 to 5.
 The number keys are bound by key code, so they are the same on the US and the
 ABNT2 keyboard.
 
@@ -125,6 +129,7 @@ ABNT2 keyboard.
 | ---- | ---- |
 | `Print` | Screenshot of an area, opened in satty |
 | `Shift+Print` | Screenshot of the whole screen |
+| `Ctrl+Print` | Screenshot of a window: click it |
 | `Super+Shift+C` | Pick a color from the screen (copied) |
 | `Super+N` | Night light on/off (hyprsunset, 4500 K) |
 | `Super+Shift+R` | Reload Hyprland |
@@ -156,10 +161,15 @@ From the terminal: `wallpaper <file>`, `wallpaper random` (see Scripts).
 The keys on the keyboard work, also on the lock screen: volume, mute, microphone
 mute, brightness, play/pause, next and previous. swayosd shows each on the
 screen: the level with its number, or the player's state, in the colors of the
-theme (`~/.config/swayosd/`). On the bar, scrolling over the volume
-or the brightness changes it, and a right click on the volume mutes. The player
-on the bar (left, next to the workspaces) shows what is playing: a click pauses
-or plays, a right click skips.
+theme (`~/.config/swayosd/`). On the bar, hovering the volume or the
+brightness opens a slider, and scrolling over them changes them. The player on
+the bar (left, next to the workspaces) shows what is playing, with previous,
+play/pause and next buttons.
+
+In satty (the screenshots): `Enter` copies the picture, `Ctrl+S` saves it to
+`~/Pictures/Screenshots`, and its toolbar draws arrows, boxes, text and blur.
+COSMIC's screenshot tool needs COSMIC's own portal to show its selection, so in
+Hyprland use these.
 
 ## Notifications
 
@@ -171,46 +181,68 @@ or plays, a right click skips.
 | `Super+Alt+,` | Do not disturb on/off (`dnd`) |
 
 A left click on a notification runs its action, a right click dismisses it.
+The bell on the bar opens a menu: do not disturb, bring back the last one,
+dismiss all.
 While do not disturb is on, the bell on the bar is crossed out and the
 notifications wait unseen: `Super+Ctrl+,` brings them back one by one. The
 config is `~/.config/mako/config`.
 
 ## The bar
 
-waybar, at the top, in rounded blocks. On the left the apps, the workspaces and
-the player; in the middle the date; on the right the tray (closed behind an
-arrow: hovering opens it), updates · do not disturb · keep the screen on, CPU ·
-memory, network · Bluetooth, volume · brightness, the keyboard layout, power
-profile · battery, and the power button. What has nothing to show hides (no
-player, no updates, no backlight on a desktop). Hovering shows details; a click
-opens the matching tool:
+waybar, at the top. On the left the apps, the workspaces and the player; in the
+middle the clock; on the right the tray (the apps running in the background,
+closed behind the arrow: hovering opens it), the tools (screenshot, clipboard,
+focus timer, updates, do not disturb, keep the screen on), CPU · memory,
+network · Bluetooth, volume · brightness, the keyboard layout, power profile ·
+battery, and the power button. What has nothing to show hides (no player, no
+updates, no backlight on a desktop). Hovering shows details.
 
-| Click on | Does |
-| -------- | ---- |
-| The Arch logo | a menu: apps, terminal, files, browser, theme, dark/light, wallpaper, night light, keys, docs, update (right click: Vicinae, like `Super+R`) |
-| The date | calcurse, the calendar (hover shows the month, right click the year, scroll other months) |
-| Updates | `update` (hover lists them) |
-| The bell | do not disturb on/off (right click: the last notification again) |
-| The cup | keep the screen on: hypridle waits, no lock, no screen off |
-| CPU, memory | btop |
-| Network | nmtui (Wi-Fi) |
-| Bluetooth | bluetui |
-| Volume | wiremix (right click mutes) |
-| Layout | switches it, like `Super+Space` |
-| Power profile | power saver, balanced, performance (power-profiles-daemon) |
-| Battery | a menu: power saver, balanced, performance, power settings (COSMIC's) |
-| Power | a menu: lock, suspend, log out, reboot, power off |
+A click opens the block's menu; a right click opens its app or does its quick
+thing (waybar cannot tell Alt+click apart):
+
+| Block | Click: the menu | Right click |
+| ----- | --------------- | ----------- |
+| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme, dark/light, shape, font, bar icons, wallpaper, night light) · keys, docs, snippets, update | Vicinae (`Super+R`) |
+| Clock | calendar, the next 7 days, to-dos, copy the date, settings | calcurse |
+| Screenshot | an area, a window, the screen, the screen in 5 seconds, the folder | an area |
+| Clipboard | history, emoji, pick a color, empty it | the history (`Super+V`) |
+| Timer | start/pause, focus 25 or 50 minutes, a break, skip, stop | start, pause, go on |
+| Updates | (a click updates; hover lists them) | |
+| Bell | do not disturb, bring back the last, dismiss all | do not disturb on/off |
+| Cup | (a click keeps the screen on: no lock, no screen off) | |
+| CPU, memory | processes, disk usage, force close a window | btop |
+| Network | Wi-Fi on/off, connect, copy the IP, settings | nmtui |
+| Bluetooth | on/off, devices, settings | bluetui |
+| Volume | mute, mute the microphone, devices, settings | wiremix |
+| Brightness | 25%, 50%, 100%, night light, settings | |
+| Layout | switch, keyboard settings | switch (`Super+Space`) |
+| Power profile | (a click: the next one, and a notification names it) | |
+| Battery | power saver, balanced, performance, settings | COSMIC's power page |
+| Power | lock, suspend, log out, reboot, power off | lock |
+
+The clock shows the seconds. Hovering it shows the month, with week numbers,
+and today's appointments in calcurse; scrolling goes to other months and a
+middle click comes back. It is `bar clock`, not waybar's clock, whose hover
+stops showing now and then.
+
+The timer is a pomodoro (`pomodoro`): 25 minutes of focus, then a 5 minute
+break (15 after every fourth), counted down on the bar, with a notification and
+a sound at each end.
 
 The menus are waybar's own (no other tool): each is a small file in
-`~/.config/waybar/menus/`, one line per item, and `menu-actions` in
+`~/.config/waybar/menus/`, one block per item, and `menu-actions` in
 `config.jsonc` says what each item runs. To add one, copy an item in the file
-and give its id a command there.
+and give its id a command there. What takes more than one command is in `bar`
+(see Scripts).
 
-The icons are all of one family (Material Design, `nf-md-*` in the Nerd Fonts
-cheat sheet) and the font is FiraCode Nerd Font Propo, whose icons keep their
-width: mixing icon families or squeezing them into one cell is what shifts a
-bar out of line. The style (`style.css`) takes the theme's colors and reloads
-on its own; after a change in `config.jsonc`: `pkill -USR2 waybar`.
+The look follows `theme` (see Themes): the colors, the corners (`theme shape`:
+round, soft or square), the font (`theme font`) and the icons (`theme icons`:
+icons with numbers, icons alone, or words). The icons are all of one family
+(Material Design, `nf-md-*` in the Nerd Fonts cheat sheet) and the font is a
+"Propo" Nerd Font, whose icons keep their width: mixing icon families or
+squeezing them into one cell is what shifts a bar out of line. The style
+(`style.css`) reloads on its own; after a change in `config.jsonc`:
+`dots reload waybar`.
 
 ## Lock and idle
 

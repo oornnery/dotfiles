@@ -34,7 +34,7 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | [Shell](docs/02-shell.md) | Keys, aliases, functions, snippets |
 | [Terminal](docs/03-terminal.md) | Alacritty, Zellij, the dev layout, yazi, lazygit, herdr |
 | [Editors](docs/04-editors.md) | Helix, Neovim, Vim |
-| [Themes](docs/05-themes.md) | Switch, add and how it works |
+| [Themes](docs/05-themes.md) | Switch, shape, font and icons, add, how it works |
 | [Scripts](docs/06-scripts.md) | `install.sh`, the scripts, the Vicinae extension |
 | [AI](docs/07-ai.md) | Claude Code, opencode, shared skills |
 | [WSL](docs/08-wsl.md) | Arch on WSL from the bare image, `windows`, PowerShell |
@@ -55,7 +55,7 @@ What is still to do: [TODO.md](TODO.md).
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,mako,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `dnd` |
+| `hyprland` | `~/.config/{hypr,waybar,mako,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `dnd`, `workspace`, `pomodoro`, `power-profile`, `bar` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
 | `bin` | `~/.local/bin/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp` |

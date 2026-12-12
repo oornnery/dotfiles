@@ -5,3 +5,5 @@ $foreground = rgb({{ foreground_strip }})
 $accent = rgb({{ accent_strip }})
 $red = rgb({{ red_strip }})
 $yellow = rgb({{ yellow_strip }})
+$font = {{ font }} Nerd Font
+$rounding = {{ radius }}

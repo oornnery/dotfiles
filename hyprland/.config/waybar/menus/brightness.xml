@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the brightness (backlight) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="b25">
+        <property name="label">󰃞  25%</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="b50">
+        <property name="label">󰃟  50%</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="b100">
+        <property name="label">󰃠  100%</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="night-light">
+        <property name="label">󰖔  Night light</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="settings">
+        <property name="label">󰒓  Display settings</property>
+      </object>
+    </child>
+  </object>
+</interface>

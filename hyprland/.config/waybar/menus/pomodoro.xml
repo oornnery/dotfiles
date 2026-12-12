@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the focus timer (custom/pomodoro) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="toggle">
+        <property name="label">󰐎  Start / pause</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="focus">
+        <property name="label">󰔟  Focus 25 minutes</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="focus-long">
+        <property name="label">󰔟  Focus 50 minutes</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="break">
+        <property name="label">󰶟  A break now</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="skip">
+        <property name="label">󰒭  Skip this part</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="stop">
+        <property name="label">󰓛  Stop</property>
+      </object>
+    </child>
+  </object>
+</interface>

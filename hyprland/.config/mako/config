@@ -2,14 +2,12 @@
 # After a change: `makoctl reload`. Super+Comma dismisses, Super+Shift+Comma
 # dismisses all.
 
-font=FiraCode Nerd Font 11
 anchor=top-right
 outer-margin=8
 margin=6
 padding=12,16
 width=380
 border-size=2
-border-radius=8
 max-icon-size=40
 max-visible=5
 default-timeout=5000
@@ -19,7 +17,7 @@ max-history=20
 on-button-left=invoke-default-action
 on-button-right=dismiss
 
-# The colors of the theme (written by `theme`). mako reads include only before
+# The colors, the font and the corners: `theme`, `theme font`, `theme shape`. mako reads include only before
 # the first [section]: after one, it refuses the whole file and does not start.
 include=~/.local/state/theme/mako.ini
 

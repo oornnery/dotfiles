@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the date (clock) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="calendar">
+        <property name="label">󰃭  Calendar</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="agenda">
+        <property name="label">󰨳  The next 7 days</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="todo">
+        <property name="label">󰄵  To-dos</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="copy-date">
+        <property name="label">󰆏  Copy the date</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="settings">
+        <property name="label">󰒓  Date and time settings</property>
+      </object>
+    </child>
+  </object>
+</interface>

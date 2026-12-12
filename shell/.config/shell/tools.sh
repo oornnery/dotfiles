@@ -10,10 +10,10 @@ if _has fzf; then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
     export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-    export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border --info=inline'
-    # The colors: a file `theme` writes, which fzf reads at every start, so a
-    # new theme shows at once (the terminal's 16, the line under the cursor in
-    # the theme's own colors).
+    export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --info=inline'
+    # The colors and the boxes: a file `theme` writes, which fzf reads at every
+    # start, so a new theme shows at once (the terminal's 16, the line under the
+    # cursor in the theme's own colors, round or square boxes).
     if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/fzf.opts" ]; then
         export FZF_DEFAULT_OPTS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/theme/fzf.opts"
     fi
@@ -24,6 +24,11 @@ fi
 
 # Tool versions per project (node, python...): mise
 _has mise && eval "$(mise activate "$_sh")"
+
+# lazygit: its config, then the corners `theme shape` chose (the later file wins)
+if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/lazygit.yml" ]; then
+    export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,${XDG_STATE_HOME:-$HOME/.local/state}/theme/lazygit.yml"
+fi
 
 # Per-folder environments (.envrc)
 _has direnv && eval "$(direnv hook "$_sh")"

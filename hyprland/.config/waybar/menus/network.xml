@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the network (network) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="wifi">
+        <property name="label">󰖩  Wi-Fi on/off</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="connect">
+        <property name="label">󰤨  Connect to a network</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="ip">
+        <property name="label">󰆏  Copy the IP address</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="settings">
+        <property name="label">󰒓  Network settings</property>
+      </object>
+    </child>
+  </object>
+</interface>

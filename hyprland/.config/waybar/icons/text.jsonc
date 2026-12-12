@@ -1,0 +1,48 @@
+// The bar's icons, "text": words and numbers, no icons.
+// `theme icons full|compact|text` picks a set: ~/.config/waybar/icons.jsonc
+// links to it, and config.jsonc includes that. The sets name the same modules;
+// the buttons drawn by scripts (player, timer, bell...) keep their icons.
+{
+  "mpris": {
+    "format": "{dynamic}",
+    "format-paused": "{dynamic} (paused)"
+  },
+  "custom/updates": {
+    "format": "{} updates"
+  },
+  "cpu": {
+    "format": "cpu {usage}%"
+  },
+  "memory": {
+    "format": "mem {percentage}%"
+  },
+  "network": {
+    "format-wifi": "{essid}",
+    "format-ethernet": "wired",
+    "format-disconnected": "offline",
+    "format-disabled": "wifi off"
+  },
+  "bluetooth": {
+    "format": "bt",
+    "format-disabled": "bt off",
+    "format-off": "bt off",
+    "format-connected": "bt {num_connections}"
+  },
+  "pulseaudio": {
+    "format": "vol {volume}%{format_source}",
+    "format-muted": "muted{format_source}",
+    "format-source": "",
+    "format-source-muted": " · mic off"
+  },
+  "backlight": {
+    "format": "light {percent}%"
+  },
+  "hyprland/language": {
+    "format": "{short}"
+  },
+  "battery": {
+    "format": "bat {capacity}%",
+    "format-charging": "bat {capacity}% +",
+    "format-plugged": "ac {capacity}%"
+  }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the clipboard button (custom/clipboard) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="history">
+        <property name="label">󱣺  History</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="emoji">
+        <property name="label">󰇲  Emoji</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="color">
+        <property name="label">󰈊  Pick a color (copies it)</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="clear">
+        <property name="label">󰃢  Empty the clipboard</property>
+      </object>
+    </child>
+  </object>
+</interface>

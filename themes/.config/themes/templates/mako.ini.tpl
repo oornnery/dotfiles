@@ -3,6 +3,8 @@ background-color={{ background }}
 text-color={{ foreground }}
 border-color={{ accent }}
 progress-color=over {{ lighter_background }}
+font={{ font }} Nerd Font 11
+border-radius={{ radius }}
 
 [urgency=critical]
 border-color={{ red }}

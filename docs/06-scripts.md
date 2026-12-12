@@ -12,7 +12,8 @@ the script that does the work, so each script still works on its own.
 ```bash
 dots                  # the menu: pick what to do
 dots theme nord       # = theme nord
-dots reload waybar    # restart what has no reload of its own
+dots pull             # after a change in the repo: pull it and apply it all
+dots reload waybar    # load one part again (hypr, mako, shell... or all)
 dots help             # the commands
 ```
 
@@ -20,11 +21,11 @@ dots help             # the commands
 | ------- | ---- |
 | `docs`, `theme`, `update`, `wallpaper`, `keys`, `windows` | The scripts below, with the same arguments |
 | `tui` | Pick a terminal app and open it (`Alt+U`): yazi, lazygit, btop... the installed ones |
-| `reload [what]` | Restart what has no reload of its own: `shell`, `waybar`, `hypridle`, `swayosd`, `vicinae`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire). Hyprland and mako have theirs: `hyprctl reload`, `makoctl reload` |
+| `reload [what]` | Load a part again: `hypr`, `waybar`, `mako`, `swayosd`, `hypridle`, `shell`, `vicinae`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire), or `all` (the desktop ones and the shell) |
 | `edit` | Pick a file of the repo and open it in the editor |
 | `status` | What changed in the repo and was not committed or pushed |
 | `link` | Link the repo into `$HOME` again (`install.sh links`), after adding or moving files |
-| `pull` | `git pull`, then `install.sh packages links` (and `vicinae` on the desktop) |
+| `pull` | The one command after a change: `git pull`, then `install.sh packages links` (and `vicinae` when its extension changed), the theme again when the themes changed, a reload of the desktop parts, and of the shell when its files changed |
 | `install [step]...` | `install.sh` |
 | `test [what]` | `setup/test.sh` |
 
@@ -50,7 +51,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | `services` | Docker, and you in its group; on the desktop also NetworkManager, Bluetooth and COSMIC's login screen (when there is no other) |
 
 The machine is the desktop or WSL, found on its own (`$WSL_DISTRO_NAME`). Every
-step can run again. After a `git pull`: `dots pull` (or `./install.sh packages links vicinae`).
+step can run again. After a `git pull`, or instead of it: `dots pull`, which also applies the theme and reloads what changed.
 
 ## setup/test.sh
 
@@ -107,17 +108,63 @@ there by itself. `Enter` copies the keys.
 
 Switches the colors of everything. With no name it opens fzf, the palette of
 each theme on the right. `theme toggle` goes between the last dark and the last
-light theme. See the Themes page.
+light theme. `theme shape`, `theme font` and `theme icons` change the corners,
+the font and the bar's icons, with every theme. See the Themes page.
 
 ## screenshot
 
 ```bash
-screenshot           # pick an area (Esc cancels)
-screenshot screen    # the whole screen
+screenshot             # pick an area (Esc cancels)
+screenshot window      # click a window
+screenshot screen      # the whole screen
+screenshot screen 5    # the whole screen in 5 seconds
 ```
 
 Opens the image in satty to mark it up: `Enter` copies, `Ctrl+S` saves to
-`~/Pictures/Screenshots`. `Print` and `Shift+Print` in the desktop.
+`~/Pictures/Screenshots`. `Print`, `Ctrl+Print` and `Shift+Print` in the
+desktop, and the screenshot button of the bar.
+
+## workspace
+
+```bash
+workspace 2         # workspace 2 of the screen in focus
+workspace move 2    # move the window there
+```
+
+Each screen has its own 1 to 5 (`Super+1` … `Super+5`): Hyprland numbers them
+(screen id × 5) + n, the way waybar makes its own, so the second screen's 1 is
+Hyprland's 6. `hyprctl monitors` shows the ids.
+
+## pomodoro
+
+```bash
+pomodoro              # start, pause, go on
+pomodoro start 50     # focus for 50 minutes (25 with no number)
+pomodoro break        # a break now
+pomodoro skip         # end this part (focus -> break -> stop)
+pomodoro stop         # stop, and count from zero again
+pomodoro status       # what it is doing
+```
+
+25 minutes of focus, then a 5 minute break (15 after every fourth focus), each
+end in a notification with a sound. The bar counts it down (`pomodoro watch`).
+The lengths: `POMODORO_FOCUS`, `POMODORO_BREAK`, `POMODORO_LONG`, in minutes.
+
+## bar, power-profile
+
+What the bar's buttons and menus run when it is more than one command:
+
+| Command | Does |
+| ------- | ---- |
+| `bar clock` | The clock: the time each second, the month and today's appointments on hover (`bar clock prev`, `next`, `now`: the month shown) |
+| `bar tui <app>` | A terminal app in a floating window (btop, nmtui, bluetui...) |
+| `bar update` | `update` in a floating window, then the bar's count again |
+| `bar wifi`, `bar bluetooth` | Turn them on or off, with a notification |
+| `bar ip` | Copy the IP address |
+| `bar agenda`, `bar todo` | The next 7 days, or the to-dos, of calcurse in a notification |
+| `bar clear` | Empty the clipboard |
+| `bar player <button>` | The player's buttons (`prev`, `toggle`, `next`) |
+| `power-profile` | The next power profile, named in a notification (`power-profile balanced`: that one) |
 
 ## wallpaper
 
@@ -138,7 +185,7 @@ goes with it: `theme nord` takes a wallpaper from there.
 ## keyboard-layout
 
 Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
-notification. `Super+Space` and a click on the layout in the bar run it.
+notification. `Super+Space` and a right click on the layout in the bar run it.
 
 ## dnd
 
@@ -148,7 +195,7 @@ dnd status    # the bell for the bar (JSON)
 ```
 
 While it is on, mako keeps the notifications without showing them.
-`Super+Alt+,` and a click on the bell in the bar run it.
+`Super+Alt+,` and a right click on the bell in the bar run it.
 
 ## claude-mcp
 

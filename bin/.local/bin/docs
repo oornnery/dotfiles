@@ -53,7 +53,7 @@ awk -v OFS='\t' '
 # Exact words (the text is long: fuzzy would match nearly everything), titles
 # first, and the start of the line always in view.
 fzf --ansi --delimiter '\t' --with-nth 3,4 --query "$*" --exact --tiebreak begin --no-hscroll \
-    --style full --border none --height 100% --layout reverse \
+    --border none --height 100% --layout reverse \
     --input-label ' Docs ' --list-label ' Sections ' --preview-label ' Preview ' \
     --preview "'$0' --preview {1} {2}" \
     --preview-window 'right,55%,wrap' \

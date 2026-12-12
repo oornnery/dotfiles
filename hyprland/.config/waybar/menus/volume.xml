@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu of the volume (pulseaudio) in ../config.jsonc. Each item id is a key
+     of "menu-actions" there, which says what it runs. -->
+<interface>
+  <object class="GtkMenu" id="menu">
+    <property name="reserve-toggle-size">False</property>  <!-- no gap for check boxes -->
+    <child>
+      <object class="GtkMenuItem" id="mute">
+        <property name="label">󰝟  Mute</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="mic">
+        <property name="label">󰍭  Mute the microphone</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="separator1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="mixer">
+        <property name="label">󱕂  Devices and apps</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="settings">
+        <property name="label">󰒓  Sound settings</property>
+      </object>
+    </child>
+  </object>
+</interface>

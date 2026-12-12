@@ -1,30 +1,42 @@
 // ~/.config/waybar/config.jsonc: the top bar.
 // Reference: https://github.com/Alexays/Waybar/wiki
 //
-// Blocks, from left to right: the menu, workspaces, the player; the date; then
-// the tray (hover opens it), updates / do not disturb / keep awake, CPU and
-// memory, network and Bluetooth, volume and brightness, keyboard layout,
-// power profile and battery, the power menu. Hovering shows details; a click
-// opens the matching tool. What has nothing to show hides (no player, no
-// updates, no backlight on a desktop).
+// Blocks, from left to right: the menu, workspaces, the player; the clock; then
+// the tray (hover the arrow), the tools (screenshot, clipboard, focus timer,
+// updates, notifications, keep awake), CPU and memory, network and Bluetooth,
+// volume and brightness (hover: a slider), keyboard layout, power profile and
+// battery, the power button. Hovering shows details. What has nothing to show
+// hides (no player, no updates, no backlight on a desktop).
 //
-// Menus: the Arch logo, the battery and the power button open one (waybar's
-// own, no other tool). Each is a file in menus/, and "menu-actions" here says
-// what each item runs (through sh -c). Apps go through uwsm-app, so they keep
-// running when waybar restarts.
+// Clicks: a click opens the block's menu, a right click its app or its quick
+// action (waybar cannot tell Alt+click apart). The menus are waybar's own:
+// each is a file in menus/, and "menu-actions" here says what each item runs
+// (through sh -c). What takes more than one command is in `bar`
+// (~/.local/bin/bar). Apps start through uwsm-app (`bar tui` does too), so they
+// keep running when waybar restarts.
 //
-// The icons are all Material Design (nf-md-*), the font the "Propo" Nerd Font:
-// icons of one family and one width keep the bar aligned.
-// The style reloads on its own; the rest after `pkill -USR2 waybar`.
+// The look comes from `theme`: the colors, font and corners from theme.css
+// (see style.css), and the icons and numbers from icons.jsonc, included below:
+// a link to one of the sets in icons/ (`theme icons full|compact|text`). So the
+// formats of the CPU, volume, battery... are there, not here.
+// The style reloads on its own; the rest after `dots reload waybar`.
 {
   "layer": "top",
   "position": "top",
   "height": 32,
   "spacing": 0,
   "reload_style_on_change": true,
+  "include": ["~/.config/waybar/icons.jsonc"],
 
-  "modules-left": ["custom/launcher", "hyprland/workspaces", "mpris"],
-  "modules-center": ["clock"],
+  "modules-left": [
+    "custom/launcher",
+    "hyprland/workspaces",
+    "mpris",
+    "custom/player-prev",
+    "custom/player-toggle",
+    "custom/player-next"
+  ],
+  "modules-center": ["custom/clock"],
   "modules-right": [
     "group/tray-expander",
     "group/status",
@@ -38,103 +50,197 @@
 
   // --- Left ---------------------------------------------------------------------
 
-  // Click: the system menu (menus/system.xml). Right click: Vicinae.
   "custom/launcher": {
     "format": "󰣇",
     "tooltip-format": "Click: the menu · right click: apps (Super+R)",
     "on-click-right": "vicinae toggle",
     "menu": "on-click",
-    "menu-file": "~/.config/waybar/menus/system.xml",
+    "menu-file": "~/.config/waybar/menus/launcher.xml",
     "menu-actions": {
       "apps": "vicinae toggle",
       "terminal": "uwsm-app -- alacritty",
       "files": "uwsm-app -- alacritty -e yazi",
       "browser": "uwsm-app -- helium-browser",
+      "clipboard": "vicinae 'vicinae://launch/clipboard/history'",
+      "emoji": "vicinae 'vicinae://launch/core/search-emojis'",
+      "screenshot": "screenshot",
+      "color-picker": "hyprpicker --autocopy",
       "theme": "theme",
       "dark-light": "theme toggle",
+      "shape": "theme shape",
+      "font": "theme font",
+      "icons": "theme icons",
       "wallpaper": "vicinae 'vicinae://launch/@oornnery/dotfiles/wallpapers'",
       "night-light": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
-      "keys": "uwsm-app -- alacritty --class TUI.float -e keys",
+      "keys": "bar tui keys",
       "docs": "vicinae 'vicinae://launch/@oornnery/dotfiles/docs'",
-      "update": "uwsm-app -- alacritty --class TUI.float -e sh -c 'update; pkill -RTMIN+8 waybar; printf \"\\nEnter closes \"; read -r _'"
+      "snippets": "vicinae 'vicinae://launch/@oornnery/dotfiles/snippets'",
+      "update": "bar update"
     }
   },
 
+  // Each screen has its own 1 to 5 (Super+1..5, see `workspace`): Hyprland's
+  // 6-10 are the second screen's, shown as 1-5 again.
   "hyprland/workspaces": {
     "on-click": "activate",
-    "persistent-workspaces": { "*": 5 }
+    "persistent-workspaces": { "*": 5 },
+    "format": "{icon}",
+    "format-icons": {
+      "6": "1", "7": "2", "8": "3", "9": "4", "10": "5",
+      "11": "1", "12": "2", "13": "3", "14": "4", "15": "5",
+      "16": "1", "17": "2", "18": "3", "19": "4", "20": "5"
+    }
   },
 
-  // The player (Firefox, mpv, Spotify...): click pauses, right click skips.
+  // The player (Firefox, mpv, Spotify...): what plays, then previous,
+  // play/pause and next (`bar player`). All hide when none is open.
   "mpris": {
-    "format": "󰝚 {dynamic}",
-    "format-paused": "󰏤 {dynamic}",
     "dynamic-order": ["title", "artist"],
     "dynamic-len": 36,
-    "tooltip-format": "{player}: {title}\n{artist}\n\nClick: play/pause · right click: next"
+    "tooltip-format": "{player}: {title}\n{artist}"
+  },
+  "custom/player-prev": {
+    "exec": "bar player prev",
+    "return-type": "json",
+    "on-click": "playerctl previous"
+  },
+  "custom/player-toggle": {
+    "exec": "bar player toggle",
+    "return-type": "json",
+    "on-click": "playerctl play-pause"
+  },
+  "custom/player-next": {
+    "exec": "bar player next",
+    "return-type": "json",
+    "on-click": "playerctl next"
   },
 
   // --- Center -------------------------------------------------------------------
 
-  // Hover: the month. Right click: the year. Scroll: other months.
-  // Click: calcurse, a calendar with appointments and to-dos.
-  "clock": {
-    "format": "{:%a %d %b  %H:%M}",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": {
-      "mode": "month",
-      "mode-mon-col": 3,
-      "weeks-pos": "left",
-      "on-scroll": 1,
-      "format": {
-        "months": "<b>{}</b>",
-        "weekdays": "<b>{}</b>",
-        "weeks": "<span alpha='50%'>{}</span>",
-        "today": "<b><u>{}</u></b>"
-      }
-    },
-    "actions": {
-      "on-click-right": "mode",
-      "on-scroll-up": "shift_up",
-      "on-scroll-down": "shift_down"
-    },
-    "on-click": "alacritty --class TUI.float -e calcurse"
+  // The clock, to the second (`bar clock`: waybar's own clock loses its hover
+  // now and then). Hover: the month and today's appointments. Scroll: other
+  // months; middle click: this one. Click: the menu (calendar, agenda,
+  // to-dos). Right click: calcurse.
+  "custom/clock": {
+    "exec": "bar clock",
+    "return-type": "json",
+    "on-scroll-up": "bar clock prev",
+    "on-scroll-down": "bar clock next",
+    "on-click-middle": "bar clock now",
+    "on-click-right": "bar tui calcurse",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/clock.xml",
+    "menu-actions": {
+      "calendar": "bar tui calcurse",
+      "agenda": "bar agenda",
+      "todo": "bar todo",
+      "copy-date": "date '+%Y-%m-%d' | tr -d '\\n' | wl-copy",
+      "settings": "uwsm-app -- cosmic-settings date-time"
+    }
   },
 
   // --- Right --------------------------------------------------------------------
 
-  // The tray stays closed behind the arrow; hovering opens it.
+  // The tray: the icons of apps running in the background (Discord, Steam...).
+  // It stays closed behind the arrow; hovering the arrow opens it.
   "group/tray-expander": {
     "orientation": "inherit",
     "drawer": { "transition-duration": 300, "children-class": "tray-item" },
     "modules": ["custom/expand", "tray"]
   },
-  "custom/expand": { "format": "󰅁", "tooltip": false },
+  "custom/expand": {
+    "format": "󰅁",
+    "tooltip-format": "Apps in the background"
+  },
   "tray": { "icon-size": 15, "spacing": 10 },
 
   "group/status": {
     "orientation": "inherit",
-    "modules": ["custom/updates", "custom/dnd", "idle_inhibitor"]
+    "modules": [
+      "custom/screenshot",
+      "custom/clipboard",
+      "custom/pomodoro",
+      "custom/updates",
+      "custom/dnd",
+      "idle_inhibitor"
+    ]
   },
 
-  // Pending updates (from `update`'s cache); click runs `update`.
+  // Click: an area, a window, the screen (now or in 5 seconds), the folder.
+  // Right click: an area. Each opens in satty to mark it up (`screenshot`).
+  "custom/screenshot": {
+    "format": "󰹑",
+    "tooltip-format": "Screenshot (Print)\nClick: the menu · right click: an area",
+    "on-click-right": "screenshot",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/screenshot.xml",
+    "menu-actions": {
+      "area": "screenshot",
+      "window": "screenshot window",
+      "screen": "screenshot screen",
+      "later": "screenshot screen 5",
+      "folder": "uwsm-app -- alacritty -e yazi ~/Pictures/Screenshots"
+    }
+  },
+
+  // Click: the history, emoji, a color from the screen, empty it.
+  // Right click: the history (Super+V).
+  "custom/clipboard": {
+    "format": "󰨸",
+    "tooltip-format": "Clipboard (Super+V)\nClick: the menu · right click: the history",
+    "on-click-right": "vicinae 'vicinae://launch/clipboard/history'",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/clipboard.xml",
+    "menu-actions": {
+      "history": "vicinae 'vicinae://launch/clipboard/history'",
+      "emoji": "vicinae 'vicinae://launch/core/search-emojis'",
+      "color": "hyprpicker --autocopy",
+      "clear": "bar clear"
+    }
+  },
+
+  // The focus timer (`pomodoro`): 25 minutes of focus, 5 of break, counted
+  // down here. Click: the menu. Right click: start, pause, go on.
+  "custom/pomodoro": {
+    "exec": "pomodoro watch",
+    "return-type": "json",
+    "on-click-right": "pomodoro",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/pomodoro.xml",
+    "menu-actions": {
+      "toggle": "pomodoro",
+      "focus": "pomodoro start",
+      "focus-long": "pomodoro start 50",
+      "break": "pomodoro break",
+      "skip": "pomodoro skip",
+      "stop": "pomodoro stop"
+    }
+  },
+
+  // Pending updates (from `update`'s cache, listed on hover); click updates.
   "custom/updates": {
     "exec": "update bar",
     "return-type": "json",
-    "format": "󰚰 {}",
     "interval": 900,
     "signal": 8,
-    "on-click": "alacritty --class TUI.float -e sh -c 'update; pkill -RTMIN+8 waybar; printf \"\\nEnter closes \"; read -r _'"
+    "on-click": "bar update"
   },
 
-  // Do not disturb (`dnd`, Super+Alt+,): the bell with a line through it.
+  // The bell: click for the menu (do not disturb, bring back, dismiss all);
+  // right click turns do not disturb on or off. Crossed out while it is on.
   "custom/dnd": {
     "exec": "dnd status",
     "return-type": "json",
     "interval": 30,
     "signal": 9,
-    "on-click": "dnd",
-    "on-click-right": "makoctl restore"
+    "on-click-right": "dnd",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/notifications.xml",
+    "menu-actions": {
+      "dnd": "dnd",
+      "restore": "makoctl restore",
+      "dismiss": "makoctl dismiss --all"
+    }
   },
 
   // Full cup: the screen does not lock or turn off (hypridle waits).
@@ -150,20 +256,33 @@
     "modules": ["cpu", "memory"]
   },
 
+  // Click: processes, disk usage, force close a window. Right click: btop.
   "cpu": {
-    "format": "󰻠 {usage}%",
     "interval": 5,
     "states": { "warning": 70, "critical": 90 },
     "tooltip-format": "CPU {usage}% · load {load}",
-    "on-click": "alacritty --class TUI.float -e btop"
+    "on-click-right": "bar tui btop",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/monitor.xml",
+    "menu-actions": {
+      "processes": "bar tui btop",
+      "disk": "bar tui ncdu ~",
+      "kill": "hyprctl kill"
+    }
   },
 
   "memory": {
-    "format": "󰍛 {percentage}%",
     "interval": 10,
     "states": { "warning": 75, "critical": 90 },
     "tooltip-format": "Memory: {used:0.1f} of {total:0.1f} GiB",
-    "on-click": "alacritty --class TUI.float -e btop"
+    "on-click-right": "bar tui btop",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/monitor.xml",
+    "menu-actions": {
+      "processes": "bar tui btop",
+      "disk": "bar tui ncdu ~",
+      "kill": "hyprctl kill"
+    }
   },
 
   "group/connect": {
@@ -171,54 +290,87 @@
     "modules": ["network", "bluetooth"]
   },
 
+  // Click: Wi-Fi on/off, connect, copy the IP, settings. Right click: nmtui.
   "network": {
     "interval": 5,
-    "format-wifi": "{icon}",
-    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-    "format-ethernet": "󰈀",
-    "format-disconnected": "󰤮",
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname}\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
     "tooltip-format-disconnected": "Disconnected",
-    "on-click": "alacritty --class TUI.float -e nmtui"
+    "on-click-right": "bar tui nmtui",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/network.xml",
+    "menu-actions": {
+      "wifi": "bar wifi",
+      "connect": "bar tui nmtui connect",
+      "ip": "bar ip",
+      "settings": "uwsm-app -- cosmic-settings network"
+    }
   },
 
+  // Click: Bluetooth on/off, devices, settings. Right click: bluetui.
   "bluetooth": {
-    "format": "󰂯",
-    "format-disabled": "󰂲",
-    "format-off": "󰂲",
-    "format-connected": "󰂱",
     "tooltip-format": "Bluetooth: {status}",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
-    "on-click": "alacritty --class TUI.float -e bluetui"
+    "on-click-right": "bar tui bluetui",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/bluetooth.xml",
+    "menu-actions": {
+      "power": "bar bluetooth",
+      "devices": "bar tui bluetui",
+      "settings": "uwsm-app -- cosmic-settings bluetooth"
+    }
   },
 
+  // Hovering the volume or the brightness opens a slider next to it.
   "group/sound": {
     "orientation": "inherit",
-    "modules": ["pulseaudio", "backlight"]
+    "modules": ["group/volume", "group/brightness"]
   },
+  "group/volume": {
+    "orientation": "inherit",
+    "drawer": { "transition-duration": 250, "children-class": "slider-item" },
+    "modules": ["pulseaudio", "pulseaudio/slider"]
+  },
+  "group/brightness": {
+    "orientation": "inherit",
+    "drawer": { "transition-duration": 250, "children-class": "slider-item" },
+    "modules": ["backlight", "backlight/slider"]
+  },
+  "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
+  "backlight/slider": { "min": 5, "max": 100, "orientation": "horizontal" },
 
-  // The microphone shows only when it is muted.
+  // Click: mute, mute the microphone, devices, settings. Right click: wiremix.
+  // Scroll changes the volume. The microphone shows only when it is muted.
   "pulseaudio": {
-    "format": "{icon} {volume}%{format_source}",
-    "format-muted": "󰝟{format_source}",
-    "format-source": "",
-    "format-source-muted": "  󰍭",
-    "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "tooltip-format": "{desc}: {volume}%",
     "scroll-step": 5,
-    "on-click": "alacritty --class TUI.float -e wiremix",
-    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    "on-click-right": "bar tui wiremix",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/volume.xml",
+    "menu-actions": {
+      "mute": "swayosd-client --output-volume mute-toggle",
+      "mic": "swayosd-client --input-volume mute-toggle",
+      "mixer": "bar tui wiremix",
+      "settings": "uwsm-app -- cosmic-settings sound"
+    }
   },
 
-  // Only on screens with a backlight (laptops). Scroll changes it.
+  // Only on screens with a backlight (laptops). Scroll changes it; click: a
+  // few levels, the night light, settings.
   "backlight": {
-    "format": "{icon} {percent}%",
-    "format-icons": ["󰃞", "󰃟", "󰃠"],
-    "tooltip": false,
+    "tooltip-format": "Brightness: {percent}%",
     "on-scroll-up": "swayosd-client --brightness raise",
-    "on-scroll-down": "swayosd-client --brightness lower"
+    "on-scroll-down": "swayosd-client --brightness lower",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/brightness.xml",
+    "menu-actions": {
+      "b25": "brightnessctl set 25%",
+      "b50": "brightnessctl set 50%",
+      "b100": "brightnessctl set 100%",
+      "night-light": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
+      "settings": "uwsm-app -- cosmic-settings displays"
+    }
   },
 
   "group/input": {
@@ -226,52 +378,54 @@
     "modules": ["hyprland/language"]
   },
 
-  // The keyboard layout; click (or Super+Space) switches it.
+  // Click: switch, keyboard settings. Right click switches (like Super+Space).
   "hyprland/language": {
-    "format": "󰌌 {short}",
-    "tooltip-format": "{long}\nClick to switch (Super+Space)",
-    "on-click": "keyboard-layout"
+    "tooltip-format": "{long}\nRight click (or Super+Space) switches",
+    "on-click-right": "keyboard-layout",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/language.xml",
+    "menu-actions": {
+      "switch": "keyboard-layout",
+      "settings": "uwsm-app -- cosmic-settings keyboard"
+    }
   },
 
   "group/energy": {
     "orientation": "inherit",
-    "modules": ["power-profiles-daemon", "battery"]
+    "modules": ["custom/power-profile", "battery"]
   },
 
-  // Click cycles power saver, balanced and performance.
-  "power-profiles-daemon": {
-    "format": "{icon}",
-    "tooltip-format": "Power profile: {profile}\nClick to change",
-    "format-icons": {
-      "default": "󰾅",
-      "performance": "󰓅",
-      "balanced": "󰾅",
-      "power-saver": "󰾆"
-    }
+  // Click: the next profile (power saver, balanced, performance), and a
+  // notification that names it (`power-profile`).
+  "custom/power-profile": {
+    "exec": "power-profile status",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 10,
+    "on-click": "power-profile"
   },
 
+  // Click: the power profiles and the settings. Right click: COSMIC's power page.
   "battery": {
     "interval": 10,
     "states": { "warning": 25, "critical": 10 },
-    "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
-    "format-plugged": "󰚥 {capacity}%",
-    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-    "tooltip-format": "{timeTo}\n{power:.1f} W · health {health}%\nClick: power profile and settings",
+    "tooltip-format": "{capacity}% · {timeTo}\n{power:.1f} W · health {health}%",
+    "on-click-right": "uwsm-app -- cosmic-settings power",
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/battery.xml",
     "menu-actions": {
-      "power-saver": "powerprofilesctl set power-saver",
-      "balanced": "powerprofilesctl set balanced",
-      "performance": "powerprofilesctl set performance",
+      "power-saver": "power-profile power-saver",
+      "balanced": "power-profile balanced",
+      "performance": "power-profile performance",
       "settings": "uwsm-app -- cosmic-settings power"
     }
   },
 
-  // Click: lock, suspend, log out, reboot, power off (menus/power.xml).
+  // Click: lock, suspend, log out, reboot, power off. Right click: lock now.
   "custom/power": {
     "format": "󰐥",
     "tooltip": false,
+    "on-click-right": "loginctl lock-session",
     "menu": "on-click",
     "menu-file": "~/.config/waybar/menus/power.xml",
     "menu-actions": {

@@ -71,7 +71,7 @@ random() {
 pick() {
     local name
     if [ -t 0 ]; then
-        name=$(files | sed "s|^$dir/||" | fzf --style full --border none --height 100% \
+        name=$(files | sed "s|^$dir/||" | fzf --border none --height 100% \
             --layout reverse --input-label ' Wallpaper ' --list-label ' Files ' \
             --preview-label ' Preview ' --preview "'$0' preview '$dir'/{}" \
             --preview-window 'right,65%') || return 0

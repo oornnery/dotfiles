@@ -7,6 +7,7 @@ hyprlock hypridle hyprsunset hyprpicker waybar mako libnotify swayosd
 grim slurp satty playerctl brightnessctl wireplumber
 networkmanager bluez bluetui wiremix   # Wi-Fi (nmtui), Bluetooth and audio TUIs
 power-profiles-daemon calcurse         # power profiles and the calendar of the bar
+sound-theme-freedesktop                # the sound at the end of a pomodoro
 awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
 vicinae-bin                            # launcher: apps, clipboard, emoji, power, the docs
 
@@ -15,7 +16,9 @@ cosmic-session
 papirus-icon-theme                     # icons for COSMIC and the GTK apps (`theme` picks them)
 
 # Terminal and fonts
-alacritty ttf-firacode-nerd noto-fonts noto-fonts-emoji
+alacritty noto-fonts noto-fonts-emoji
+# Nerd Fonts for `theme font`: FiraCode (the first), JetBrainsMono, CaskaydiaCove, Hack
+ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-cascadia-code-nerd ttf-hack-nerd
 
 # Apps
 firefox helium-browser-bin cosmic-files

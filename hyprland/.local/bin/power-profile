@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# power-profile: the power profile (power-profiles-daemon), with a notification
+# that names it. The bar's icon and its battery menu run it.
+#
+#   power-profile          the next one: power saver -> balanced -> performance
+#   power-profile <name>   that one: power-saver, balanced or performance
+#   power-profile status   the icon for waybar, as JSON (empty without the daemon)
+set -euo pipefail
+
+label() {
+    case $1 in
+        power-saver) echo 'Power saver' ;;
+        performance) echo 'Performance' ;;
+        *) echo 'Balanced' ;;
+    esac
+}
+
+icon() {
+    case $1 in
+        power-saver) echo '󰾆' ;;
+        performance) echo '󰓅' ;;
+        *) echo '󰾅' ;;
+    esac
+}
+
+# The profiles this machine has, in the order of a click (not every one has
+# performance).
+available() { powerprofilesctl list | sed -nE 's/^[* ] ([a-z-]+):$/\1/p'; }
+
+case ${1:-next} in
+    status)
+        current=$(powerprofilesctl get 2>/dev/null) || { echo '{"text": ""}'; exit 0; }
+        printf '{"text": "%s", "class": "%s", "tooltip": "Power profile: %s\\nClick for the next one"}\n' \
+            "$(icon "$current")" "$current" "$(label "$current")" ;;
+    next|power-saver|balanced|performance)
+        target=${1:-next}
+        if [ "$target" = next ]; then
+            current=$(powerprofilesctl get)
+            mapfile -t have < <(available)
+            order=()
+            for p in power-saver balanced performance; do
+                if printf '%s\n' "${have[@]}" | grep -qx "$p"; then order+=("$p"); fi
+            done
+            target=${order[0]}
+            for i in "${!order[@]}"; do
+                if [ "${order[$i]}" = "$current" ]; then target=${order[$(( (i + 1) % ${#order[@]} ))]}; fi
+            done
+        fi
+        powerprofilesctl set "$target"
+        pkill -RTMIN+10 -x waybar || true   # the icon changes now
+        # One notification that each switch replaces.
+        id_file=${XDG_RUNTIME_DIR:-/tmp}/power-profile.id
+        id=$(cat "$id_file" 2>/dev/null || true)
+        notify-send --print-id ${id:+--replace-id="$id"} --expire-time=2000 \
+            --app-name='Power profile' "$(icon "$target")  Power profile" "$(label "$target")" > "$id_file" ;;
+    -h|--help) sed -n '2,8p' "$0" | cut -c3- ;;
+    *) echo "power-profile: unknown profile '$1' (power-saver, balanced, performance)" >&2; exit 1 ;;
+esac

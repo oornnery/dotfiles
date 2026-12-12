@@ -44,11 +44,40 @@ at random.
 Everything else uses the 16 colors of the terminal, so it follows Alacritty:
 starship, fzf, bat, delta, lazygit, yazi, glow, fastfetch, herdr. fzf also
 reads a file `theme` writes (`~/.local/state/theme/fzf.opts`) at every start:
-the line under the cursor takes the theme's selection and accent colors.
+the line under the cursor takes the theme's selection and accent colors, and
+its boxes are round or square (`theme shape`). lazygit reads the corners from
+one too (`~/.local/state/theme/lazygit.yml`).
 
 Helix and Neovim use a theme they ship with when the palette names one
 (`helix = "catppuccin_mocha"`); otherwise Helix uses the terminal colors and
 Neovim builds a theme from the palette (mini.base16).
+
+## Shape, font and icons
+
+The look on top of the colors, the same with every theme. Each takes a value,
+or picks one with no value (fzf in a terminal, Vicinae from the bar's menu:
+the Arch logo → Look):
+
+```bash
+theme shape square    # the corners: round, soft or square (the default)
+theme font Hack       # the font: a Nerd Font installed (FiraCode is the default)
+theme icons compact   # the bar: full (icon and number), compact (icon), text (words)
+theme look            # what is in use
+```
+
+The shape goes everywhere that has corners: the bar and its menus, the window
+borders (Hyprland), the notifications (mako), the volume pop-up (swayosd), the
+lock screen; and in the terminal the boxes of fzf, the floats of Neovim and
+lazygit's panels (those are round or square: soft is round there). The font
+goes to the bar, the notifications, the pop-up, the lock screen, Alacritty and
+COSMIC's monospace font: the bar takes its "Propo" kind, the terminal the plain
+one, so `theme font` lists only the Nerd Fonts installed with both.
+`packages/desktop.txt` installs FiraCode, JetBrainsMono, CaskaydiaCove
+(Cascadia Code) and Hack. The icons are sets in `~/.config/waybar/icons/`.
+
+The choices are saved in `~/.local/state/theme/look`, and fill `{{ radius }}`,
+`{{ radius_small }}`, `{{ font }}`, `{{ corners }}` and `{{ border }}` in the
+templates.
 
 ## COSMIC
 
@@ -66,7 +95,8 @@ by hand goes away at the next `theme`. The live colors of the picker need
 Alacritty: COSMIC Terminal ignores them.
 
 The same file turns on frosted glass (blur behind the panel, the menus and the
-windows; maximized apps stay solid) and sets the icons and fonts. The import
+windows; maximized apps stay solid) and sets the icons and fonts (the monospace
+one is `theme font`'s). The import
 takes the whole file, so these win over what was set in COSMIC's Settings:
 change them in `templates/cosmic.ron.tpl`.
 
@@ -84,7 +114,7 @@ them from `yellow`.
 
 ## How it works
 
-`theme` reads `colors.toml` and fills each template of
+`theme` reads `colors.toml` and the look, and fills each template of
 `themes/.config/themes/templates/`: `{{ red }}` becomes `#f38ba8` and
 `{{ red_strip }}` becomes `f38ba8`. The results go to `~/.local/state/theme/`,
 which the apps read (by an import, an include or a link). Then it tells the

@@ -38,7 +38,7 @@ opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 opt.fillchars = { eob = " " }   -- no ~ after the end of the file
 opt.showmode = false            -- the statusline shows the mode
 opt.laststatus = 3              -- one statusline for all windows
-opt.winborder = "rounded"       -- borders on hover, signature and other floats
+opt.winborder = "rounded"       -- borders on hover, signature and other floats (theme shape)
 opt.pumheight = 10
 opt.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
 
@@ -105,6 +105,7 @@ local function load_theme()
     return
   end
   vim.o.background = theme.background == "light" and "light" or "dark"
+  vim.o.winborder = theme.border or "rounded"   -- round or square, as `theme shape` says
   if theme.colorscheme ~= "" and pcall(vim.cmd.colorscheme, theme.colorscheme) then return end
   require("mini.base16").setup({ palette = theme.palette })
   vim.g.colors_name = "base16-" .. theme.name

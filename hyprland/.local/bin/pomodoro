@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# pomodoro: a focus timer. 25 minutes of focus, then a 5 minute break (15 after
+# every fourth focus), and a notification at each end. The bar's timer runs it
+# (click: its menu, right click: start or pause); a terminal can too.
+#
+#   pomodoro              start, pause or go on
+#   pomodoro start [min]  focus now: 25 minutes, or <min>
+#   pomodoro break [min]  a break now: 5 minutes, or <min>
+#   pomodoro skip         end this part now (focus -> break -> stop)
+#   pomodoro stop         stop, and count the focus parts from zero again
+#   pomodoro status       what it is doing, in words
+#   pomodoro watch        for waybar: one JSON line each second
+#
+# The lengths, in minutes: POMODORO_FOCUS, POMODORO_BREAK, POMODORO_LONG.
+set -euo pipefail
+export LC_NUMERIC=C   # EPOCHREALTIME and `read -t` with a dot, in any language
+
+focus_min=${POMODORO_FOCUS:-25}
+break_min=${POMODORO_BREAK:-5}
+long_min=${POMODORO_LONG:-15}
+file=${XDG_RUNTIME_DIR:-/tmp}/pomodoro
+
+# The state is one line: <part> <end> <left> <count>
+#   part  idle, focus or break
+#   end   when the part ends, in seconds since 1970 (0 while paused)
+#   left  the seconds left, while paused
+#   count the focus parts finished (every fourth earns the long break)
+load() {
+    part=idle end=0 left=0 count=0
+    if [ -r "$file" ]; then read -r part end left count < "$file" || true; fi
+}
+save() { echo "$part $end $left $count" > "$file"; }
+
+notify() {  # notify <title> [body]: one notification, replaced by the next, and a sound
+    local id
+    id=$(cat "$file.id" 2>/dev/null || true)
+    notify-send --print-id ${id:+--replace-id="$id"} --app-name=Pomodoro "$@" > "$file.id"
+    local sound=/usr/share/sounds/freedesktop/stereo/complete.oga
+    if [ -r "$sound" ] && command -v pw-play >/dev/null; then pw-play "$sound" & fi
+}
+
+focus() {
+    part=focus end=$((EPOCHSECONDS + ${1:-$focus_min} * 60)) left=0
+    save
+    notify "󰔟  Focus: ${1:-$focus_min} minutes" 'The bar counts them down'
+}
+
+rest() {
+    part=break end=$((EPOCHSECONDS + $1 * 60)) left=0
+    save
+}
+
+finish() {  # the part in progress is over: on to the next
+    if [ "$part" = focus ]; then
+        count=$((count + 1))
+        if [ $((count % 4)) = 0 ]; then minutes=$long_min; else minutes=$break_min; fi
+        rest "$minutes"
+        notify "󰶟  Break: $minutes minutes" "Focus parts done: $count"
+    else
+        part=idle end=0 left=0
+        save
+        notify '󰔛  The break is over' 'Right click the timer (or run pomodoro) to focus again'
+    fi
+}
+
+clock() {  # clock <seconds>: mm:ss
+    printf '%02d:%02d' $(($1 / 60)) $(($1 % 60))
+}
+
+remaining() {  # the seconds left of the part in progress
+    if [ "$end" -gt 0 ]; then echo $((end > EPOCHSECONDS ? end - EPOCHSECONDS : 0)); else echo "$left"; fi
+}
+
+due() {  # the part ran out: go on, once (each bar on each screen runs a watch)
+    local lock
+    exec {lock}> "$file.lock"
+    flock "$lock"
+    load
+    if [ "$part" != idle ] && [ "$end" -gt 0 ] && [ "$EPOCHSECONDS" -ge "$end" ]; then finish; fi
+    exec {lock}>&-
+}
+
+watch() {
+    local pause wait secs time text class tip
+    exec {pause}<> <(:)   # a pipe nothing writes to: `read -t` on it waits without a process
+    while :; do
+        load
+        if [ "$part" != idle ] && [ "$end" -gt 0 ] && [ "$EPOCHSECONDS" -ge "$end" ]; then due; fi
+        secs=$((end > EPOCHSECONDS ? end - EPOCHSECONDS : left))
+        printf -v time '%02d:%02d' $((secs / 60)) $((secs % 60))
+        case $part in
+            focus) if [ "$end" -gt 0 ]; then
+                       class=focus text="󰔟 $time" tip="Focus: $time left"
+                   else
+                       class=paused text="󱫟 $time" tip="Paused: $time left of the focus"
+                   fi ;;
+            break) if [ "$end" -gt 0 ]; then
+                       class=break text="󰶟 $time" tip="Break: $time left"
+                   else
+                       class=paused text="󱫟 $time" tip="Paused: $time left of the break"
+                   fi ;;
+            *) class=idle text='󰔛' tip="Pomodoro: $focus_min minutes of focus, $break_min of break" ;;
+        esac
+        tip+="\nFocus parts done: $count\nClick: the menu · right click: start or pause"
+        printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' "$text" "$class" "$tip"
+        # Wait for the next second to begin.
+        printf -v wait '0.%06d' $((999999 - 10#${EPOCHREALTIME#*[.,]}))
+        read -rt "$wait" -u "$pause" || true
+    done
+}
+
+load
+case ${1:-toggle} in
+    toggle)
+        if [ "$part" = idle ]; then
+            focus
+        elif [ "$end" -gt 0 ]; then
+            left=$(remaining) end=0
+            save
+            notify "󱫟  Paused: $(clock "$left") left" 'Right click the timer to go on'
+        else
+            end=$((EPOCHSECONDS + left)) left=0
+            save
+            notify "󰐊  Going on: $(clock $((end - EPOCHSECONDS))) left"
+        fi ;;
+    start) focus "${2:-}" ;;
+    break) rest "${2:-$break_min}"; notify "󰶟  Break: ${2:-$break_min} minutes" ;;
+    skip)  if [ "$part" = idle ]; then echo 'pomodoro: nothing to skip'; else finish; fi ;;
+    stop)  part=idle end=0 left=0 count=0; save; notify '󰓛  Pomodoro stopped' ;;
+    status)
+        case $part in
+            idle) echo "stopped ($count focus parts done)" ;;
+            *) state=running; [ "$end" -gt 0 ] || state=paused
+               echo "$part, $state: $(clock "$(remaining)") left ($count focus parts done)" ;;
+        esac ;;
+    watch) watch ;;
+    -h|--help) sed -n '2,15p' "$0" | cut -c3- ;;
+    *) echo "pomodoro: unknown action '$1' (pomodoro --help lists them)" >&2; exit 1 ;;
+esac

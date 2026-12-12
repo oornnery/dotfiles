@@ -78,19 +78,26 @@ bind("SUPER + mouse:272", "Move window with the mouse", hl.dsp.window.drag(), { 
 bind("SUPER + mouse:273", "Resize window with the mouse", hl.dsp.window.resize(), { mouse = true })
 
 -- Workspaces --------------------------------------------------------------------
-for n = 1, 10 do
-  local key = "code:" .. (n + 9)   -- the keys 1..9 and 0
-  bind("SUPER + " .. key, "Workspace " .. n, hl.dsp.focus({ workspace = n }))
-  bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. n, hl.dsp.window.move({ workspace = n }))
+-- Each screen has its own 1 to 5: `workspace` turns n into that screen's (the
+-- second screen's 1 is Hyprland's 6, and the bar shows it as 1). Straight from
+-- Hyprland, not through uwsm-app: it is faster.
+for n = 1, 5 do
+  local key = "code:" .. (n + 9)   -- the keys 1..5
+  bind("SUPER + " .. key, "Workspace " .. n .. " (of this screen)", hl.dsp.exec_cmd("workspace " .. n))
+  bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. n, hl.dsp.exec_cmd("workspace move " .. n))
 end
-bind("SUPER + Tab", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
-bind("SUPER + SHIFT + Tab", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
+bind("SUPER + Tab", "Next workspace (of this screen)", hl.dsp.focus({ workspace = "m+1" }))
+bind("SUPER + SHIFT + Tab", "Previous workspace (of this screen)", hl.dsp.focus({ workspace = "m-1" }))
+-- Alt+Tab goes through the windows of this workspace, as on other desktops.
+bind("ALT + Tab", "Next window", hl.dsp.window.cycle_next())
+bind("ALT + SHIFT + Tab", "Previous window", hl.dsp.window.cycle_next({ next = false }))
 bind("SUPER + S", "Scratchpad", hl.dsp.workspace.toggle_special("scratchpad"))
 bind("SUPER + SHIFT + S", "Move window to scratchpad", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
 
 -- Screen ------------------------------------------------------------------------
 bind("Print", "Screenshot of an area", "screenshot")
 bind("SHIFT + Print", "Screenshot of the screen", "screenshot screen")
+bind("CTRL + Print", "Screenshot of a window (click it)", "screenshot window")
 bind("SUPER + SHIFT + C", "Pick a color", "hyprpicker --autocopy")
 bind("SUPER + N", "Night light on/off", "sh -c 'pkill -x hyprsunset || hyprsunset --temperature 4500'")
 bind("SUPER + SHIFT + R", "Reload Hyprland", "hyprctl reload")

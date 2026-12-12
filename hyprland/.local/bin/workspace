@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# workspace <n>       go to workspace n (1 to 5) of the screen in focus
+# workspace move <n>  move the window there
+#
+# Each screen has its own 1 to 5 (Super+1..5). Hyprland numbers them
+# (screen id × 5) + n, the way waybar makes its persistent ones: 1-5 on the
+# first screen, 6-10 on the second... and the bar shows them as 1 to 5 again.
+# The screen ids: `hyprctl monitors`.
+set -euo pipefail
+
+action=focus
+if [ "${1:-}" = move ]; then action=window.move; shift; fi
+n=${1:-}
+case $n in
+    [1-5]) ;;
+    *) echo "workspace: a number from 1 to 5" >&2; exit 1 ;;
+esac
+
+id=$(hyprctl -j activeworkspace | jq '.monitorID')
+hyprctl dispatch "hl.dsp.$action({ workspace = $((id * 5 + n)) })" >/dev/null
