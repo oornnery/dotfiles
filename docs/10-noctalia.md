@@ -145,7 +145,7 @@ control center.
 | Camera | `screenshot` | |
 | Clipboard | `launcher clipboard` | |
 | Moon or sun | the other mode: `theme toggle` (the icon is the mode in use) | |
-| Sunset | night light: hyprsunset at 4500 K on or off | |
+| Sunset | night light: `nightlight`, hyprsunset at 4500 K on or off | |
 | CPU, memory, disk | the System tab: graphs | |
 | Network | the Network tab: Wi-Fi switch, the networks around | right: network on/off |
 | Bluetooth | the Bluetooth tab: switch, devices, pairing | right: Bluetooth on/off |

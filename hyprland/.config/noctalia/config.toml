@@ -98,14 +98,14 @@ tooltip = "Dark or light (theme toggle)"
 [widget.theme-button.actions]
 left = "exec theme toggle"
 
-# hyprsunset, as waybar's menu, not Noctalia's own night light: only one can tint the screen.
+# `nightlight` (hyprsunset), as Super+N and waybar's button, not Noctalia's own night light:
+# only one can tint the screen.
 [widget.nightlight-button]
 type = "custom_button"
 glyph = "sunset"
 tooltip = "Night light (hyprsunset at 4500 K)"
 [widget.nightlight-button.actions]
-# shortcut: inline until dev's `nightlight` script is merged here; then left = "exec nightlight"
-left = "exec pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500"
+left = "exec nightlight"
 
 [widget.cpu]
 type = "sysmon"
