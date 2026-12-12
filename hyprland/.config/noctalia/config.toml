@@ -19,7 +19,7 @@ polkit_agent = false        # hyprpolkitagent asks for passwords
 avatar_path = "/usr/share/pixmaps/archlinux-logo.png"   # the Home tab: the OS logo, as fastfetch
 circular_avatar = false
 
-# Fewer words: the shortcuts, tabs and categories as icons (their names on hover).
+# Fewer words: the control center's shortcuts as icons (their names on hover).
 [control_center]
 show_shortcut_labels = false
 show_avatar_border = false
@@ -38,10 +38,68 @@ type = "mic_mute"
 [[control_center.shortcuts]]
 type = "power_profile"
 
+# The launcher: the search field on top and its tabs (the categories) as
+# icons, as the bar's; no logo by the field, no buttons.
 [shell.launcher]
-show_navigation_labels = false
+layout = "simple"
+search_position = "top"
 category_icons_only = true
+show_session_button = false
+show_settings_button = false
 show_app_origin_indicator = false
+
+# The repo's lists as sources of the launcher, the same as Walker's menus:
+# `launcher lines <list>` makes the lines, `launcher pick <list>` runs one.
+# `launcher keys` (Super+/), `launcher docs` (Super+F1)... open them.
+
+[shell.launcher.dmenu.entry.keys]   # /keys: every key of Hyprland; Enter copies it
+label = "Keys"
+prefix = "keys"
+glyph = "keyboard"
+command = "$HOME/.local/bin/launcher lines keys"
+exec = "$HOME/.local/bin/launcher pick keys {selection}"
+
+[shell.launcher.dmenu.entry.docs]   # /docs: each section of the docs; Enter reads its page
+label = "Docs"
+prefix = "docs"
+glyph = "book"
+command = "$HOME/.local/bin/launcher lines docs"
+exec = "$HOME/.local/bin/launcher pick docs {selection}"
+
+[shell.launcher.dmenu.entry.snippets]   # /snip: the snippets of pet; Enter copies the command
+label = "Snippets"
+prefix = "snip"
+glyph = "code"
+command = "$HOME/.local/bin/launcher lines snippets"
+exec = "$HOME/.local/bin/launcher pick snippets {selection}"
+
+[shell.launcher.dmenu.entry.wallpapers]   # /wall: the wallpapers; Enter sets it
+label = "Wallpapers"
+prefix = "wall"
+glyph = "photo"
+command = "$HOME/.local/bin/launcher lines wallpapers"
+exec = "$HOME/.local/bin/launcher pick wallpapers {selection}"
+
+[shell.launcher.dmenu.entry.theme]   # /theme: every choice of theme's menus
+label = "Theme"
+prefix = "theme"
+glyph = "palette"
+command = "$HOME/.local/bin/launcher lines theme"
+exec = "$HOME/.local/bin/launcher pick theme {selection}"
+
+[shell.launcher.dmenu.entry.dots]   # /dots: the commands of dots
+label = "Dots"
+prefix = "dots"
+glyph = "terminal-2"
+command = "$HOME/.local/bin/launcher lines dots"
+exec = "$HOME/.local/bin/launcher pick dots {selection}"
+
+[shell.launcher.dmenu.entry.reload]   # /reload: what to start again
+label = "Reload"
+prefix = "reload"
+glyph = "refresh"
+command = "$HOME/.local/bin/launcher lines reload"
+exec = "$HOME/.local/bin/launcher pick reload {selection}"
 
 [wallpaper]
 enabled = false             # `wallpaper` (awww, mpvpaper) draws it

@@ -10,12 +10,17 @@
 #   launcher use vicinae|walker switch; walker starts its services, vicinae stops them
 #   launcher start              at login (autostart.lua): Walker's services, when it
 #                               is the one in use
+#   launcher lines <list>       the lines of a list for Noctalia's launcher: title, a
+#                               tab, what it is (keys, docs, snippets, wallpapers,
+#                               theme, dots, reload)
+#   launcher pick <list> <line> do what that line of the list does
 #
 # Vicinae is the default, and its server runs either way: the pickers of `theme`
 # and `wallpaper` are its dmenu. Walker and what it needs: docs/09-walker.md.
 # With Noctalia on (`panel noctalia`), its own panels open the apps (with its
-# calculator and the windows), the clipboard, emoji and the power menu; the
-# repo's menus stay with Vicinae or Walker.
+# calculator and the windows), the clipboard, emoji, the power menu and Wi-Fi,
+# and the repo's lists are sources of its launcher (/keys, /docs...: its
+# config.toml), made by `launcher lines` and run by `launcher pick`.
 set -euo pipefail
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/launcher
@@ -69,12 +74,72 @@ open_walker() {
     esac
 }
 
-open_noctalia() {  # returns for the lists Noctalia has no panel for
+open_noctalia() {
     case $1 in
-        apps)      exec noctalia msg panel-toggle launcher ;;
-        clipboard) exec noctalia msg panel-toggle clipboard ;;
-        emoji)     exec noctalia msg panel-toggle launcher /emo ;;
-        power)     exec noctalia msg panel-toggle session ;;
+        apps)       exec noctalia msg panel-toggle launcher ;;
+        clipboard)  exec noctalia msg panel-toggle clipboard ;;
+        emoji)      exec noctalia msg panel-toggle launcher /emo ;;
+        power)      exec noctalia msg panel-toggle session ;;
+        wifi)       exec noctalia msg panel-open control-center network ;;
+        snippets)   exec noctalia msg panel-toggle launcher /snip ;;
+        wallpapers) exec noctalia msg panel-toggle launcher /wall ;;
+        *)          exec noctalia msg panel-toggle launcher "/$1" ;;   # keys, docs, theme, dots, reload
+    esac
+}
+
+docs=${DOTFILES:-$HOME/dotfiles}/docs
+wallpapers=${WALLPAPERS:-$HOME/Pictures/Wallpapers}
+theme_lines=${XDG_STATE_HOME:-$HOME/.local/state}/theme/menu.tsv
+
+lines() {  # lines <list>: title<TAB>what, one a line
+    case $1 in
+        keys)   # what binds.lua describes; modmask is a sum of bits, one per modifier
+            hyprctl binds -j | jq -r '.[] | select(.description != "") | .description as $what |
+                [ (if (.modmask / 64 | floor) % 2 == 1 then "Super" else empty end),
+                  (if (.modmask / 8 | floor) % 2 == 1 then "Alt" else empty end),
+                  (if (.modmask / 4 | floor) % 2 == 1 then "Ctrl" else empty end),
+                  (if .modmask % 2 == 1 then "Shift" else empty end),
+                  (if .key != "" then .key else ((.keycode - 9) % 10 | tostring) end)
+                ] | join(" + ") + "\t" + $what' ;;
+        docs)   # each section: its title, the page and its file
+            awk '/^```/ { code = !code } code { next }
+                 FNR == 1 { page = ""; file = FILENAME; sub(/.*\//, "", file) }
+                 /^# / && page == "" { page = substr($0, 3); print page "\t" file; next }
+                 /^## / { print substr($0, 4) "\t" page " · " file }' "$docs"/*.md ;;
+        snippets)
+            yq -p toml -o json -I0 '.snippets' "$HOME/.config/pet/snippet.toml" |
+                jq -r '.[] | (.command | gsub("[\t\n]"; " ") | gsub("^ +| +$"; "")) as $c | (.description // $c) + "\t" + $c' ;;
+        wallpapers)
+            find -L "$wallpapers" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+                -o -iname '*.gif' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \) | sort |
+                awk -v root="$wallpapers/" '{ f = $0; sub(root, "", f); n = split(f, p, "/"); dir = n > 1 ? substr(f, 1, length(f) - length(p[n]) - 1) : "."; print p[n] "\t" dir }' ;;
+        theme)  # every choice of `theme`'s menus (theme --entries): the group, what, the one in use
+            { cat "$theme_lines" 2>/dev/null || theme --entries; } |
+                awk -F'\t' '$6 !~ /^menu:/ { g = $1 == "theme" ? "theme" : substr($1, 7); print $2 "\t" g " · " $3 ($7 == 1 ? " · in use" : "") }' ;;
+        dots|reload)
+            if [ "$1" = dots ]; then dots --commands; else dots reload --list; fi |
+                awk -F: '{ print $1 "\t" substr($0, length($1) + 2) }' ;;
+        *) echo "launcher: no lines for $1" >&2; return 2 ;;
+    esac
+}
+
+pick() {  # pick <list> <line>: the line as `lines` made it
+    local title=${2%%$'\t'*} what=${2#*$'\t'} group command
+    case $1 in
+        keys)       printf %s "$title" | wl-copy ;;
+        snippets)   printf %s "$what" | wl-copy ;;
+        docs)       exec uwsm-app -- alacritty --class TUI.float -e glow -p "$docs/${what##* }" ;;
+        wallpapers) if [ "$what" = . ]; then exec wallpaper "$wallpapers/$title"; else exec wallpaper "$wallpapers/$what/$title"; fi ;;
+        theme)
+            group=${what%% ·*}
+            [ "$group" = theme ] || group=theme-$group
+            command=$({ cat "$theme_lines" 2>/dev/null || theme --entries; } |
+                awk -F'\t' -v m="$group" -v t="$title" '$1 == m && $2 == t { print $6; exit }')
+            [ -n "$command" ] || { echo "launcher: no $title in $group" >&2; return 1; }
+            exec sh -c "$command" ;;
+        dots)       exec dots "$title" ;;
+        reload)     exec dots reload "$title" ;;
+        *) echo "launcher: nothing to pick in $1" >&2; return 2 ;;
     esac
 }
 
@@ -98,6 +163,8 @@ use() {
 
 case ${1:-apps} in
     use)   use "${2:-}" ;;
+    lines) lines "${2:-}" ;;
+    pick)  pick "${2:-}" "${3:-}" ;;
     start) if [ "$(in_use)" = walker ]; then start_walker; fi ;;
     apps)
         if pgrep -x noctalia >/dev/null; then open_noctalia apps; fi

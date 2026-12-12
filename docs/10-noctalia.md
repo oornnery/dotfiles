@@ -102,9 +102,24 @@ already:
 
 Noctalia's own launcher, clipboard history, emoji and power menu are in use
 while it runs: `launcher` opens them (`Super+R` the apps, with its calculator
-and the windows; `Super+V` the clipboard; `Super+.` emoji; the power menu),
-and the repo's menus still go to Vicinae or Walker. With waybar, all of them
-are Vicinae's or Walker's again. The clipboard history is Noctalia's own
+and the windows; `Super+V` the clipboard; `Super+.` emoji; the power menu; the
+Wi-Fi list is its Network tab). The repo's lists are sources of its launcher
+too, the same lines as Walker's menus, without their pictures:
+
+| Source | Key | What Enter does |
+| ------ | --- | --------------- |
+| `/keys` | `Super+/` | copies the keys |
+| `/docs` | `Super+F1` | reads the page of that section (glow) |
+| `/snip` | `Super+Shift+/` | copies the command of pet's snippet |
+| `/wall` | | sets the wallpaper |
+| `/theme` | `Super+Ctrl+T` | that choice of `theme`: colors, shape, font, dark/light... |
+| `/dots` | `Super+Alt+Space` | runs that command of `dots` |
+| `/reload` | | starts that part again |
+
+`launcher lines <list>` makes each source's lines (title, a tab, what it is),
+and `launcher pick <list> <line>` runs the one picked; each source is a
+`[shell.launcher.dmenu.entry.<list>]` of `config.toml`. With waybar, all of
+them are Vicinae's or Walker's again. The clipboard history is Noctalia's own
 (`clipboard_enabled = true`): it does not see what Vicinae or Walker kept.
 
 Its power menu (the last block of the bar) locks with `loginctl lock-session`,
@@ -152,9 +167,12 @@ Noctalia's icons are its own (Tabler).
 
 Fewer words everywhere: the control center's shortcuts (Wi-Fi, Bluetooth, keep
 awake, do not disturb, microphone, power profile; not its night light, as
-`nightlight` tints the screen), the launcher's tabs and its categories are
-icons, their names on hover. The Home tab and the launcher show the Arch logo
-(`/usr/share/pixmaps/archlinux-logo.png`) in place of a photo, as fastfetch.
+`nightlight` tints the screen) are icons, their names on hover. The Home tab
+shows the Arch logo (`/usr/share/pixmaps/archlinux-logo.png`) in place of a
+photo, as fastfetch. The launcher is the search field on top, its tabs (the
+categories) as icons, and the list: no logo by the field, no buttons
+(`layout = "simple"`). Emoji, the calculator and the windows: `/emo`, `/calc`,
+`/win` in the field.
 
 ## The bar
 
