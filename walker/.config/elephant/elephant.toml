@@ -1,7 +1,0 @@
-# elephant: the data behind Walker (apps, clipboard, emoji, files, the menus of
-# menus/). A provider is a package (packages/walker.txt); each reads its own
-# <provider>.toml here. Every option: `elephant generatedoc`.
-
-# The terminal for what runs in one (packages, `runner` with Shift+Return).
-# Found by itself it could be another; uwsm-app makes it a unit like the rest.
-terminal_cmd = "uwsm-app -- alacritty -e"

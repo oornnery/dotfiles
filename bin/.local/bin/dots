@@ -15,8 +15,8 @@
 #   # terminal: no         (or hold; none: it needs one)
 #
 # The menu, the help and the completion read those lines. From a key or the
-# bar (Super+Alt+Space opens the menu), with no terminal, the menu is the
-# launcher's (Walker or Vicinae), and a command that needs a terminal opens in
+# bar (Super+Alt+Space opens the menu), with no terminal, the menu is
+# the menus panel at Dots (a panel of Noctalia), and a command that needs a terminal opens in
 # a floating one: "hold" keeps it open to read what it printed, "no" runs
 # without one (theme, wallpaper, reload).
 set -euo pipefail
@@ -72,7 +72,7 @@ cmd=${1:-}
 case $cmd in
     '')
         [ -t 2 ] || [ -n "${WAYLAND_DISPLAY:-}" ] || exec "$0" help   # a script, not a person
-        if [ "$DOTS_UI" = walker ]; then exec launcher dots; fi   # with icons: elephant's menus/dots.lua
+        if [ "$DOTS_UI" = noctalia ]; then exec launcher dots; fi   # the menus panel, at Dots (launcher lines dots)
         cmd=$(commands | awk -F'\t' '{ printf "%s\t%-7s %s\n", $1, $2, $3 }' | ui_pick dots) || exit 0
         exec "$0" "$cmd" ;;
     help|-h|--help) help "$@" ;;

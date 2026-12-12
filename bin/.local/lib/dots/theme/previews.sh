@@ -18,11 +18,9 @@ preview_svg() {  # preview_svg <key> <value>: icons-dark and icons-light for the
     case $key in
         labels)
             case $v in
-                full) sample='󰻠 16%   󰍛 34%   󰤨   󰕾 45%   󰁹 99%' ;;
                 compact) sample='󰻠     󰍛     󰤨     󰕾     󰁹' ;;
-                *) sample='cpu 16%  mem 34%  wifi  vol 45%  bat 99%' ;;
+                *) sample='󰻠 16%   󰍛 34%   󰤨   󰕾 45%   󰁹 99%' ;;
             esac
-            # shortcut: the samples are written here, not read from waybar's icons/*.jsonc; read them if a set is added
             printf '<rect width="640" height="240" fill="%s"/><rect x="24" y="80" width="592" height="80" rx="%s" fill="%s"/>' "$bg" "$r" "$sf"
             printf '<text x="320" y="131" text-anchor="middle" font-family="%s" font-size="26" fill="%s">%s</text>' "$font" "$fg" "$sample" ;;
         shape)

@@ -5,13 +5,12 @@
 #   nightlight          on <-> off
 #   nightlight on|off
 #   nightlight status   on or off
-#   nightlight bar      the bar's button, as JSON
 set -euo pipefail
 temperature=4500
 
 lit() { pgrep -x hyprsunset >/dev/null; }
 
-settle() {  # settle on|off: until hyprsunset is up or gone (a second at most), so the button reads it right
+settle() {  # settle on|off: until hyprsunset is up or gone (a second at most), so `status` reads it right
     local _
     for _ in $(seq 20); do
         if [ "$1" = on ]; then lit && return 0; else lit || return 0; fi
@@ -26,13 +25,7 @@ case ${1:-toggle} in
     off)    pkill -x hyprsunset || true
             settle off ;;
     status) if lit; then echo on; else echo off; fi; exit ;;
-    bar)    if lit; then
-                printf '{"text": "󱩌", "class": "on", "tooltip": "Night light: on (%s K)\\nClick: off (Super+N)"}\n' "$temperature"
-            else
-                printf '%s\n' '{"text": "󱩍", "class": "off", "tooltip": "Night light: off\nClick: on (Super+N)"}'
-            fi
-            exit ;;
-    -h|--help) sed -n '2,8p' "$0" | cut -c3-; exit ;;
-    *)      echo "nightlight: toggle, on, off, status or bar" >&2; exit 2 ;;
+    -h|--help) sed -n '2,7p' "$0" | cut -c3-; exit ;;
+    *)      echo "nightlight: toggle, on, off or status" >&2; exit 2 ;;
 esac
-pkill -RTMIN+9 -x waybar || true   # the button changes now
+noctalia msg plugin dots/menus:state all refresh >/dev/null 2>&1 &   # the bar's button takes the new color

@@ -20,16 +20,6 @@ theme_apply() {  # theme_apply <name> <the theme before it, or nothing>
           printf '\n// Added by theme (theme interface shape).\nui {\n    pane_frames {\n        rounded_corners %s\n    }\n}\n' "$rounded"
         } > "$THEME_OUT/zellij-config.kdl"
     fi
-    # The desktop ones only where there is a desktop (not on WSL).
-    if [ -d "$HOME/.config/waybar" ]; then
-        theme_link waybar.css "$HOME/.config/waybar/theme.css"
-        # The bar's labels: one of the sets in its icons/ folder, which config.jsonc includes.
-        ln -sfn "icons/$(look_get labels).jsonc" "$HOME/.config/waybar/icons.jsonc"
-    fi
-    if [ -d "$HOME/.config/swayosd" ]; then theme_link swayosd.css "$HOME/.config/swayosd/theme.css"; fi
-    if [ -d "$HOME/.config/swaync" ]; then theme_link swaync.css "$HOME/.config/swaync/theme.css"; fi
-    if has vicinae; then theme_link vicinae.toml "${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/themes/current.toml"; fi
-
     # Tell the apps that are running.
     pkill -USR1 -x helix || true   # Helix reloads its config
     pkill -USR1 -x nvim || true    # Neovim reloads the theme (see init.lua)
@@ -56,11 +46,10 @@ theme_apply() {  # theme_apply <name> <the theme before it, or nothing>
         gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
         gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
     fi
-    # The desktop. Hyprland reads the theme file through an include; Vicinae
-    # sees its theme file change by itself; swayosd reads its style when it starts.
+    # The desktop. Hyprland reads the theme file through an include; Noctalia
+    # takes its colors and look again (panel theme).
     if pgrep -x Hyprland >/dev/null; then
-        app_reload hypr waybar swaync || true
-        if pgrep -x swayosd-server >/dev/null; then app_reload swayosd || true; fi
+        app_reload hypr noctalia || true
         # A wallpaper of this theme, when there is a folder for it and the theme
         # changed (`dots pull` fills the same one in again: the wallpaper stays).
         walls=${WALLPAPERS:-$HOME/Pictures/Wallpapers}/$name

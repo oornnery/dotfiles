@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # power-profile: the power profile (power-profiles-daemon), with a notification
-# that names it. The bar's icon and its battery menu run it.
+# that names it. Noctalia's own block switches it too.
 #
 #   power-profile          the next one: power saver -> balanced -> performance
 #   power-profile <name>   that one: power-saver, balanced or performance
-#   power-profile status   the icon for waybar, as JSON (empty without the daemon)
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
@@ -31,10 +30,6 @@ icon() {
 available() { powerprofilesctl list | sed -nE 's/^[* ] ([a-z-]+):$/\1/p'; }
 
 case ${1:-next} in
-    status)
-        current=$(powerprofilesctl get 2>/dev/null) || { echo '{"text": ""}'; exit 0; }
-        printf '{"text": "%s", "class": "%s", "tooltip": "Power profile: %s\\nClick for the next one"}\n' \
-            "$(icon "$current")" "$current" "$(label "$current")" ;;
     next|power-saver|balanced|performance)
         target=${1:-next}
         if [ "$target" = next ]; then
@@ -50,8 +45,7 @@ case ${1:-next} in
             done
         fi
         powerprofilesctl set "$target"
-        pkill -RTMIN+10 -x waybar || true   # the icon changes now
         ui_notify --replace power-profile --time 2000 'Power profile' "$(icon "$target")  Power profile" "$(label "$target")" ;;
-    -h|--help) sed -n '2,8p' "$0" | cut -c3- ;;
+    -h|--help) sed -n '2,6p' "$0" | cut -c3- ;;
     *) echo "power-profile: unknown profile '$1' (power-saver, balanced, performance)" >&2; exit 1 ;;
 esac

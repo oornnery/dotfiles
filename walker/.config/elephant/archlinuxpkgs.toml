@@ -1,3 +1,0 @@
-# Search Arch packages (`walker -m archlinuxpkgs`, or ";" then "Arch"):
-# install with paru, the AUR helper of this repo (the default is yay).
-command_install = "paru -S %VALUE%"

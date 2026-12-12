@@ -17,7 +17,7 @@ hl.window_rule({ match = { class = "^TUI\\.float$" }, float = true, center = tru
 -- COSMIC Settings (a click on the battery opens its power page) floats too.
 hl.window_rule({ match = { class = "^com\\.system76\\.CosmicSettings$" }, float = true, center = true, size = { 1000, 700 } })
 
--- Noctalia's settings window (`panel noctalia`) floats.
+-- Noctalia's settings window floats.
 hl.window_rule({ match = { class = "^dev\\.noctalia\\.Noctalia$" }, float = true, center = true, size = { 1100, 800 } })
 
 -- Videos and pictures stay solid out of focus (look.lua makes the others a little
@@ -35,9 +35,6 @@ hl.window_rule({ match = { title = "^(Open|Save|Choose).*" }, float = true, cent
 -- Picture in picture: floating, small, on every workspace.
 hl.window_rule({ match = { title = "^(Picture.in.[Pp]icture)$" }, float = true, pin = true, size = { 640, 360 } })
 
--- The launcher, Vicinae or Walker, shows up at once, without the fade.
-hl.layer_rule({ match = { namespace = "vicinae" }, name = "vicinae-no-animation", no_anim = true })
-hl.layer_rule({ match = { namespace = "walker" }, name = "walker-no-animation", no_anim = true })
 -- Noctalia animates its own bar, panels, toasts and pop-ups: Hyprland's on top glitches.
 hl.layer_rule({
   match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },

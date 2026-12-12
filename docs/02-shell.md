@@ -84,7 +84,7 @@ docker, pacman, logs, yt-dlp, ffmpeg. They are in
 - `Ctrl+X Ctrl+R` puts one on the line, `snip` runs one.
 - `prev` saves the last command as a new one.
 - `<name=default>` in a command is a parameter pet asks for.
-- In the desktop, `Super+Shift+/` searches them in Vicinae.
+- In the desktop, `Super+Shift+/` searches them in the menus panel (its Snippets tab).
 
 ## Tools that start with the shell
 

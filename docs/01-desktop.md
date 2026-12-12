@@ -1,12 +1,10 @@
 # Desktop
 
-Hyprland, with Vicinae as the launcher, waybar at the top and swaync for
-notifications. The config is in `hyprland/.config/hypr/`, one file per topic.
-`Super+/` lists every key live, `Super+F1` opens these docs.
-
-waybar, swaync and swayosd can give way to Noctalia, which does the three in
-one program: `panel noctalia`, and `panel waybar` to come back (see
-[Noctalia](10-noctalia.md)). This page describes the default, waybar.
+Hyprland, with Noctalia as the shell: the bar at the top, the notifications,
+the volume pop-up and the launcher (see [Noctalia](10-noctalia.md)). The config
+is in `hyprland/.config/hypr/`, one file per topic. `Super+/` (or
+`Super+Alt+K`) lists every key live, `Super+F1` (or `Super+Alt+H`) opens these
+docs.
 
 ## Log in
 
@@ -32,7 +30,7 @@ lost, so apps ask you to sign in once more).
 | Keys | Opens |
 | ---- | ----- |
 | `Super+Return` | Terminal (Alacritty) |
-| `Super+R` | Launcher (Vicinae) |
+| `Super+R` | Launcher: the apps, then theme, keys, docs... in tabs |
 | `Super+B` | Browser (Helium) |
 | `Super+Shift+B` | Browser (Firefox), for when Helium fails |
 | `Super+E` | Files in the terminal (yazi) |
@@ -45,63 +43,30 @@ lost, so apps ask you to sign in once more).
 btop, wiremix, nmtui and bluetui open in a floating terminal in the middle of
 the screen (class `TUI.float`, see `rules.lua`).
 
-## Launcher (Vicinae)
+## Launcher
 
-`Super+R` opens it. Type to search apps, commands, settings, or do math
-(`2+2*3`). `Enter` runs the first action, `Ctrl+B` shows every action of an
-item, `Esc` goes back, `Ctrl+,` opens its settings.
+`Super+R` opens the menus panel at its first tab, the apps: type to search,
+`Enter` opens the one under the cursor, `Esc` or the same key closes it. Beside
+the list is what that line is: an app's icon and command, a key on a drawn
+keyboard, a doc's section. `Tab` goes to the next tab: the theme, the keys,
+the docs, the snippets, the wallpapers, `dots` and its reloads; the keys below
+open it at theirs (see [Noctalia](10-noctalia.md#the-launcher)).
 
-Walker can take its place, on the same keys: `launcher use walker`, and
-`launcher use vicinae` to come back (see [Walker](09-walker.md)).
-
-| Keys | Opens in Vicinae | In the terminal (fzf) |
-| ---- | ---------------- | --------------------- |
+| Keys | Opens | In the terminal (fzf) |
+| ---- | ----- | --------------------- |
 | `Super+V` | Clipboard history | |
 | `Super+.` | Emoji | |
-| `Super+/` | Hyprland keys, live from `hyprctl binds` | `keys` (`Alt+?`), with every other key too |
-| `Super+F1` | These docs, searchable by any word | `docs` |
-| `Super+Shift+/` | Snippets (pet): copy or paste a command | `Ctrl+X Ctrl+R` |
-| `Super+Ctrl+W` | Wallpapers, with previews | `wallpaper` |
+| `Super+/`, `Super+Alt+K` | Hyprland keys, live from `hyprctl binds` | `keys` (`Alt+?`), with every other key too |
+| `Super+F1`, `Super+Alt+H` | These docs, searchable by any word | `docs` |
+| `Super+Shift+/` | Snippets (pet): copy a command | `Ctrl+X Ctrl+R` |
+| `Super+Ctrl+W` | Wallpapers | `wallpaper` |
 | `Super+Ctrl+T` | Theme: colors, dark/light, icons, interface | `theme` |
-| `Super+Alt+Space` | System menu: theme, wallpaper, reload, update, docs... in the launcher | `dots` |
+| `Super+Alt+Space` | System menu: theme, wallpaper, reload, update, docs... | `dots` |
 | `Super+Escape` | Lock, suspend, log out, reboot, power off | |
 
 The terminal ones are full screen in fzf, laid out like television: the search
 on top, the list, and a preview on the right (the section, the palette, the
 image). `docs` works on WSL too.
-
-Also built in: file search, window switcher, media controls, notes, snippets
-of its own and the Raycast store. The repo's settings are in
-`vicinae/.config/vicinae/dotfiles.jsonc`; the docs, keys and snippets commands
-are the extension in `extensions/dotfiles/`.
-
-## Vicinae extensions
-
-From the [Vicinae store](https://www.vicinae.com/extensions), listed in
-`packages/vicinae.txt` and installed by `./install.sh vicinae`. Type their name
-in `Super+R`:
-
-| Type | For |
-| ---- | --- |
-| Search Arch packages | The repos and the AUR |
-| Check Pacman for Updates | What `pacman -Syu` would bring |
-| Services | systemd services: start, stop, logs |
-| Process Manager, Kill Process | Find and kill processes |
-| Kill Port | Kill what listens on a port |
-| Caffeinate, Decaffeinate | Keep the machine awake (hypridle waits) |
-| Scan Wifi Networks | Wi-Fi, through NetworkManager |
-| Devices, Scan | Bluetooth |
-| Output Devices, Input Devices | Pick the speaker or microphone |
-| Monitor Settings | Screens in Hyprland |
-| Search Bookmarks, Search History, Search Tabs | Helium |
-| recent directories | The folders zoxide knows |
-| SSH | The hosts of `~/.ssh/config` |
-| Mise | Tools installed with mise |
-| IT Tools | Converters, encoders, generators |
-| Search NerdFont Icons | Icons to copy |
-
-To add one: its `author/name` (on the store page) in `packages/vicinae.txt`,
-then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 
 ## Windows
 
@@ -115,7 +80,7 @@ then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 | `Super+O` | Split the other way: side by side ↔ one above the other |
 | `Super+h/j/k/l` or arrows | Focus left, down, up, right |
 | `Super+Shift+h/j/k/l` | Move the window that way (the arrows too); with nothing that way, two side by side stack with it on that side, and back (`window-move`) |
-| `Super+Ctrl+h/j/k/l` | Resize (hold to repeat) |
+| `Super+Ctrl+h/j/k/l` | Resize (hold to repeat; up and down on the arrows too) |
 | `Super+left drag` | Move with the mouse |
 | `Super+right drag` | Resize with the mouse |
 | `Alt+Tab` / `Alt+Shift+Tab` | Next / previous window of the workspace |
@@ -133,7 +98,7 @@ clients` shows the class and title of each window).
 | ---- | ---- |
 | `Super+1` … `Super+5` | Go to workspace 1 … 5, on the screen it is on |
 | `Super+Shift+1` … `5` | Move the window to that workspace |
-| `Super+Tab` / `Super+Shift+Tab` | Next / previous workspace of the screen |
+| `Super+Tab` / `Super+Shift+Tab`, `Super+Ctrl+→` / `←` | Next / previous workspace of the screen |
 | `Super+S` | Show or hide the scratchpad |
 | `Super+Shift+S` | Send the window to the scratchpad |
 | 3 fingers sideways | Switch workspace on the touchpad |
@@ -154,10 +119,10 @@ ABNT2 keyboard.
 | `Super+Shift+C` | Pick a color from the screen (copied) |
 | `Super+N` | Night light on/off (`nightlight`: hyprsunset, 4500 K) |
 | `Super+Shift+R` | Reload Hyprland |
-| `Super+Ctrl+T` | The theme menu: colors, dark/light, icons, interface |
+| `Super+Ctrl+T` | The theme picker: colors, font, icons, shape, each tried as you move to it |
 | `Super+Alt+Space` | The system menu (`dots`): theme, wallpaper, reload, update, docs... |
 | `Super+Ctrl+Shift+T` | Dark ↔ light: the last theme of the other kind (`theme toggle`) |
-| `Super+Ctrl+W` | Wallpapers, as a grid with previews |
+| `Super+Ctrl+W` | Wallpapers, each with its picture and colors (`wallpaper` in a terminal: with previews) |
 | `Super+Ctrl+Shift+W` | A random wallpaper |
 
 satty opens floating in the middle of the screen. In it, `Enter` copies the
@@ -166,8 +131,9 @@ image and `Ctrl+S` saves it to `~/Pictures/Screenshots`.
 ## Wallpaper
 
 Images, animated GIFs and videos from `~/Pictures/Wallpapers` (make the folder
-and drop them in). `Super+Ctrl+W` shows them as a grid, one section per
-subfolder; videos show a frame. `Enter` sets the one you are on.
+and drop them in). `Super+Ctrl+W` lists them in the launcher, with the
+subfolder of each; `wallpaper` in a terminal shows a picture of each (a frame
+of the videos). `Enter` sets the one you are on.
 
 - Images and GIFs: awww, with a short transition.
 - Videos (mp4, webm, mkv, mov): mpvpaper, without sound and in a loop. It
@@ -181,12 +147,11 @@ From the terminal: `wallpaper <file>`, `wallpaper random` (see Scripts).
 ## Sound, brightness and media
 
 The keys on the keyboard work, also on the lock screen: volume, mute, microphone
-mute, brightness, play/pause, next and previous. swayosd shows each on the
-screen: the level with its number, or the player's state, in the colors of the
-theme (`~/.config/swayosd/`). On the bar, hovering the volume or the
-brightness opens a slider, and scrolling over them changes them. The player on
-the bar (left, next to the workspaces) shows what is playing, with previous,
-play/pause and next buttons.
+mute, brightness, play/pause, next and previous. Noctalia shows each in its
+pop-up, in the colors of the theme. On the bar, scrolling over the volume or
+the brightness changes them, and a click opens their tab of the control center.
+The player on the bar (left, next to the workspaces) shows what is playing; a
+click opens its tab, a right click plays or pauses.
 
 In satty (the screenshots): `Enter` copies the picture, `Ctrl+S` saves it to
 `~/Pictures/Screenshots`, and its toolbar draws arrows, boxes, text and blur.
@@ -202,82 +167,23 @@ Hyprland use these.
 | `Super+Ctrl+,` | The notification center: open or close |
 | `Super+Alt+,` | Do not disturb on/off |
 
-swaync shows them at the top right and keeps them in the notification center
-until you dismiss them. The center (`Super+Ctrl+,`, or a click on the bell in
-the bar) has, from the top: quick toggles that show what is on (Wi-Fi, airplane
-mode, Bluetooth, sound, microphone, night light) and two buttons (a screenshot,
-lock), the volume, the player when one plays, then the
-notifications with "Clear all" and the do not disturb switch. A click on a
-notification runs its action; its × dismisses it. `Esc` closes the center.
-
-The bell shows a dot while there are notifications and is crossed out while do
-not disturb is on (they go to the center, unseen). Right click on it: do not
-disturb; middle click: dismiss all. `swaync-client` does all of it from a
-terminal (`swaync-client --help`). The config is `~/.config/swaync/config.json`
-(the widgets and the toggles) and `style.css`; the colors, the font and the
-corners come from `theme`.
+Noctalia shows them and keeps them in its history, on disk, until you clear
+them. The bell on the bar opens the history, with do not disturb (right click:
+do not disturb). `Super+,` closes the ones on screen (Noctalia has no command
+for the newest alone); they stay in the history.
 
 ## The bar
 
-waybar, at the top. On the left the apps, the workspaces and the player; in the
-middle the clock; on the right the tray (the apps running in the background,
-closed behind the arrow: hovering opens it), the tools (updates, screenshot,
-clipboard, dark/light, night light, focus timer, keep the screen on), CPU · memory · GPU · disk, network ·
-Bluetooth, volume · brightness, the keyboard layout, power profile · battery,
-the notifications (the bell) and the power button, in blocks: each group sits
-on a block of its own, and a module turns the accent under the mouse. What has
-nothing to show hides (no player, no updates, no backlight on a desktop).
-Hovering shows details.
-
-A click opens the module's own menu, with everything it can do; a right click
-opens its app outside the bar, or does its quick thing (waybar cannot tell
-Alt+click apart):
-
-| Module | Click: the menu | Right click |
-| ------ | --------------- | ----------- |
-| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, icons, interface · dark/light · wallpaper · night light) · keys, docs, snippets, update · settings, reload the desktop | Vicinae (`Super+R`) |
-| Window | (the app's icon and the title of the window in focus; a long title slides along to show it all, `window-title`) | |
-| Clock | calendar, the next 7 days, to-dos, copy the date, the time, or both, settings | calcurse |
-| Updates | (a click updates; hover lists them, with how many from each source: pacman, aur, mise, npm, uv) | |
-| Screenshot | an area, a window, the screen; an area in 5 seconds, the screen in 5 or 10; the folder | an area |
-| Clipboard | history, emoji, snippets, pick a color, empty it | the history (`Super+V`) |
-| Timer | start/pause, focus 25, 50 or 15 minutes, a break of 5 or 15, skip, stop | start, pause, go on |
-| Cup | (a click keeps the screen on: no lock, no screen off) | |
-| CPU, memory, GPU, disk (hover: each core, the frequency and load; swap; free space; VRAM, temperature, clock, power) | processes, disk usage, force close a window · about this computer, containers, errors since boot | btop |
-| Cable, Wi-Fi (the cable only while plugged in) | Wi-Fi on/off, airplane mode, connect, edit the connections, copy the IP, settings | nmtui |
-| Bluetooth | on/off, devices, settings | bluetui |
-| Volume | mute, mute the microphone · 25, 50, 75, 100% · devices and apps, settings · restart the audio | wiremix |
-| Brightness | 25, 50, 75, 100%, night light, settings | display settings |
-| Layout (of the keyboard typed on last) | switch, keyboard settings | switch (`Super+Space`) |
-| Power profile | (a click: the next one, and a notification names it) | |
-| Battery | power saver, balanced, performance, battery details, settings | COSMIC's power page |
-| Bell | (a click opens the notification center; middle click dismisses all) | do not disturb on/off |
-| Power | lock, suspend, log out, reboot, reboot into the firmware, power off | lock |
-
-The clock shows the seconds. Hovering it shows the month, with week numbers,
-and today's appointments in calcurse; scrolling goes to other months and a
-middle click comes back. It is `bar clock`, not waybar's clock, whose hover
-stops showing now and then.
+Noctalia's, at the top: the apps, the workspaces, the window and the player on
+the left; the clock in the middle; on the right the tray, the tools (updates,
+screenshot, clipboard, dark/light, night light, focus timer, keep the screen
+on), the system, the connections, sound, the keyboard layout, energy, the bell
+and the power menu. Every block, its clicks, and the look that follows `theme`:
+[Noctalia](10-noctalia.md#the-bar).
 
 The timer is a pomodoro (`pomodoro`): 25 minutes of focus, then a 5 minute
-break (15 after every fourth), counted down on the bar, with a notification and
-a sound at each end.
-
-The menus are waybar's own (no other tool): each is a small file in
-`~/.config/waybar/menus/`, one block per item, and `menu-actions` in
-`config.jsonc` says what each item runs. To add one, copy an item in the file
-and give its id a command there. What takes more than one command is in `bar`
-(see Scripts).
-
-The look follows `theme` (see Themes): the colors, the corners (`theme interface shape`:
-round, soft or square), the font (`theme interface font`), the labels (`theme interface
-labels`: icons with numbers, icons alone, or words) and the background (`theme
-interface background`). The icons are all of one family
-(Material Design, `nf-md-*` in the Nerd Fonts cheat sheet) and the font is a
-"Propo" Nerd Font, whose icons keep their width: mixing icon families or
-squeezing them into one cell is what shifts a bar out of line. The style
-(`style.css`) reloads on its own; after a change in `config.jsonc`:
-`dots reload waybar`.
+break (15 after every fourth), with a notification and a sound at each end;
+`pomodoro status` says what is left.
 
 ## Lock and idle
 
@@ -309,11 +215,3 @@ scale or refresh rate.
 The other session at the login screen. The terminal, the shell and the colors
 come along: `theme` paints COSMIC too, glass and icons included (see
 [Themes](05-themes.md)).
-
-Vicinae: its server starts with the session (only in COSMIC:
-`vicinae/.config/autostart/vicinae-server.desktop`). The key is set once, in
-Settings → Keyboard → Keyboard shortcuts → Custom shortcuts: command
-`vicinae toggle`, keys `Super+R` (`Super+Space` switches the keyboard
-layout in COSMIC too). Clipboard history needs
-`COSMIC_DATA_CONTROL_ENABLED=1`, which `./install.sh vicinae` puts in
-`/etc/environment`; it counts from the next login.

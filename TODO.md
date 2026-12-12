@@ -12,41 +12,21 @@ The same dotfiles on Debian (WSL first, maybe a server later):
 - `install.sh packages` picks pacman or apt by the machine.
 - `update`: apt as a source (`apt list --upgradable`).
 
-## Quickshell (maybe)
+## More of the desktop in Noctalia (maybe)
 
-Omarchy 4 (August 2026) moved its desktop to Quickshell: one QML process for
-the bar, menus, notifications, pop-ups, lock screen, launcher and password
-prompts. The same could happen here, one piece at a time. Not now: what we
-have works and is tested, it is all to rewrite in QML, and one process for
-everything goes down all at once (Omarchy 4.0 had a memory leak that did
-that).
+Noctalia ([docs](docs/10-noctalia.md)) took the bar, the notifications, the
+volume pop-up and the launcher. It could take more, each one taking a program
+out of `packages/desktop.txt`; each stays with its own program for now because
+it works and is tested:
 
-What could move, and the Quickshell module (v0.3.2) that does it:
-
-| Today | Quickshell | Notes |
-| ----- | ---------- | ----- |
-| waybar, its menus and `bar` | `PanelWindow`, `PopupWindow`; `Quickshell.Hyprland` (workspaces, monitors), `Services.SystemTray` + `DBusMenu`, `Services.Mpris`, `Services.Pipewire`, `Services.UPower`, `Networking`, `Bluetooth` | The core, and the biggest win: menus of our own (submenus, sliders, and switches that show what is on, such as Wi-Fi and Bluetooth: waybar's crash on submenus and read the menu file once, so they show no state), the calendar on hover without waybar's bug |
-| swaync | `Services.Notifications` (`NotificationServer`) | The pop-ups, the center, do not disturb, the quick toggles |
-| swayosd | a `PanelWindow` + `Services.Pipewire`; brightness through `brightnessctl` (`Process`) | The volume and brightness pop-up |
-| hyprlock | `Wayland.WlSessionLock` + `Services.Pam` | The lock screen |
-| hyprpolkitagent | `Services.Polkit` | The password prompts |
-| hypridle, the cup in the bar | `Wayland.IdleMonitor`, `Wayland.IdleInhibitor` | Lock, screen off, suspend; check the lock before suspend (logind), which hypridle does today |
-| the power menu (bar, Vicinae) | a QML menu | Lock, suspend, log out, reboot, power off |
-| the wallpaper grid (Vicinae) | a QML grid (`FileView`, `Process`) | Setting it stays with `wallpaper` (awww, mpvpaper) |
-| `pomodoro`, `power-profile`, `keyboard-layout` | widgets: a `Timer`, `Services.UPower` (`PowerProfiles`), `Quickshell.Hyprland` | The scripts become part of the bar |
-| `screenshot`: picking the area | `Wayland.ScreencopyView` (the screen frozen while you pick) | grim, slurp and satty (marking it up) stay |
-| `theme` for the desktop | one colors file that the shell watches (`FileView`) | waybar.css, swaync.css, swayosd.css and hyprlock.conf become one template, and nothing to reload |
-
-What stays: Hyprland, hyprsunset (night light), awww and mpvpaper, grim,
-slurp, satty, hyprpicker, the terminal apps, the COSMIC session. Vicinae stays
-too: an app launcher is easy in QML, but its extensions (clipboard history,
-emoji, docs, keys, snippets, the store) are not.
-
-How, if it happens: in a branch, the bar first (with notifications and the
-pop-up, which share its look), then the lock, polkit and idle; each step takes
-a package out of `packages/desktop.txt`. Or a ready-made shell
-(DankMaterialShell, Omarchy's own), with its own look: then `theme` needs a
-template for it.
+| Today | In Noctalia | Notes |
+| ----- | ----------- | ----- |
+| hyprlock | its lock screen (`[lockscreen]`) | It would also take logind's lock from hypridle |
+| hyprpolkitagent | `polkit_agent = true` | The password prompts |
+| hypridle | its idle settings | Lock, screen off, suspend; check the lock before suspend, which hypridle does today |
+| `wallpaper` (awww, mpvpaper) | its wallpaper (`[wallpaper]`) | Videos as wallpapers are mpvpaper's |
+| `nightlight` (hyprsunset) | its night light | Only one may tint the screen |
+| The count of `update` and the minutes of `pomodoro` | a block that shows a script's output, if a later version has one | Buttons without them today |
 
 ## Maybe
 

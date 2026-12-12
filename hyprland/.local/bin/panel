@@ -1,34 +1,23 @@
 #!/usr/bin/env bash
-# panel: the bar, the notifications and the volume pop-up, as one of two sets:
-# waybar + swaync + swayosd (the default), or Noctalia, which does all three
-# (docs/10-noctalia.md). The choice lasts: Hyprland's autostart starts it.
+# panel: Noctalia, the desktop's shell: the bar, the notifications, the volume
+# pop-up and the launcher (docs/10-noctalia.md).
 #
-#   panel                 which one is on: waybar or noctalia
-#   panel waybar          waybar, swaync and swayosd; Noctalia stops
-#   panel noctalia [-f]   Noctalia; the other three stop. Not while swaync
-#                         still holds notifications (they go with it), unless -f
-#   panel toggle          the other one
-#   panel start           the chosen one (autostart.lua, at login); waybar
-#                         when Noctalia is missing or does not start
+#   panel                 is Noctalia running
+#   panel start           Noctalia (autostart.lua, at login); a notification
+#                         when it does not start
 #   panel theme           Noctalia takes the colors and look of `theme` again (live;
 #                         a restart when its panels change place: attached, floating)
-#   panel key <what>      what a key of binds.lua does, in either set:
+#   panel key <what>      what a key of binds.lua does:
 #                         volume-up, volume-down, mute, mic-mute,
 #                         brightness-up, brightness-down, play-pause, next,
 #                         previous, dismiss, dismiss-all, center, dnd
 set -euo pipefail
 
-state=${XDG_STATE_HOME:-$HOME/.local/state}/panel
 dir=${XDG_CONFIG_HOME:-$HOME/.config}/noctalia
 out=${XDG_STATE_HOME:-$HOME/.local/state}/theme
 placed=${XDG_RUNTIME_DIR:-/tmp}/noctalia-placement
 
 die() { echo "panel: $*" >&2; exit 1; }
-# An old choice (hyprpanel, gone from the repo) reads as waybar.
-mode() { if [ "$(cat "$state" 2>/dev/null)" = noctalia ]; then echo noctalia; else echo waybar; fi; }
-choose() { mkdir -p "${state%/*}"; echo "$1" > "$state"; }
-# Each its own service of the session, as autostart.lua starts them.
-run() { setsid -f uwsm-app -- "$@" >/dev/null 2>&1; }
 noctalia_running() { pgrep -x noctalia >/dev/null; }
 
 gone() {  # gone <pgrep args>: wait up to 2 s for it to end
@@ -45,29 +34,6 @@ links() {
     mkdir -p "$dir/palettes"
     ln -sfn "$out/noctalia.json" "$dir/palettes/dotfiles.json"
     ln -sfn "$out/noctalia.toml" "$dir/theme.toml"
-}
-
-# swaync keeps its notifications in memory: they are lost when it stops.
-swaync_count() {
-    if pgrep -x swaync >/dev/null; then swaync-client --count 2>/dev/null || echo 0; else echo 0; fi
-}
-
-stop_waybar() {
-    # Their services, with what they started: the bar's scripts (`bar player`)
-    # outlive waybar when only waybar is killed. swaync.service: swaync also
-    # starts on its own (D-Bus) when a notification comes.
-    systemctl --user stop 'app-*-waybar-*.scope' 'app-*-swayosd*server-*.scope' \
-        'app-*-swaync-*.scope' swaync.service 2>/dev/null || true
-    pkill -x waybar || true   # and the ones started some other way
-    pkill -x swayosd-server || true
-    pkill -x swaync || true
-    gone -x swaync || die "swaync does not stop; Noctalia needs the notifications"
-}
-
-start_waybar() {
-    pgrep -x waybar >/dev/null || run waybar
-    pgrep -x swaync >/dev/null || run swaync
-    pgrep -x swayosd-server >/dev/null || run swayosd-server
 }
 
 # Not its whole scope: the commands its bar runs live there too.
@@ -89,88 +55,46 @@ start_noctalia() {
     timeout 20 uwsm-app -- noctalia --daemon >/dev/null 2>&1
 }
 
-key() {  # key <what>: the keys call this, so they work with either set
-    if [ "$(mode)" = noctalia ]; then
-        # Noctalia shows its pop-up for any change of the volume or brightness.
-        case $1 in
-            volume-up) noctalia msg volume-up ;;
-            volume-down) noctalia msg volume-down ;;
-            mute) noctalia msg volume-mute ;;
-            mic-mute) noctalia msg mic-mute ;;
-            brightness-up) noctalia msg brightness-up ;;
-            brightness-down) noctalia msg brightness-down ;;
-            play-pause) noctalia msg media toggle ;;
-            next) noctalia msg media next ;;
-            previous) noctalia msg media previous ;;
-            # It cannot close only the newest: this closes the ones on screen,
-            # which stay in its history (the center).
-            dismiss) noctalia msg notification-clear-active ;;
-            dismiss-all) noctalia msg notification-clear-active && noctalia msg notification-clear-history ;;
-            center) noctalia msg panel-toggle control-center notifications ;;
-            dnd) noctalia msg notification-dnd-toggle ;;
-            *) die "unknown key '$1' (panel --help lists them)" ;;
-        esac >/dev/null
-    else
-        case $1 in
-            volume-up) swayosd-client --output-volume raise ;;
-            volume-down) swayosd-client --output-volume lower ;;
-            mute) swayosd-client --output-volume mute-toggle ;;
-            mic-mute) swayosd-client --input-volume mute-toggle ;;
-            brightness-up) swayosd-client --brightness raise ;;
-            brightness-down) swayosd-client --brightness lower ;;
-            play-pause) swayosd-client --playerctl play-pause ;;
-            next) swayosd-client --playerctl next ;;
-            previous) swayosd-client --playerctl prev ;;
-            dismiss) swaync-client --close-latest --skip-wait ;;
-            dismiss-all) swaync-client --close-all --skip-wait ;;
-            center) swaync-client --toggle-panel --skip-wait ;;
-            dnd) swaync-client --toggle-dnd --skip-wait ;;
-            *) die "unknown key '$1' (panel --help lists them)" ;;
-        esac
-    fi
-}
-
-to_waybar() { choose waybar; stop_noctalia; start_waybar; }
-to_noctalia() {  # to_noctalia [-f]
-    local count why
-    command -v noctalia >/dev/null ||
-        die "Noctalia is not installed: sudo pacman -S --needed noctalia (docs/10-noctalia.md)"
-    count=$(swaync_count)
-    if [ "${1:-}" != -f ] && [ "$count" -gt 0 ]; then
-        why="swaync holds $count notification(s), lost when it stops: read them (Super+Ctrl+comma), clear them (Super+Shift+comma), or panel noctalia -f"
-        # From a menu there is no terminal. Transient: swaync does not keep it.
-        [ -t 2 ] || notify-send --app-name=Panel --transient 'Noctalia waits' "$why" || true
-        die "$why"
-    fi
-    choose noctalia
-    stop_waybar
-    start_noctalia || { to_waybar; die "Noctalia did not start: waybar again (~/.cache/noctalia/noctalia.log says why)"; }
+key() {  # key <what>: Noctalia shows its pop-up for any change of the volume or brightness
+    case $1 in
+        volume-up) noctalia msg volume-up ;;
+        volume-down) noctalia msg volume-down ;;
+        mute) noctalia msg volume-mute ;;
+        mic-mute) noctalia msg mic-mute ;;
+        brightness-up) noctalia msg brightness-up ;;
+        brightness-down) noctalia msg brightness-down ;;
+        play-pause) noctalia msg media toggle ;;
+        next) noctalia msg media next ;;
+        previous) noctalia msg media previous ;;
+        # It cannot close only the newest: this closes the ones on screen,
+        # which stay in its history (the center).
+        dismiss) noctalia msg notification-clear-active ;;
+        dismiss-all) noctalia msg notification-clear-active && noctalia msg notification-clear-history ;;
+        center) noctalia msg panel-toggle control-center notifications ;;
+        dnd) noctalia msg notification-dnd-toggle ;;
+        *) die "unknown key '$1' (panel --help lists them)" ;;
+    esac >/dev/null
 }
 
 case ${1:-} in
-    '') mode ;;
-    waybar) to_waybar ;;
-    noctalia) to_noctalia "${2:-}" ;;
-    toggle) if [ "$(mode)" = noctalia ]; then to_waybar; else to_noctalia; fi ;;
+    '') if noctalia_running; then echo running; else echo 'not running (panel start)'; exit 1; fi ;;
     start)
-        if [ "$(mode)" = waybar ]; then start_waybar
-        elif ! start_noctalia; then
-            # A login never ends without a bar.
+        if ! start_noctalia; then
             stop_noctalia
-            choose waybar
-            start_waybar
-            notify-send --app-name=Panel 'Noctalia did not start' 'waybar instead (~/.cache/noctalia/noctalia.log says why)' || true
+            notify-send --app-name=Panel 'Noctalia did not start' \
+                'no bar until it does: panel start (~/.cache/noctalia/noctalia.log says why)' || true
+            die "Noctalia did not start (~/.cache/noctalia/noctalia.log says why)"
         fi ;;
     theme)
-        if [ "$(mode)" = noctalia ] && noctalia_running; then
+        if noctalia_running; then
             links
             if [ "$(placement)" = "$(cat "$placed" 2>/dev/null)" ]; then noctalia msg config-reload >/dev/null
             else
                 stop_noctalia
-                start_noctalia || { to_waybar; die "Noctalia did not start again: waybar (~/.cache/noctalia/noctalia.log says why)"; }
+                start_noctalia || die "Noctalia did not start again (~/.cache/noctalia/noctalia.log says why); panel start"
             fi
         fi ;;
     key) key "${2:-}" ;;
-    -h|--help) sed -n '2,17p' "$0" | cut -c3- ;;
+    -h|--help) sed -n '2,14p' "$0" | cut -c3- ;;
     *) die "unknown action '$1' (panel --help lists them)" ;;
 esac

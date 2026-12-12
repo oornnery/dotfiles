@@ -1,4 +1,4 @@
-# load a part again: hypr, waybar, swaync, shell... (all: every one)
+# load a part again: hypr, noctalia, shell... (all: every one)
 # group: system
 # terminal: no
 dots_load apps

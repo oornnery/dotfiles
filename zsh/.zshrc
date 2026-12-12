@@ -91,7 +91,7 @@ _dots() {
         case $words[2] in
             theme)   compadd -- ${(f)"$(theme --words ${words[3,CURRENT-1]})"} ;;
             reload)  items=(${(f)"$(command dots reload --list)"}); _describe reload items ;;
-            install) compadd -- packages links folders browser theme vicinae shell services ;;
+            install) compadd -- packages links folders browser theme shell services ;;
             help)    items=(${(f)"$(command dots --commands)"}); _describe command items ;;
         esac
     fi

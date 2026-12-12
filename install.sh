@@ -2,14 +2,14 @@
 # Set up this machine from ~/dotfiles. Every step is safe to run again.
 #
 #   ./install.sh [-y]             all the steps below, in order
-#   ./install.sh [-y] <step>...   only these: packages links folders browser theme vicinae shell services
+#   ./install.sh [-y] <step>...   only these: packages links folders browser theme shell services
 #
 # -y answers yes to pacman and paru (an unattended run).
 #
 # The machine is the desktop or WSL, found on its own: on WSL the desktop
-# packages (packages/desktop.txt, hyprland, vicinae, walker, alacritty) are
-# skipped and the wsl package is linked instead. A bare Arch on WSL gets here
-# through setup/arch-wsl.sh first.
+# packages (packages/desktop.txt, hyprland, alacritty) are skipped and the wsl
+# package is linked instead. A bare Arch on WSL gets here through
+# setup/arch-wsl.sh first.
 #
 # Links: every folder here but packages/, docs/, extensions/, windows/ and
 # setup/ is a GNU Stow package. .stowrc makes the target $HOME and links file by
@@ -64,7 +64,7 @@ links() {
         dir=${dir%/}
         case $dir in
             packages|docs|extensions|windows|setup) continue ;;   # not stow packages
-            hyprland|vicinae|walker|alacritty) is_wsl && continue ;;   # the desktop only
+            hyprland|alacritty) is_wsl && continue ;;   # the desktop only
             wsl) is_wsl || continue ;;                            # WSL only
         esac
         dirs+=("$dir")
@@ -92,39 +92,6 @@ links() {
 theme() {
     # The first theme, only when there is none yet; then use `theme` to switch.
     [ -r "$HOME/.local/state/theme/name" ] || "$HOME/.local/bin/theme" catppuccin
-}
-
-vicinae() {
-    # Vicinae writes its own settings.json; it only has to import the repo's.
-    local settings=$HOME/.config/vicinae/settings.json
-    if [ ! -e "$settings" ]; then
-        printf '{\n\t"imports": ["dotfiles.jsonc"]\n}\n' > "$settings"
-    elif ! grep -q dotfiles.jsonc "$settings"; then
-        echo "vicinae: add \"dotfiles.jsonc\" to \"imports\" in $settings" >&2
-    fi
-    # The extension with the docs, the keys and the snippets (Super+F1, Super+/).
-    (cd extensions/dotfiles && npm install --no-audit --no-fund && npm run build)
-
-    # Store extensions (packages/vicinae.txt), the way Vicinae's store installs
-    # them: the zip unpacked into extensions/store.vicinae.<name>. The ones
-    # already there are skipped; Vicinae updates them itself.
-    local dir=${XDG_DATA_HOME:-$HOME/.local/share}/vicinae/extensions ext target zip
-    zip=$(mktemp)
-    for ext in $(names vicinae.txt); do
-        target=$dir/store.vicinae.${ext#*/}
-        [ -d "$target" ] && continue
-        echo "vicinae: installing $ext"
-        curl -fsSL "https://api.vicinae.com/v1/store/$ext/download" -o "$zip"
-        mkdir -p "$target"
-        bsdtar -xf "$zip" --strip-components 1 -C "$target" || { rm -rf "$target"; return 1; }
-    done
-    rm -f "$zip"
-
-    # Clipboard history in COSMIC: it lets a clipboard manager read the clipboard
-    # only when the session starts with this variable (Hyprland always lets it).
-    # /etc/environment is read at login; it counts from the next one.
-    grep -qx COSMIC_DATA_CONTROL_ENABLED=1 /etc/environment 2>/dev/null ||
-        echo COSMIC_DATA_CONTROL_ENABLED=1 | sudo tee -a /etc/environment >/dev/null
 }
 
 shell() {
@@ -193,12 +160,12 @@ if [ ${#steps[@]} -eq 0 ]; then
     if is_wsl; then
         steps=(packages links theme shell services)
     else
-        steps=(packages links folders browser theme vicinae shell services)
+        steps=(packages links folders browser theme shell services)
     fi
 fi
 for step in "${steps[@]}"; do
     case $step in
-        packages|links|folders|browser|theme|vicinae|shell|services) echo "==> $step"; "$step" ;;
+        packages|links|folders|browser|theme|shell|services) echo "==> $step"; "$step" ;;
         *) echo "install.sh: unknown step '$step'" >&2; exit 1 ;;
     esac
 done

@@ -2,67 +2,42 @@
 
 [Noctalia](https://github.com/noctalia-dev/noctalia) is a desktop shell: a bar,
 notifications with their history, the volume and brightness pop-up, a control
-center with real switches, and a settings window, in one program. Version 5 is
-native Wayland in C++ (OpenGL ES, no Qt or GTK; not the Quickshell shell of
-version 4), driven by `noctalia msg <command>`. It is here as the alternative
-to waybar + swaync + swayosd, to compare the two on the same desktop: one
-command switches, both ways. waybar, swaync and swayosd stay the default, and
-nothing of them changes.
+center with real switches, a launcher with clipboard history and emoji, and a
+settings window, in one program. Version 5 is native Wayland in C++ (OpenGL ES,
+no Qt or GTK; not the Quickshell shell of version 4), driven by `noctalia msg
+<command>`. It is the shell of this desktop: `panel` starts it and gives it the
+keys and the theme, `launcher` opens the repo's menus, panels of its own plugin.
 
 Written against Noctalia 5.7.0 (`extra/noctalia`, its source at tag `v5.7.0`).
 
 ## Install
 
-Not in `install.sh`: its list is `packages/noctalia.txt`, from the official
-repos.
+It is in `packages/desktop.txt` (with `upower`, for its battery widget), so
+`./install.sh` installs it with the rest of the desktop and links its
+`config.toml`; the first `theme` writes its colors. Hyprland's autostart runs
+`panel start`, which starts it as its own service through `uwsm-app`. If it
+does not come up, `panel start` says so in a notification (there is no other
+bar): `~/.cache/noctalia/noctalia.log` says why, and `panel start` tries again.
+A key that opens the launcher starts it too when it is not running.
 
 ```bash
-sudo pacman -S --needed $(sed 's/#.*//' packages/noctalia.txt)
-./install.sh links                              # its config.toml
-theme "$(cat ~/.local/state/theme/name)"        # the theme in use again: writes Noctalia's colors
+panel                # running or not
+panel start          # start it (at login, or after a crash)
+panel theme          # the colors and look of `theme` again (theme does it)
 ```
 
-`upower` comes along for its battery widget. `theme` once is only needed the
-first time: from then on every `theme` writes Noctalia's colors with the rest.
+## The keys
 
-## Switch
+`binds.lua` calls `panel key <what>`, which runs `noctalia msg`:
 
-```bash
-panel                # which one is on: waybar or noctalia
-panel noctalia       # Noctalia; waybar, swaync and swayosd stop
-panel waybar         # back: waybar, swaync and swayosd; Noctalia stops
-panel toggle         # the other one
-```
-
-The choice lasts: it is saved in `~/.local/state/panel`, and Hyprland's
-autostart runs `panel start`, which starts the one chosen. If Noctalia was
-chosen but is not installed or does not come up, `panel start` starts waybar
-and says so in a notification, so a login never ends without a bar. A choice
-of `hyprpanel` saved before Noctalia replaced it reads as waybar.
-
-swaync keeps its notifications in memory, so they are gone when it stops.
-`panel noctalia` will not stop it while it holds any: it says how many, and
-waits for them to be read (`Super+Ctrl+,`) or dismissed (`Super+Shift+,`).
-`panel noctalia -f` stops it anyway. Going back loses nothing: Noctalia keeps
-its history on disk, encrypted with a key from the keyring (gnome-keyring), and
-shows it again at its next start.
-
-Stopping the trio stops their whole uwsm services (`app-*-waybar-*.scope` and
-the others), so the bar's scripts (`bar player`) go with waybar; swaync's D-Bus
-service stops too. Noctalia starts as its own service through `uwsm-app`, and
-stops with its process only: the commands its bar ran live in the same service.
-
-The keys work with either one: `binds.lua` calls `panel key <what>`, which runs
-swaync-client and swayosd-client with waybar, and `noctalia msg` with Noctalia.
-
-| Keys | waybar | Noctalia |
-| ---- | ------ | -------- |
-| Volume, mute, microphone, brightness | swayosd | `volume-up`, `volume-mute`, `mic-mute`, `brightness-up`...; its pop-up |
-| Play/pause, next, previous | swayosd shows the player | `media toggle`, `media next`, `media previous` |
-| `Super+,` | dismiss the newest | dismiss the ones on screen (it has no command for the newest alone); they stay in the history |
-| `Super+Shift+,` | dismiss all | dismiss all, and empty the history |
-| `Super+Ctrl+,` | the notification center | the control center at Notifications |
-| `Super+Alt+,` | do not disturb | do not disturb |
+| Keys | Noctalia |
+| ---- | -------- |
+| Volume, mute, microphone, brightness | `volume-up`, `volume-mute`, `mic-mute`, `brightness-up`...; its pop-up |
+| Play/pause, next, previous | `media toggle`, `media next`, `media previous` |
+| `Super+,` | dismiss the ones on screen (it has no command for the newest alone); they stay in the history |
+| `Super+Shift+,` | dismiss all, and empty the history |
+| `Super+Ctrl+,` | the control center at Notifications |
+| `Super+Alt+,` | do not disturb |
 
 ## The files
 
@@ -72,6 +47,7 @@ swaync-client and swayosd-client with waybar, and `noctalia msg` with Noctalia.
 | `themes/.config/themes/templates/noctalia.json.tpl` | The colors of `theme`, as a Noctalia palette |
 | `themes/.config/themes/templates/noctalia.toml.tpl` | The font, corners and bar background of `theme interface`, and the palette to use |
 | `~/.config/noctalia/theme.toml`, `~/.config/noctalia/palettes/dotfiles.json` | Links that `panel` makes to the two files `theme` writes in `~/.local/state/theme/` |
+| `hyprland/.local/share/noctalia/plugins/menus/` | The repo's own plugin, `dots/menus`: the menus panel, the theme picker and the bar's state buttons (below) |
 | `~/.local/state/noctalia/settings.toml` | What its settings window saves; Noctalia's, not in the repo |
 
 Noctalia reads every `*.toml` of `~/.config/noctalia/`, in alphabetical order
@@ -93,34 +69,78 @@ already:
 
 | Noctalia's | Off in `config.toml` | Who does it |
 | ---------- | -------------------- | ----------- |
-| The repo's menus (theme, dots, docs, keys, snippets, wallpapers, Wi-Fi) | Noctalia has no menus of its own | Vicinae or Walker, through `launcher` |
 | Lock screen | `[lockscreen] enabled = false`, which also leaves logind's lock to hypridle | hyprlock, through hypridle |
 | Idle: lock, screen off, suspend | none set (Noctalia's are off unless set) | hypridle |
 | Wallpaper | `[wallpaper] enabled = false` | `wallpaper` (awww, mpvpaper) |
 | Password prompts | `polkit_agent = false` (its default) | hyprpolkitagent |
 | Dark or light for GTK apps | `sync_color_scheme = false` | `theme` |
 
-Noctalia's own launcher, clipboard history, emoji and power menu are in use
-while it runs: `launcher` opens them (`Super+R` the apps, with its calculator
-and the windows; `Super+V` the clipboard; `Super+.` emoji; the power menu; the
-Wi-Fi list is its Network tab). The repo's lists are sources of its launcher
-too, the same lines as Walker's menus, without their pictures:
+## The launcher
 
-| Source | Key | What Enter does |
-| ------ | --- | --------------- |
-| `/keys` | `Super+/` | copies the keys |
-| `/docs` | `Super+F1` | reads the page of that section (glow) |
-| `/snip` | `Super+Shift+/` | copies the command of pet's snippet |
-| `/wall` | | sets the wallpaper |
-| `/theme` | `Super+Ctrl+T` | that choice of `theme`: colors, shape, font, dark/light... |
-| `/dots` | `Super+Alt+Space` | runs that command of `dots` |
-| `/reload` | | starts that part again |
+`Super+R` (`launcher`, the bar's logo) opens the menus panel of the repo's
+plugin `dots/menus`: a tab for each menu, the list on the left, on the right
+what the line under the cursor is, and below it the keys and its action.
 
-`launcher lines <list>` makes each source's lines (title, a tab, what it is),
-and `launcher pick <list> <line>` runs the one picked; each source is a
-`[shell.launcher.dmenu.entry.<list>]` of `config.toml`. With waybar, all of
-them are Vicinae's or Walker's again. The clipboard history is Noctalia's own
-(`clipboard_enabled = true`): it does not see what Vicinae or Walker kept.
+| Tab | Key | On the right | What Enter does |
+| --- | --- | ------------ | --------------- |
+| Apps | `Super+R` | the icon, what it is, its categories and command | opens it (`uwsm-app`, by its desktop entry) |
+| Theme | | the choice in use of each group, and its picture | opens the theme picker at that group |
+| Keys | `Super+Alt+K`, `Super+/` | the keys as caps, lit on a drawn keyboard, and the keys alike | copies the keys |
+| Docs | `Super+Alt+H`, `Super+F1` | that section of the page | reads the page (glow) |
+| Snippets | `Super+Shift+/` | the command and the fields to fill in | copies the command of pet's snippet |
+| Wallpapers | `Super+Ctrl+W` | the picture (a frame of a video) and its colors | sets the wallpaper |
+| Dots | `Super+Alt+Space` | what the command does | runs that command of `dots` |
+| Reload | | what it starts again | starts that part again |
+
+`↑` `↓` or a click move, typing narrows the list (apps whose name starts with
+it first), `Tab` and `Shift+Tab` go to the next or previous tab, `Esc` closes.
+`launcher lines <list>` makes each tab's lines (title, a tab, what it is; the
+apps from the desktop entries of `XDG_DATA_DIRS`), and `launcher pick <list>
+<line>` runs the one picked. `/keys`, `/docs`, `/snip`, `/walls`, `/dots`,
+`/reload` and `/theme` in Noctalia's own launcher lead to the same tabs.
+
+Noctalia's own panels stay for the rest: `Super+V` the clipboard history
+(`clipboard_enabled = true`), `Super+.` emoji, `Super+Escape` the power menu,
+the Wi-Fi list (its Network tab), and `launcher search` its launcher, with the
+calculator and the windows (`/calc`, `/win`). The other pickers of the scripts
+(`dots reload`, `theme colors`...) use `noctalia dmenu` with no terminal
+(`ui/noctalia.sh`): text only, no pictures; in a terminal they are fzf.
+
+### The theme picker
+
+`Super+Ctrl+T` (`launcher theme`, the right click of the bar's theme button,
+`theme` with no terminal, or `Enter` on a group of the Theme tab) opens the
+other panel of the plugin: `theme`'s
+choices in groups (colors, font, icons, shape, background, labels), the list
+on the left, on the right the one under the cursor: a theme's name, its colors
+in circles and a terminal painted with them; for the other groups, its picture.
+
+| Keys | Does |
+| ---- | ---- |
+| `↑` `↓`, a click | moves, and puts that choice on after a short pause |
+| typing | narrows the list |
+| `Tab`, `Shift+Tab` | the next or previous group |
+| `Enter`, the Keep button | keeps what is on and closes |
+| `Esc`, a click outside, the arrow back to the menus | puts back what was on when it opened |
+
+A background is put on only by `Enter`: going from transparent to clear or
+solid starts the bar again, and the panel with it. The lines are those of
+`theme --entries` (`~/.local/state/theme/menu.tsv`), the colors those of each
+`colors.toml`. `noctalia msg panel-toggle dots/menus:theme font` opens it at a
+group.
+
+The plugin is a stow link in `~/.local/share/noctalia/plugins/menus/` and is
+on by `[plugins] enabled` in `config.toml`: `lists.luau` and `theme.luau` are
+the two panels, `look.luau` the frame they share, `go*.luau` the prefixes of
+Noctalia's launcher, `state.luau` the bar's state buttons. Noctalia reloads a
+`.luau` when the link changes, not the file behind it: after an edit,
+`./install.sh links` (or `ln -sfn` the link again). Its log is
+`~/.cache/noctalia/noctalia.log`.
+
+### The dock
+
+The dock is on, hidden until the pointer reaches the bottom edge, and takes no
+room from the windows (`reserve_space = false`, `[dock]` of `config.toml`).
 
 Its power menu (the last block of the bar) locks with `loginctl lock-session`,
 which hypridle turns into hyprlock, and suspends with no lock of its own:
@@ -131,7 +151,7 @@ hypridle locks before sleep. Log out goes through uwsm.
 `theme` writes two files for Noctalia, as for every app, and `panel` links them
 into its folder:
 
-- `noctalia.json`, a palette of 16 colors, monochrome as the bar: `primary` is
+- `noctalia.json`, a palette of 16 colors, one accent and red: `primary` is
   the accent (the workspace in use, what is on), the text the theme's
   foreground, the blocks `lighter_background` on `background`, `error` its red.
   Noctalia makes the rest of its colors from these. The palette has no light
@@ -141,7 +161,7 @@ into its folder:
   corners of `theme interface shape`, the bar's background of `theme interface
   background`, and the icon of the dark/light block (moon or sun).
 
-The corners: the blocks get waybar's (0, 6 or 12 px); the panels, pop-ups and
+The corners: the blocks get 0, 6 or 12 px; the panels, pop-ups and
 notifications around them get the blocks' radius plus the 6 px around a block
 (0, 1 or 1.5 of Noctalia's own 12 px), so the curves nest.
 
@@ -154,52 +174,73 @@ read as one:
 | `clear` | 80%, the wallpaper blurred behind | glass (frosted), attached to the bar | 90% |
 | `solid` | opaque | solid, attached to the bar | opaque |
 
-With Noctalia on, `theme` (and `dots reload`, `dots pull`) runs `panel theme`
-in place of reloading waybar, swaync and swayosd, which stay off: it makes the
-links again and runs `noctalia msg config-reload`, which reads the palette
+`theme` (and `dots reload noctalia`, `dots pull`) runs `panel theme`: it makes
+the links again and runs `noctalia msg config-reload`, which reads the palette
 again. The colors change live, with no restart, except when the background
 moves the panels between attached and floating: Noctalia keeps the place they
 had when it started, so `panel theme` restarts it then (about a second without
-the bar). Of `theme interface labels`, `compact` hides the numbers of
-Noctalia's blocks too (CPU, memory, GPU, disk, volume, brightness, battery:
-the icons alone, the numbers on hover); its icon sets are waybar's only:
-Noctalia's icons are its own (Tabler).
+the bar). `theme interface labels compact` hides the numbers of Noctalia's blocks (CPU,
+memory, GPU, disk, volume, brightness, battery: the icons alone, the numbers on
+hover); `full` shows them. Noctalia's icons are its own (Tabler).
 
 Fewer words everywhere: the control center's shortcuts (Wi-Fi, Bluetooth, keep
 awake, do not disturb, microphone, power profile; not its night light, as
 `nightlight` tints the screen) are icons, their names on hover. The Home tab
 shows the Arch logo (`/usr/share/pixmaps/archlinux-logo.png`) in place of a
-photo, as fastfetch. The launcher is the search field on top, its tabs (the
-categories) as icons, and the list: no logo by the field, no buttons
-(`layout = "simple"`). Emoji, the calculator and the windows: `/emo`, `/calc`,
-`/win` in the field.
+photo, as fastfetch. Noctalia's own launcher (`launcher search`, the emoji) is
+the search field on top, its tabs (the categories) as icons, and the list: no
+logo by the field, no buttons (`layout = "simple"`). Emoji, the calculator and
+the windows: `/emo`, `/calc`, `/win` in the field.
 
 ## The bar
 
-The same blocks as waybar where Noctalia has one, in waybar's groups: each
-group shares one rounded block (`capsule_group`): the tools, the system, the
+The blocks come in groups, each sharing one rounded block (`capsule_group`): the tools, the system, the
 connections, sound, energy. The tools fold into their first icon (the box) and
 open on hover (`accordion`). A left click on Noctalia's own blocks opens their
 tab of the control center (a click on the next block moves to its tab and never
 closes it: Esc or a click outside does), a middle click their settings, a right click on the
 bar's empty space the control center. The icons that are buttons run the
-repo's commands, as waybar's.
+repo's commands.
+
+The icons are in the theme's own colors (`theme.toml`, from
+`noctalia.toml.tpl`; the labels stay the text color), a hue per block, and a
+color for a state where Noctalia or the plugin gives one:
+
+| Icons | Color | A state |
+| ----- | ----- | ------- |
+| Logo | the accent | |
+| Updates | | yellow, with their count, while some are pending |
+| Night light | | yellow while it is on |
+| Focus timer | | red in focus, green in a break, yellow paused, with the minutes left |
+| CPU, memory, GPU, disk | cyan | toward red as the use rises (`highlight_color`) |
+| Network, Wi-Fi, Bluetooth | blue | the icon itself: off, no signal |
+| Volume | magenta | red when muted (`mute_color`) |
+| Brightness, bell | yellow | the bell's icon: do not disturb, unread |
+| Power profile, battery | green | red when the charge is low (`warning_color`) |
+| Camera, microphone, screen | | red while one is in use (`active_color`) |
+| Power | red | |
+
+The updates, the night light and the timer are the plugin's `dots/menus:state`
+widget: its `command` prints a state and a label (`pomodoro bar`: `focus 12m`),
+`[widget.<name>.colors]` gives the color of a state. It asks again every half
+minute, and at once when `nightlight`, `pomodoro` or `update` change it
+(`noctalia msg plugin dots/menus:state all refresh`).
 
 | Block | Click | Right click, scroll |
 | ----- | ----- | ------------------- |
-| Logo | `launcher` (Vicinae or Walker) | right: the system menu (`dots`) |
+| Logo | `launcher`: the menus panel, at Apps | right: the system menu (`dots`) |
 | Workspaces | that workspace | scroll: the next or previous |
 | Window | the title of the window in focus | |
 | Player (only while one plays) | the Media tab: cover, position, other players | right: play/pause; scroll: next, previous |
 | Clock | the Calendar tab | |
 | Camera, microphone, screen (only while in use) | who uses them | |
 | Tray | behind an arrow; the apps' own menus | |
-| Box (the tools open on hover) | the updates: `bar update` | |
+| Box (the tools open on hover), yellow with their count while updates are pending | the updates: `bar update` | |
 | Camera | `screenshot`, an area | right: a window; middle: the screen |
 | Clipboard | `launcher clipboard` | right: emoji; middle: pick a color |
 | Moon or sun | the other mode: `theme toggle` (the icon is the mode in use) | right: the theme menu |
-| Sunset | night light: `nightlight`, hyprsunset at 4500 K on or off | |
-| Hourglass | the focus timer: `pomodoro` starts, pauses, goes on | right: skip this part; middle: stop |
+| Sunset, yellow while it is on | night light: `nightlight`, hyprsunset at 4500 K on or off | |
+| Hourglass, with the minutes left: red in focus, green in a break, yellow paused | the focus timer: `pomodoro` starts, pauses, goes on (its notifications say where it is) | right: skip this part; middle: stop |
 | Cup | keep the screen on (Noctalia's caffeine: hypridle waits) | |
 | CPU, memory, GPU, disk | the System tab: graphs | |
 | Network | the Network tab: Wi-Fi switch, the networks around (the icon is the connection in use: cable or Wi-Fi, not both) | right: network on/off |
@@ -220,43 +261,3 @@ Location (a city or an address), or `auto_locate` there. It saves in
 `~/.local/state/noctalia/settings.toml`, not in the repo, which is public. The
 weather block is not on the bar: add `"weather"` to `center` in `config.toml`
 once the place is set.
-
-## Compared with waybar + swaync + swayosd
-
-What Noctalia does that waybar and swaync could not:
-
-| What | waybar + swaync + swayosd | Noctalia |
-| ---- | ------------------------- | -------- |
-| Wi-Fi, Bluetooth | a menu that runs `bar wifi`, `bar bluetooth`: no state, no list | switches that show what is on, the networks and devices to pick, Bluetooth pairing |
-| Do not disturb, night light, keep awake | a button in swaync's center; night light only as a command | switches in the control center, with their state, and a pop-up when they change (its night light and the menu's hyprsunset: use one) |
-| Volume | one slider, on hover, for the default output | output and input, the devices to pick, a slider for each app |
-| Brightness | a slider on hover | a slider in its Monitor tab, and its pop-up (external screens need `ddcutil`, not set up here) |
-| The player | title and three buttons | a tab with the cover, the position, the other players |
-| Notifications | lost when swaync stops | a history kept on disk (encrypted), grouped by app; rules per app |
-| The pop-up | volume, brightness, player | also the microphone, Wi-Fi, Bluetooth, power profile, caps lock, layout, and who uses the camera or microphone |
-| System | CPU, memory, GPU, disk numbers | the same, and a tab with graphs |
-| Settings | edit files, reload | a settings window, live, and its config read again when it changes |
-| Processes | three, three configs, three styles | one program, one config, one palette |
-
-What it does worse:
-
-| What | How |
-| ---- | --- |
-| The repo's scripts on the bar | No block shows a script's output (waybar's `exec`): a custom block is an icon that runs a command on click. |
-| Menus of our own | waybar's menus (`menu-file`) are gone: a block has a click, right, middle and scroll, each one command. |
-| `Super+,` | It closes every notification on screen, not only the newest. |
-| Two config files | A setting changed in its window wins over `config.toml` until it is removed from `settings.toml`. |
-| Colors | 16 colors in, the rest computed by Noctalia: close to the theme, not exact; the theme's light variant is not its own palette. |
-
-What is missing, compared with this repo's waybar:
-
-- What scripts print to the bar: the timer's minutes (`pomodoro watch`), the
-  update count (`update bar`), the window title of `window-title`, the clock's
-  own text (`bar clock`). The timer and the updates are buttons without them.
-- Cable and Wi-Fi as two blocks: its network block shows the connection in
-  use only.
-- The menus of the logo (apps, terminal, files, wallpaper, keys, docs...) and
-  the clock (agenda, to-do, copy the date). The keys and `launcher` still open
-  all of them.
-- The icon sets of `theme interface labels`, and the Arch logo as the first
-  block (Noctalia's own icon stands there).

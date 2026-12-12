@@ -49,7 +49,7 @@ _dots() {
         case ${COMP_WORDS[1]} in
             theme)     words=$(theme --words "${COMP_WORDS[@]:2:COMP_CWORD-2}") ;;
             reload)    words=$(command dots reload --list | cut -d: -f1) ;;
-            install)   words='packages links folders browser theme vicinae shell services' ;;
+            install)   words='packages links folders browser theme shell services' ;;
             help)      words=$(command dots --commands | cut -d: -f1) ;;
             *) return ;;
         esac

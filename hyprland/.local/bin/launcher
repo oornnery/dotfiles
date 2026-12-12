@@ -1,98 +1,69 @@
 #!/usr/bin/env bash
-# launcher: the launcher of the desktop, Vicinae or Walker, opened at one of its
-# lists. The keys (binds.lua) and the bar's menu go through it, so they open the
-# one in use; the choice is a file, so it stays after a new login.
+# launcher: the repo's menus, panels of Noctalia (its plugin dots/menus,
+# docs/10-noctalia.md). The keys (binds.lua) and the bar's buttons go through it.
 #
-#   launcher                    the apps (Super+R)
-#   launcher <list>             clipboard, emoji, keys, docs, snippets, wallpapers, power;
-#                               Walker's own too: theme, dots, reload, wifi
-#   launcher use                which one is in use
-#   launcher use vicinae|walker switch; walker starts its services, vicinae stops them
-#   launcher start              at login (autostart.lua): Walker's services, when it
-#                               is the one in use
-#   launcher lines <list>       the lines of a list for Noctalia's launcher: title, a
-#                               tab, what it is (keys, docs, snippets, wallpapers,
-#                               theme, dots, reload)
+#   launcher                    the apps (Super+R): the menus panel at its first tab
+#   launcher <list>             keys, docs, snippets, wallpapers, dots, reload:
+#                               that panel at that tab; theme: the theme picker
+#                               (the Theme tab leads to it too);
+#                               clipboard, emoji, power, wifi: Noctalia's own panels;
+#                               search: Noctalia's own launcher (calculator, windows, /...)
+#   launcher lines <list>       the lines of a list for the panel: title, a tab,
+#                               what it is (apps, keys, docs, snippets, wallpapers, dots, reload)
 #   launcher pick <list> <line> do what that line of the list does
 #
-# Vicinae is the default, and its server runs either way: the pickers of `theme`
-# and `wallpaper` are its dmenu. Walker and what it needs: docs/09-walker.md.
-# With Noctalia on (`panel noctalia`), its own panels open the apps (with its
-# calculator and the windows), the clipboard, emoji, the power menu and Wi-Fi,
-# and the repo's lists are sources of its launcher (/keys, /docs...: its
-# config.toml), made by `launcher lines` and run by `launcher pick`.
+# When Noctalia is not running, `panel start` starts it first.
 set -euo pipefail
 
-state=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/launcher
-lists='clipboard emoji keys docs snippets wallpapers power theme dots reload wifi'
-
-in_use() {  # walker, or vicinae for anything else (no file yet too)
-    if [ "$(cat "$state" 2>/dev/null)" = walker ]; then echo walker; else echo vicinae; fi
-}
-
-spawn() {  # a daemon that outlives this script: its own unit in the uwsm session
-    if command -v uwsm-app >/dev/null; then
-        setsid -f uwsm-app -- "$@" >/dev/null 2>&1
-    else
-        setsid -f "$@" >/dev/null 2>&1
-    fi
-}
-
-# elephant has the data (apps, clipboard, the menus of ~/.config/elephant);
-# walker's service opens at once on a key.
-start_walker() {
-    pgrep -x elephant >/dev/null || spawn elephant
-    # The service, not a `walker -m` or `--dmenu` that is open now.
-    pgrep -fx '(.*/)?walker --gapplication-service' >/dev/null || spawn walker --gapplication-service
-}
-
-open_vicinae() {
-    local path
-    case $1 in
-        apps)      exec vicinae toggle ;;
-        clipboard) path=clipboard/history ;;
-        emoji)     path=core/search-emojis ;;
-        power)     path=power ;;
-        # Walker's menus only: the command itself, in Vicinae's dmenu or a terminal.
-        theme)     exec theme ;;
-        dots)      exec dots ;;
-        reload)    exec dots reload ;;
-        wifi)      exec bar tui nmtui ;;
-        *)         path=@oornnery/dotfiles/$1 ;;   # the repo's extension
-    esac
-    # ?toggle=true: the same key closes it.
-    exec vicinae "vicinae://launch/$path?toggle=true"
-}
-
-open_walker() {
-    start_walker   # back after a crash, or the first time after `launcher use`
-    case $1 in
-        apps)      exec walker ;;
-        clipboard) exec walker -m clipboard ;;
-        emoji)     exec walker -m symbols ;;
-        *)         exec walker -m "menus:$1" ;;   # ~/.config/elephant/menus/
-    esac
-}
+lists='theme keys docs snippets wallpapers dots reload clipboard emoji power wifi search'
 
 open_noctalia() {
     case $1 in
-        apps)       exec noctalia msg panel-toggle launcher ;;
+        apps)       exec noctalia msg panel-toggle dots/menus:lists apps ;;
         clipboard)  exec noctalia msg panel-toggle clipboard ;;
         emoji)      exec noctalia msg panel-toggle launcher /emo ;;
         power)      exec noctalia msg panel-toggle session ;;
         wifi)       exec noctalia msg panel-open control-center network ;;
-        snippets)   exec noctalia msg panel-toggle launcher /snip ;;
-        wallpapers) exec noctalia msg panel-toggle launcher /wall ;;
-        *)          exec noctalia msg panel-toggle launcher "/$1" ;;   # keys, docs, theme, dots, reload
+        search)     exec noctalia msg panel-toggle launcher ;;
+        theme)      exec noctalia msg panel-toggle dots/menus:theme ;;
+        *)          exec noctalia msg panel-open dots/menus:lists "$1" ;;   # keys, docs, snippets...
     esac
 }
 
 docs=${DOTFILES:-$HOME/dotfiles}/docs
 wallpapers=${WALLPAPERS:-$HOME/Pictures/Wallpapers}
-theme_lines=${XDG_STATE_HOME:-$HOME/.local/state}/theme/menu.tsv
 
 lines() {  # lines <list>: title<TAB>what, one a line
     case $1 in
+        apps)   # each app with an entry to show: name, what it is, its id, icon, categories, command
+            local dirs dir
+            IFS=: read -ra dirs <<< "${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+            # shellcheck disable=SC2016  # $0 is awk's
+            for dir in "${dirs[@]}"; do
+                [ -d "$dir/applications" ] || continue
+                find -L "$dir/applications" -maxdepth 1 -name '*.desktop' -print0 | sort -z
+            done | xargs -0 -r awk -v desktop=";${XDG_CURRENT_DESKTOP:-Hyprland};" '
+                function flush() {   # the first entry of an id wins: the one of the home hides the system one
+                    if (id == "" || id in seen) return
+                    seen[id] = 1
+                    if (type == "Application" && name != "" && !hide)
+                        print name "\t" (comment != "" ? comment : generic) "\t" id "\t" icon "\t" cats "\t" exec
+                }
+                FNR == 1 { flush(); id = FILENAME; sub(/.*\//, "", id)
+                           name = comment = generic = icon = cats = exec = type = ""; hide = main = 0 }
+                /^\[/ { main = ($0 == "[Desktop Entry]"); next }
+                !main { next }
+                /^Name=/ { name = substr($0, 6) }
+                /^GenericName=/ { generic = substr($0, 13) }
+                /^Comment=/ { comment = substr($0, 9) }
+                /^Icon=/ { icon = substr($0, 6) }
+                /^Categories=/ { cats = substr($0, 12) }
+                /^Exec=/ { exec = substr($0, 6); gsub(/ %[a-zA-Z]/, "", exec) }
+                /^Type=/ { type = substr($0, 6) }
+                /^(NoDisplay|Hidden)=true/ { hide = 1 }
+                /^OnlyShowIn=/ && !index(";" substr($0, 12) ";", desktop) { hide = 1 }
+                /^NotShowIn=/ && index(";" substr($0, 11) ";", desktop) { hide = 1 }
+                END { flush() }' | sort -f ;;
         keys)   # what binds.lua describes; modmask is a sum of bits, one per modifier
             hyprctl binds -j | jq -r '.[] | select(.description != "") | .description as $what |
                 [ (if (.modmask / 64 | floor) % 2 == 1 then "Super" else empty end),
@@ -113,9 +84,6 @@ lines() {  # lines <list>: title<TAB>what, one a line
             find -L "$wallpapers" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
                 -o -iname '*.gif' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \) | sort |
                 awk -v root="$wallpapers/" '{ f = $0; sub(root, "", f); n = split(f, p, "/"); dir = n > 1 ? substr(f, 1, length(f) - length(p[n]) - 1) : "."; print p[n] "\t" dir }' ;;
-        theme)  # every choice of `theme`'s menus (theme --entries): the group, what, the one in use
-            { cat "$theme_lines" 2>/dev/null || theme --entries; } |
-                awk -F'\t' '$6 !~ /^menu:/ { g = $1 == "theme" ? "theme" : substr($1, 7); print $2 "\t" g " · " $3 ($7 == 1 ? " · in use" : "") }' ;;
         dots|reload)
             if [ "$1" = dots ]; then dots --commands; else dots reload --list; fi |
                 awk -F: '{ print $1 "\t" substr($0, length($1) + 2) }' ;;
@@ -124,56 +92,29 @@ lines() {  # lines <list>: title<TAB>what, one a line
 }
 
 pick() {  # pick <list> <line>: the line as `lines` made it
-    local title=${2%%$'\t'*} what=${2#*$'\t'} group command
+    local title=${2%%$'\t'*} what=${2#*$'\t'}
     case $1 in
+        apps)       exec uwsm-app -- "$(printf %s "$2" | cut -f3)" ;;   # by its id: uwsm reads the entry
         keys)       printf %s "$title" | wl-copy ;;
         snippets)   printf %s "$what" | wl-copy ;;
         docs)       exec uwsm-app -- alacritty --class TUI.float -e glow -p "$docs/${what##* }" ;;
         wallpapers) if [ "$what" = . ]; then exec wallpaper "$wallpapers/$title"; else exec wallpaper "$wallpapers/$what/$title"; fi ;;
-        theme)
-            group=${what%% ·*}
-            [ "$group" = theme ] || group=theme-$group
-            command=$({ cat "$theme_lines" 2>/dev/null || theme --entries; } |
-                awk -F'\t' -v m="$group" -v t="$title" '$1 == m && $2 == t { print $6; exit }')
-            [ -n "$command" ] || { echo "launcher: no $title in $group" >&2; return 1; }
-            exec sh -c "$command" ;;
         dots)       exec dots "$title" ;;
         reload)     exec dots reload "$title" ;;
         *) echo "launcher: nothing to pick in $1" >&2; return 2 ;;
     esac
 }
 
-use() {
-    case ${1:-} in
-        '') in_use; return ;;
-        vicinae) pkill -x walker || true; pkill -x elephant || true ;;
-        walker)
-            if ! command -v walker >/dev/null || ! command -v elephant >/dev/null; then
-                echo "launcher: Walker is not installed; see docs/09-walker.md:" >&2
-                echo "  paru -S --needed \$(sed 's/#.*//' ~/dotfiles/packages/walker.txt)" >&2
-                return 1
-            fi
-            start_walker ;;
-        *) echo "launcher: use vicinae or walker" >&2; return 2 ;;
-    esac
-    mkdir -p "${state%/*}"
-    echo "$1" > "$state"
-    echo "launcher: $1 (Super+R and the other keys open it now)"
-}
-
-case ${1:-apps} in
-    use)   use "${2:-}" ;;
+list=${1:-apps}
+case $list in
     lines) lines "${2:-}" ;;
     pick)  pick "${2:-}" "${3:-}" ;;
-    start) if [ "$(in_use)" = walker ]; then start_walker; fi ;;
-    apps)
-        if pgrep -x noctalia >/dev/null; then open_noctalia apps; fi
-        "open_$(in_use)" apps ;;
     *)
-        if [[ " $lists " != *" $1 "* ]]; then
-            echo "launcher: no list $1 (apps $lists)" >&2
+        if [ "$list" != apps ] && [[ " $lists " != *" $list "* ]]; then
+            echo "launcher: no list $list (apps $lists)" >&2
             exit 2
         fi
-        if pgrep -x noctalia >/dev/null; then open_noctalia "$1"; fi
-        "open_$(in_use)" "$1" ;;
+        # At login autostart.lua starts it; after a crash a key starts it again.
+        pgrep -x noctalia >/dev/null || panel start
+        open_noctalia "$list" ;;
 esac

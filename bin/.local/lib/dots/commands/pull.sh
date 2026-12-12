@@ -14,7 +14,6 @@ if [ -z "$before" ] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
 fi
 changed() { ! git diff --quiet "$before" HEAD -- "$@"; }
 steps=(packages links)   # packages asks nothing when every one is there
-if ! is_wsl && changed extensions packages/vicinae.txt; then steps+=(vicinae); fi
 ./install.sh "${steps[@]}"
 # New or changed templates: the theme in use, filled in again. Zellij's config
 # too: theme copies it, with the corners.

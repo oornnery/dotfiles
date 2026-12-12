@@ -3,7 +3,7 @@
 
 # Hyprland, and what the hyprland package of the repo uses
 hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent qt6-wayland
-hyprlock hypridle hyprsunset hyprpicker waybar swaync libnotify swayosd
+hyprlock hypridle hyprsunset hyprpicker libnotify
 grim slurp satty playerctl brightnessctl wireplumber
 networkmanager bluez bluez-utils bluetui wiremix   # Wi-Fi (nmtui), Bluetooth (bluetoothctl turns it on/off) and audio TUIs
 gnome-keyring libsecret                # the keyring: passwords and sign-ins, opened at login
@@ -11,7 +11,8 @@ power-profiles-daemon calcurse         # power profiles and the calendar of the 
 sound-theme-freedesktop                # the sound at the end of a pomodoro
 xdg-user-dirs                          # the home folders: Desktop, Documents, Downloads, Pictures...
 awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
-vicinae-bin                            # launcher: apps, clipboard, emoji, power, the docs
+noctalia                               # the shell: bar, notifications, pop-ups, launcher (docs/10-noctalia.md)
+upower                                 # its battery widget and Power tab read the battery through it
 
 # COSMIC, the other session: the desktop with its panel, apps and login screen
 cosmic-session

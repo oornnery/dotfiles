@@ -14,12 +14,42 @@ font_family = "{{ font }} Nerd Font"
 corner_radius_scale = {{ radius_scale }}   # 0 square, 1 Noctalia's own (12 px)
 
 [bar.main]
-capsule_radius = {{ radius }}             # the blocks, as waybar's
+capsule_radius = {{ radius }}             # the blocks
 background_opacity = {{ bar_alpha }}      # theme interface background
 compositor_blur = {{ bar_blur }}          # the wallpaper behind it blurred: the clear bar only
 
 [widget.theme-button]
 glyph = "{{ mode_glyph }}"                # the mode in use: moon or sun
+
+# The bar's icons in the theme's own colors (Noctalia's palette has the accent
+# and red only): a hue per block, and red where something asks for attention.
+# Sound muted, a low battery and a busy CPU turn red by themselves.
+[widget.launcher]
+icon_color = "{{ accent }}"
+[widget.network]
+icon_color = "{{ blue }}"
+[widget.wifi-button]
+icon_color = "{{ blue }}"
+[widget.bluetooth]
+icon_color = "{{ blue }}"
+[widget.power_profile]
+icon_color = "{{ green }}"
+[widget.notifications]
+icon_color = "{{ yellow }}"
+[widget.session]
+icon_color = "{{ red }}"
+[widget.privacy]
+active_color = "{{ red }}"                # the camera, the microphone or the screen in use
+
+# The buttons with a state (the plugin's dots/menus:state): its color.
+[widget.updates-button.colors]
+pending = "{{ yellow }}"
+[widget.nightlight-button.colors]
+on = "{{ yellow }}"
+[widget.pomodoro-button.colors]
+focus = "{{ red }}"
+break = "{{ green }}"
+paused = "{{ yellow }}"
 
 # The panels and pop-ups follow the bar's background (theme interface background):
 # solid and attached to a solid bar, glass (frosted) on a clear one, soft
@@ -37,24 +67,32 @@ background_opacity = {{ popup_alpha }}
 [notification]
 background_opacity = {{ popup_alpha }}
 
-# theme interface labels: compact shows the blocks' icons alone, their numbers on hover.
+# theme interface labels: compact shows the blocks' icons alone, their numbers on
+# hover. Their icons, in their hue (above).
 [widget.cpu]
+icon_color = "{{ cyan }}"
 show_value = {{ bar_values }}
 
 [widget.ram]
+icon_color = "{{ cyan }}"
 show_value = {{ bar_values }}
 
 [widget.gpu]
+icon_color = "{{ cyan }}"
 show_value = {{ bar_values }}
 
 [widget.disk]
+icon_color = "{{ cyan }}"
 show_value = {{ bar_values }}
 
 [widget.volume]
+icon_color = "{{ magenta }}"
 show_label = {{ bar_values }}
 
 [widget.brightness]
+icon_color = "{{ yellow }}"
 show_label = {{ bar_values }}
 
 [widget.battery]
+icon_color = "{{ green }}"
 show_label = {{ bar_values }}

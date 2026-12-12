@@ -3,11 +3,11 @@
 #
 #   wallpaper <file>         set it: images and GIFs with awww, videos with mpvpaper
 #   wallpaper random [dir]   a random one from the folder (not the one set now)
-#   wallpaper pick           choose one, with a picture of each (fzf in a terminal,
-#                            Vicinae otherwise); Super+Ctrl+W is the Vicinae grid
+#   wallpaper pick           choose one: fzf with a picture of each in a terminal,
+#                            the menus panel at Wallpapers otherwise (Super+Ctrl+W)
 #   wallpaper restore        the last one set; Hyprland runs it when it starts
 #   wallpaper current        the file set now
-#   wallpaper thumb <video>  a cached frame of a video, for the grid
+#   wallpaper thumb <video>  a cached frame of a video, for the preview
 #
 # The folder is ~/Pictures/Wallpapers ($WALLPAPERS). A subfolder named after a
 # theme (~/Pictures/Wallpapers/nord) is where `theme nord` takes one from.
@@ -71,8 +71,9 @@ random() {
     set_wallpaper "$pick"
 }
 
-pick() {  # Vicinae shows the images (not the videos); fzf a frame of each
+pick() {  # fzf a picture of each (a frame of the videos)
     local name
+    if [ "$DOTS_UI" = noctalia ]; then exec launcher wallpapers; fi   # the menus panel, at Wallpapers
     name=$(files | sed "s|^$dir/||" | ui_pick Wallpaper --images "$dir" \
         --preview "'$0' preview '$dir'/{}" --at "$(current | sed "s|^$dir/||")" \
         --fzf --preview-window 'right,65%' --list-label ' Files ' --preview-label ' Preview ') || return 0

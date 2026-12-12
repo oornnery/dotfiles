@@ -2,23 +2,12 @@
 # keyboard-layout: switch every keyboard to its next layout (input.lua: US and
 # ABNT2) and say which one is on in a notification. Super+Space and a click on
 # the layout in the bar run it.
-#
-#   keyboard-layout status   the layout of the main keyboard (the one typed on
-#                            last) for the bar, as JSON: "br", "us"...
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
 dots_load ui
 
-if [ "${1:-}" = status ]; then
-    hyprctl devices -j | jq -c '[.keyboards[] | select(.main)] + .keyboards | .[0] | {
-        text: ((.layout | split(","))[.active_layout_index] // "?"),
-        tooltip: "\(.active_keymap)\nRight click (or Super+Space) switches"}'
-    exit
-fi
-
 hyprctl switchxkblayout all next >/dev/null
-pkill -RTMIN+11 -x waybar || true   # the bar shows it now
 
 # The layout of the main keyboard, as "Portuguese (Brazil, ABNT2)".
 name=$(hyprctl devices -j | jq -r '

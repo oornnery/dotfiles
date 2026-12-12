@@ -3,9 +3,8 @@
 # functions below; which program answers is chosen here, by DOTS_UI:
 #
 #   fzf       in a terminal (the default there)
-#   walker    from a key, with no terminal, when Walker is the launcher
-#             (`launcher use walker`): text only, no pictures
-#   vicinae   from a key otherwise
+#   noctalia  from a key or the bar, with no terminal: Noctalia's launcher,
+#             text only (no pictures, no preview)
 #
 # Another program takes over with a file ui/<name>.sh that defines _ui_pick and
 # _ui_pick_many as ui/fzf.sh does. docs and keys are fzf screens of their own
@@ -14,7 +13,7 @@
 #   ui_pick <title> [--images DIR] [--preview CMD] [--at NAME] [--fzf ARGS...]
 #       One line of stdin, its name on stdout; status 1 when none was picked.
 #       A line "name<TAB>what it is" shows both, in columns, and gives the name.
-#       --images  a picture of each, DIR/<name>: fzf draws it (chafa), Vicinae shows it
+#       --images  a picture of each, DIR/<name>: fzf draws it (chafa)
 #       --preview what fzf shows beside the list; {} is the name
 #       --at      start on that name
 #       --fzf     the rest goes to fzf alone ({} is the name there too)
@@ -27,8 +26,7 @@
 
 if [ -z "${DOTS_UI:-}" ]; then
     if [ -t 2 ]; then DOTS_UI=fzf   # fzf draws on stderr
-    elif [ "$(cat "$DOTS_STATE/dotfiles/launcher" 2>/dev/null)" = walker ] && has walker; then DOTS_UI=walker
-    else DOTS_UI=vicinae; fi
+    else DOTS_UI=noctalia; fi
 fi
 # shellcheck source=/dev/null
 . "$DOTS_LIB/ui/$DOTS_UI.sh"

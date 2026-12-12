@@ -6,7 +6,7 @@
 #   setup/test.sh wsl [step]...      the bare Arch WSL image: setup/arch-wsl.sh,
 #                                    then install.sh (packages links theme)
 #   setup/test.sh desktop [step]...  plain Arch, install.sh as on the PC
-#                                    (packages links theme vicinae: a few GB)
+#                                    (packages links theme: a few GB)
 #   setup/test.sh all                the three
 #
 # The containers take the repo as it is now, uncommitted changes too, and need
@@ -123,7 +123,7 @@ links() {  # <wsl|desktop> <home>
     local want=(.zshrc .bashrc .gitconfig .config/helix/config.toml .local/bin/update)
     local not=()
     if [ "$profile" = wsl ]; then
-        want+=(.local/bin/browser); not=(.config/hypr .config/waybar)
+        want+=(.local/bin/browser); not=(.config/hypr .config/noctalia)
     else
         want+=(.config/hypr/hyprland.lua .local/bin/wallpaper); not=(.local/bin/browser)
     fi
@@ -196,17 +196,18 @@ themes() {  # <home>: every theme fills every template, nothing like {{ key }} l
         in_home "$home" "$home/.local/bin/theme" interface labels compact >/dev/null || return
         noctalia_look "$home/.local/state/theme/noctalia.toml" solid false || return
     fi
-    # Walker's theme menus read these lines (elephant/theme-menu.lua): 7 fields each.
+    # The theme picker (the Noctalia plugin dots/menus) reads these lines: 7 fields each.
     in_home "$home" "$home/.local/bin/theme" --entries |
         awk -F'\t' 'NF != 7 { print "theme --entries, " NF " fields: " $0; bad = 1 } END { exit bad }' || return
     # The look's names before `theme interface` become the new ones.
     printf '%s\n' 'shape = "soft"' 'icons = "compact"' 'bar = "solid"' 'app-icons = "auto"' > "$home/.local/state/theme/look"
-    in_home "$home" "$home/.local/bin/theme" interface labels text >/dev/null || return
+    in_home "$home" "$home/.local/bin/theme" interface labels full >/dev/null || return
     local look
     look=$(sort "$home/.local/state/theme/look" | paste -sd ' ')
-    [ "$look" = 'background = "solid" icons = "auto" labels = "text" shape = "soft"' ] ||
+    [ "$look" = 'background = "solid" icons = "auto" labels = "full" shape = "soft"' ] ||
         { echo "the look after the rename: $look"; return 1; }
-    ! in_home "$home" "$home/.local/bin/theme" interface labels nope >/dev/null 2>&1 ||
+    # No text labels: Noctalia's blocks show numbers or not.
+    ! in_home "$home" "$home/.local/bin/theme" interface labels text >/dev/null 2>&1 ||
         { echo "theme took a labels value it does not have"; return 1; }
     # toggle goes to the last theme of the other mode.
     local state=$home/.local/state/theme other
@@ -265,73 +266,11 @@ EOF
     if has lua; then in_home "$home" lua "$mock"; else in_home "$home" nvim --clean -l "$mock"; fi
 }
 
-swaync_commands() {  # swaync splits a command at the spaces of "quoted text", even inside '...'
-    python3 - <<'PY'
-import json, re, sys
-bad = 0
-def walk(node):
-    global bad
-    if isinstance(node, dict):
-        for key, value in node.items():
-            if key in ("command", "update-command") and re.search(r'"[^"]* [^"]*"', value):
-                print(f'swaync config.json: {value}\n  no "text with spaces" in a command: swaync cuts it there')
-                bad = 1
-            walk(value)
-    elif isinstance(node, list):
-        for value in node:
-            walk(value)
-walk(json.load(open("hyprland/.config/swaync/config.json")))
-sys.exit(bad)
-PY
-}
-
-waybar_menus() {  # every "menu-actions" key of the bar is an item of its menu file
-    # Also: no id twice and no submenu in a menu file. Waybar 0.16 crashes
-    # (segfault, no bar) on a submenu.
-    python3 - <<'PY'
-import collections, json, re, sys, xml.etree.ElementTree as ET
-text = open("hyprland/.config/waybar/config.jsonc").read()
-config = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
-bad = 0
-for name, module in config.items():
-    if not isinstance(module, dict) or "menu-file" not in module:
-        continue
-    path = module["menu-file"].replace("~/.config/", "hyprland/.config/")
-    try:
-        tree = ET.parse(path)
-    except Exception as e:
-        print(f"{name}: {e}"); bad = 1; continue
-    all_ids = [o.get("id") for o in tree.iter("object")]
-    ids = set(all_ids)
-    for id_, n in collections.Counter(all_ids).items():
-        if n > 1:
-            print(f"{path}: the id {id_} is there {n} times"); bad = 1
-    if tree.find(".//property[@name='submenu']") is not None:
-        print(f"{path}: a submenu (waybar 0.16 crashes on them)"); bad = 1
-    if "menu" not in ids:
-        print(f"{path}: no GtkMenu with id menu"); bad = 1
-    for key in module.get("menu-actions", {}):
-        if key not in ids:
-            print(f"{name}: menu-actions has {key}, {path} has no item with that id"); bad = 1
-sys.exit(bad)
-PY
-}
-
-extension() {
-    cd extensions/dotfiles && npx --no-install tsc --noEmit && npm run --silent lint
-}
-
 quick() {
     if has shellcheck; then check "shell scripts (shellcheck)" scripts; else skip "shellcheck: not installed"; fi
     if has zsh; then check "zsh reads the zsh and shell files" zsh_parses; else skip "zsh: not installed"; fi
     check "scripts in .local/bin are executable" executable
     check "TOML and JSON files parse" configs
-    if has python3; then
-        check "waybar menus: every action has its item" waybar_menus
-        check "swaync buttons: no quoted text with spaces" swaync_commands
-    else
-        skip "waybar menus and swaync buttons: no python3"
-    fi
     check "links in the docs" doc_links
     check "dots: every command says what it does and its group" dots_commands
 
@@ -350,11 +289,6 @@ quick() {
         else
             skip "hyprland config: no lua or nvim"
         fi
-    fi
-    if [ -d extensions/dotfiles/node_modules ]; then
-        check "Vicinae extension: types and manifest" extension
-    else
-        skip "Vicinae extension: no node_modules yet (./install.sh vicinae)"
     fi
     if has node; then
         check "Claude desktop: every theme gets its look" \
@@ -384,7 +318,7 @@ container() {  # <wsl|desktop> [step]...
     [ -n "$engine" ] || { skip "$profile: no podman or docker"; return; }
     if [ "$profile" = desktop ] && is_wsl; then skip "desktop: inside WSL the container is WSL too"; return; fi
     if [ $# = 0 ]; then
-        if [ "$profile" = wsl ]; then set -- packages links theme; else set -- packages links theme vicinae; fi
+        set -- packages links theme
     fi
     mkdir -p "$cache"
     log=$cache/$profile.log
@@ -397,7 +331,7 @@ container() {  # <wsl|desktop> [step]...
     fi
     # On screen only this test's lines and install.sh's steps; the rest (pacman,
     # makepkg, curl) in the log.
-    local shown='^(--> |ok |FAIL |skip |    │ )|^==> (packages|links|theme|vicinae|shell|services)$'
+    local shown='^(--> |ok |FAIL |skip |    │ )|^==> (packages|links|theme|shell|services)$'
     # --privileged: pacman downloads in a sandbox (Landlock, the alpm user) that
     # a container refuses otherwise.
     args=(run --rm -i --privileged -v "$repo:/repo:ro")
@@ -440,7 +374,6 @@ inside() {  # in the container, as root: <wsl|desktop> <step>...
     chmod 440 /etc/sudoers.d/99-test
     rm -rf "/home/$user/dotfiles"
     cp -a /repo "/home/$user/dotfiles"
-    rm -rf "/home/$user/dotfiles/extensions/dotfiles/node_modules"
     chown -R "$user:" "/home/$user/dotfiles"
     as() {
         sudo -u "$user" -i env WSL_DISTRO_NAME="${WSL_DISTRO_NAME:-}" TERM=xterm-256color \
@@ -474,9 +407,6 @@ inside() {  # in the container, as root: <wsl|desktop> <step>...
                     [ "$mode" = "$([ "$t" = tokyo-night ] && echo true || echo false)" ] || { echo "$t: is_dark is $mode"; exit 1; }
                 done; ~/.local/bin/theme catppuccin >/dev/null'
         fi
-    fi
-    if [[ $steps = *" vicinae "* ]]; then
-        check "Vicinae extension built" as 'test -d ~/.local/share/vicinae/extensions/dotfiles'
     fi
 }
 

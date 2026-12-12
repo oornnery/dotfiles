@@ -1,6 +1,5 @@
--- Key bindings. Super+/ lists them all in the launcher, with the descriptions
--- given here (the "Hyprland Keys" command of extensions/dotfiles, or the keys
--- menu of Walker).
+-- Key bindings. Super+/ lists them all in the menus panel, with the
+-- descriptions given here (its Keys tab: `launcher lines keys`).
 -- https://wiki.hypr.land/Configuring/Basics/Binds/
 --
 -- Workspace keys use key codes (code:10 is the key of 1), so they work the same
@@ -24,7 +23,7 @@ local function tui(command) return terminal .. " --class TUI.float -e " .. comma
 
 -- Apps --------------------------------------------------------------------------
 bind("SUPER + Return", "Terminal", terminal)
-bind("SUPER + R", "Launcher (Vicinae or Walker)", "launcher")
+bind("SUPER + R", "Launcher: apps, then theme, keys, docs... in tabs", "launcher")
 bind("SUPER + B", "Browser (Helium)", "helium-browser")
 bind("SUPER + SHIFT + B", "Browser (Firefox)", "firefox")
 bind("SUPER + E", "Files (yazi)", terminal .. " -e yazi")
@@ -35,11 +34,13 @@ bind("SUPER + SHIFT + W", "Wi-Fi (nmtui)", tui("nmtui"))
 bind("SUPER + SHIFT + D", "Bluetooth (bluetui)", tui("bluetui"))
 
 -- Menus of the launcher ---------------------------------------------------------
--- `launcher` opens the one in use, Vicinae or Walker (`launcher use walker`
--- switches; hyprland/.local/bin/launcher). The same key closes it.
+-- `launcher` opens the menus panel at one of its tabs, or a panel of
+-- Noctalia's own (hyprland/.local/bin/launcher).
 bind("SUPER + V", "Clipboard history", "launcher clipboard")
 bind("SUPER + period", "Emoji", "launcher emoji")
 bind("SUPER + slash", "Key bindings", "launcher keys")
+bind("SUPER + ALT + K", "Key bindings", "launcher keys")
+bind("SUPER + ALT + H", "Documentation of the dotfiles", "launcher docs")
 bind("SUPER + F1", "Documentation of the dotfiles", "launcher docs")
 bind("SUPER + SHIFT + slash", "Snippets (pet)", "launcher snippets")
 bind("SUPER + Escape", "Lock, suspend, log out, reboot, power off", "launcher power")
@@ -76,8 +77,11 @@ for key, name in pairs(directions) do
   -- Move, not swap: at the edge of a screen it goes to the next one, even empty.
   -- With nothing that way, two side by side stack (or the other way round).
   bind("SUPER + SHIFT + " .. key, "Move window " .. name, hl.dsp.exec_cmd("window-move " .. name))
-  bind("SUPER + CTRL + " .. key, "Resize window " .. name,
-    hl.dsp.window.resize({ x = resize[name][1], y = resize[name][2], relative = true }), { repeating = true })
+  -- Super+Ctrl+Left/Right switch workspace, as on Windows (below).
+  if key ~= "Left" and key ~= "Right" then
+    bind("SUPER + CTRL + " .. key, "Resize window " .. name,
+      hl.dsp.window.resize({ x = resize[name][1], y = resize[name][2], relative = true }), { repeating = true })
+  end
 end
 
 bind("SUPER + mouse:272", "Move window with the mouse", hl.dsp.window.drag(), { mouse = true })
@@ -94,6 +98,8 @@ bind("SUPER + ALT + Left", "Send this workspace's windows to the left screen", h
 bind("SUPER + ALT + Right", "Send this workspace's windows to the right screen", hl.dsp.exec_cmd("workspace send right"))
 bind("SUPER + Tab", "Next workspace (of this screen)", hl.dsp.focus({ workspace = "m+1" }))
 bind("SUPER + SHIFT + Tab", "Previous workspace (of this screen)", hl.dsp.focus({ workspace = "m-1" }))
+bind("SUPER + CTRL + Right", "Next workspace (of this screen)", hl.dsp.focus({ workspace = "m+1" }))
+bind("SUPER + CTRL + Left", "Previous workspace (of this screen)", hl.dsp.focus({ workspace = "m-1" }))
 -- Alt+Tab goes through the windows of this workspace, as on other desktops.
 bind("ALT + Tab", "Next window", hl.dsp.window.cycle_next())
 bind("ALT + SHIFT + Tab", "Previous window", hl.dsp.window.cycle_next({ next = false }))
@@ -108,8 +114,7 @@ bind("SUPER + SHIFT + C", "Pick a color", "hyprpicker --autocopy")
 bind("SUPER + N", "Night light on/off", "nightlight")
 bind("SUPER + SHIFT + R", "Reload Hyprland", "hyprctl reload")
 
--- Notifications, volume, brightness and media go through `panel key`: swaync and
--- swayosd, or Noctalia, whichever `panel` chose.
+-- Notifications, volume, brightness and media go through `panel key`, to Noctalia.
 
 -- Notifications -----------------------------------------------------------------
 bind("SUPER + comma", "Dismiss notification", "panel key dismiss")

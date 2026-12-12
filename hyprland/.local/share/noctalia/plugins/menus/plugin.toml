@@ -1,0 +1,117 @@
+# The dotfiles' menus as panels of Noctalia, all with one look (look.luau): the
+# groups on top, the list on the left, the one under the cursor on the right.
+#   noctalia msg panel-toggle dots/menus:theme [colors|font|icons|...]
+#   noctalia msg panel-open dots/menus:lists [keys|docs|snippets|wallpapers|dots|reload]
+# `launcher <list>` opens them; so do /theme, /keys, /docs... in the launcher.
+# And a widget for the bar: a button whose icon takes the color of a state.
+
+id = "dots/menus"
+name = "Dotfiles menus"
+version = "1.0.0"
+plugin_api = 60
+author = "dots"
+license = "MIT"
+icon = "layout-sidebar-right"
+description = "The dotfiles' menus (the theme tried live, keys, docs, snippets, wallpapers, commands) and the bar's state buttons."
+
+# theme's choices in groups, each tried as you move to it (Enter keeps, Esc goes back).
+[[panel]]
+id = "theme"
+entry = "theme.luau"
+width = 860
+height = 520
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "return", "kp_enter", "tab", "shift+tab", "shift+iso_left_tab"]
+
+# The lists of `launcher lines`, each with what it is beside it.
+[[panel]]
+id = "lists"
+entry = "lists.luau"
+width = 860
+height = 520
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "return", "kp_enter", "tab", "shift+tab", "shift+iso_left_tab"]
+
+# A button of the bar whose icon takes the color of a state (state.luau):
+# type = "dots/menus:state" in a [widget.<name>] of the config.
+[[widget]]
+id = "state"
+entry = "state.luau"
+
+  [[widget.setting]]
+  key = "command"
+  type = "string"
+  label_key = "state.command"
+  description_key = "state.command.description"
+  default = ""
+
+  [[widget.setting]]
+  key = "glyph"
+  type = "glyph"
+  label_key = "state.glyph"
+  default = "circle"
+
+  [[widget.setting]]
+  key = "glyphs"
+  type = "string_map"
+  label_key = "state.glyphs"
+  default = {}
+
+  [[widget.setting]]
+  key = "colors"
+  type = "string_map"
+  label_key = "state.colors"
+  default = {}
+
+  [[widget.setting]]
+  key = "tooltip"
+  type = "string"
+  label_key = "state.tooltip"
+  default = ""
+
+# The launcher's prefixes: /theme lists the groups; the others open their list.
+[[launcher_provider]]
+id = "go-theme"
+entry = "go-theme.luau"
+prefix = "theme"
+glyph = "palette"
+
+[[launcher_provider]]
+id = "go-keys"
+entry = "go-keys.luau"
+prefix = "keys"
+glyph = "keyboard"
+
+[[launcher_provider]]
+id = "go-docs"
+entry = "go-docs.luau"
+prefix = "docs"
+glyph = "book"
+
+[[launcher_provider]]
+id = "go-snippets"
+entry = "go-snippets.luau"
+prefix = "snip"
+glyph = "code"
+
+[[launcher_provider]]
+id = "go-wallpapers"
+entry = "go-wallpapers.luau"
+prefix = "walls"
+glyph = "photo"
+
+[[launcher_provider]]
+id = "go-dots"
+entry = "go-dots.luau"
+prefix = "dots"
+glyph = "terminal-2"
+
+[[launcher_provider]]
+id = "go-reload"
+entry = "go-reload.luau"
+prefix = "reload"
+glyph = "refresh"

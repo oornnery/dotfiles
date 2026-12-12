@@ -22,4 +22,4 @@ bash-language-server lua-language-server marksman taplo-cli yaml-language-server
 
 # AI (claude-code is in the AUR)
 opencode
-nodejs npm              # npm tools; builds the Vicinae extension on the desktop
+nodejs npm              # npm tools
