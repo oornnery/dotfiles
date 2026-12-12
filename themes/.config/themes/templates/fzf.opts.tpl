@@ -2,7 +2,7 @@
 # fzf reads it at every start (FZF_DEFAULT_OPTS_FILE, shell/tools.sh): the
 # terminal's 16 colors, and the line under the cursor in the theme's selection
 # and accent colors. And its boxes (input, list, preview) round or square, as
-# `theme shape` says.
+# `theme interface shape` says.
 --style=full:{{ corners }}
 --color=16,hl:yellow,hl+:yellow,prompt:green,border:bright-black
 --color=bg+:{{ selection }},fg+:{{ foreground }},pointer:{{ accent }},marker:{{ accent }}

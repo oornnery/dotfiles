@@ -5,13 +5,16 @@
 # With seconds it waits that long first (to open a menu, say).
 # Print, Shift+Print, and the bar's screenshot button.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
 
 dir=${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots
 mkdir -p "$dir"
 what=${1:-area}
 
 if [ -n "${2:-}" ]; then
-    notify-send --expire-time=1500 --app-name=Screenshot "󰹑  Screenshot in $2 seconds"
+    ui_notify --time 1500 Screenshot "󰹑  Screenshot in $2 seconds"
     sleep "$2"
 elif [ "$what" = screen ]; then
     sleep 0.3   # the bar's menu closes first

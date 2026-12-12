@@ -1,5 +1,5 @@
 // The bar's icons, "full": an icon and the number.
-// `theme icons full|compact|text` picks a set: ~/.config/waybar/icons.jsonc
+// `theme interface labels full|compact|text` picks a set: ~/.config/waybar/icons.jsonc
 // links to it, and config.jsonc includes that. The sets name the same modules;
 // the buttons drawn by scripts (player, timer, bell...) keep their icons.
 {

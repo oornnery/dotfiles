@@ -1,5 +1,5 @@
 # Alacritty. The colors and the font are an import written by `theme`
-# (`theme font` changes the font).
+# (`theme interface font` changes the font).
 [general]
 import = ["~/.local/state/theme/alacritty.toml"]
 live_config_reload = true

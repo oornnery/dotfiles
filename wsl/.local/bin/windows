@@ -13,6 +13,9 @@
 # The Windows user folder is the one under /mnt/c/Users with an AppData, or
 # $WIN_HOME. The repo is public: look at what `pull` brings before committing.
 set -uo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
 
 src=${DOTFILES:-$HOME/dotfiles}/windows
 
@@ -42,9 +45,7 @@ rows=(
     "yasb/styles.css|$home/.config/yasb/styles.css"
 )
 
-choose() {  # lines on stdin, the picked ones on stdout (all of them without gum)
-    if have gum; then gum choose --no-limit --header "$1 (space toggles, enter goes)"; else cat; fi
-}
+choose() { ui_pick_many "$1"; }   # lines on stdin, the picked ones on stdout
 
 compare() {  # prints the files that differ; "same" ones only on a terminal
     local row from to

@@ -18,7 +18,7 @@
 //
 // The look comes from `theme`: the colors, font and corners from theme.css
 // (see style.css), and the icons and numbers from icons.jsonc, included below:
-// a link to one of the sets in icons/ (`theme icons full|compact|text`). So the
+// a link to one of the sets in icons/ (`theme interface labels full|compact|text`). So the
 // formats of the CPU, volume, battery... are there, not here.
 // The style reloads on its own; the rest after `dots reload waybar`.
 {

@@ -32,9 +32,11 @@ load() {
 save() { echo "$part $end $left $count" > "$file"; }
 
 notify() {  # notify <title> [body]: one notification, replaced by the next, and a sound
-    local id
-    id=$(cat "$file.id" 2>/dev/null || true)
-    notify-send --print-id ${id:+--replace-id="$id"} --app-name=Pomodoro "$@" > "$file.id"
+    # The lib only here: the bar runs this script every second.
+    # shellcheck source=/dev/null
+    . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+    dots_load ui
+    ui_notify --replace pomodoro Pomodoro "$@"
     local sound=/usr/share/sounds/freedesktop/stereo/complete.oga
     if [ -r "$sound" ] && command -v pw-play >/dev/null; then pw-play "$sound" & fi
 }

@@ -52,7 +52,7 @@ scripts() {
     done
     # SC1091: a sourced file only the machine has.
     shellcheck -e SC1091 "${files[@]}" &&
-        shellcheck -e SC1091 -s bash shell/.config/shell/*.sh bash/.bash*
+        shellcheck -e SC1091 -s bash shell/.config/shell/*.sh bash/.bash* bin/.local/lib/dots/*.sh bin/.local/lib/dots/*/*.sh
 }
 
 zsh_parses() {
@@ -146,11 +146,30 @@ themes() {  # <home>: every theme fills every template, nothing like {{ key }} l
         left=$(grep -l '{{' "$home/.local/state/theme/"* | sed 's|.*/||' | tr '\n' ' ')
         [ -z "$left" ] || { echo "$name leaves a {{ key }} in $left"; return 1; }
     done
+    # The look's names before `theme interface` become the new ones.
+    printf '%s\n' 'shape = "soft"' 'icons = "compact"' 'bar = "solid"' 'app-icons = "auto"' > "$home/.local/state/theme/look"
+    in_home "$home" "$home/.local/bin/theme" interface labels text >/dev/null || return
+    local look
+    look=$(sort "$home/.local/state/theme/look" | paste -sd ' ')
+    [ "$look" = 'background = "solid" icons = "auto" labels = "text" shape = "soft"' ] ||
+        { echo "the look after the rename: $look"; return 1; }
+    ! in_home "$home" "$home/.local/bin/theme" interface labels nope >/dev/null 2>&1 ||
+        { echo "theme took a labels value it does not have"; return 1; }
     # toggle goes to the last theme of the other mode.
     local state=$home/.local/state/theme other
     if [ "$(cat "$state/name")" = "$(cat "$state/light")" ]; then other=$(cat "$state/dark"); else other=$(cat "$state/light"); fi
     in_home "$home" "$home/.local/bin/theme" toggle >/dev/null || return
     [ "$(cat "$state/name")" = "$other" ] || { echo "theme toggle went to $(cat "$state/name"), not $other"; return 1; }
+}
+
+dots_commands() {  # each command file starts with what it does and its group, which dots lists
+    local f group bad=0
+    for f in bin/.local/lib/dots/commands/*.sh; do
+        group=$(sed -n '2s/^# group: //p' "$f")
+        case $(sed -n 1p "$f") in '# '?*) ;; *) echo "$f: no '# what it does' first"; bad=1 ;; esac
+        case $group in look|help|system|repo) ;; *) echo "$f: no '# group: look|help|system|repo' second"; bad=1 ;; esac
+    done
+    return $bad
 }
 
 hyprland() {  # <home>: the config loads, every key has a description, none twice
@@ -258,6 +277,7 @@ quick() {
         skip "waybar menus and swaync buttons: no python3"
     fi
     check "links in the docs" doc_links
+    check "dots: every command says what it does and its group" dots_commands
 
     local tmp
     tmp=$(mktemp -d)

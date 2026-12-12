@@ -55,7 +55,7 @@ item, `Esc` goes back, `Ctrl+,` opens its settings.
 | `Super+F1` | These docs, searchable by any word | `docs` |
 | `Super+Shift+/` | Snippets (pet): copy or paste a command | `Ctrl+X Ctrl+R` |
 | `Super+Ctrl+W` | Wallpapers, with previews | `wallpaper` |
-| `Super+Ctrl+T` | Theme: colors, dark/light, shape, font, icons | `theme` |
+| `Super+Ctrl+T` | Theme: colors, dark/light, icons, interface | `theme` |
 | `Super+Escape` | Lock, suspend, log out, reboot, power off | |
 
 The terminal ones are full screen in fzf, laid out like television: the search
@@ -104,9 +104,9 @@ then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 | `Super+F` | Full screen |
 | `Super+Shift+F` | Full width, the bar stays |
 | `Super+T` | Float or tile |
-| `Super+O` | Split the other way |
+| `Super+O` | Split the other way: side by side ↔ one above the other |
 | `Super+h/j/k/l` or arrows | Focus left, down, up, right |
-| `Super+Shift+h/j/k/l` | Move the window that way |
+| `Super+Shift+h/j/k/l` | Move the window that way (the arrows too); with nothing that way, two side by side stack with it on that side, and back (`window-move`) |
 | `Super+Ctrl+h/j/k/l` | Resize (hold to repeat) |
 | `Super+left drag` | Move with the mouse |
 | `Super+right drag` | Resize with the mouse |
@@ -226,7 +226,7 @@ Alt+click apart):
 
 | Module | Click: the menu | Right click |
 | ------ | --------------- | ----------- |
-| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, shape, font, icons, bar · dark/light · wallpaper · night light) · keys, docs, snippets, update · settings, reload the desktop | Vicinae (`Super+R`) |
+| Arch logo | apps, terminal, files, browser · clipboard, emoji, screenshot, color · Look (theme: colors, icons, interface · dark/light · wallpaper · night light) · keys, docs, snippets, update · settings, reload the desktop | Vicinae (`Super+R`) |
 | Window | (the app's icon and the title of the window in focus; a long title slides along to show it all, `window-title`) | |
 | Clock | calendar, the next 7 days, to-dos, copy the date, the time, or both, settings | calcurse |
 | Updates | (a click updates; hover lists them, with how many from each source: pacman, aur, mise, npm, uv) | |
@@ -260,9 +260,10 @@ The menus are waybar's own (no other tool): each is a small file in
 and give its id a command there. What takes more than one command is in `bar`
 (see Scripts).
 
-The look follows `theme` (see Themes): the colors, the corners (`theme shape`:
-round, soft or square), the font (`theme font`) and the icons (`theme icons`:
-icons with numbers, icons alone, or words). The icons are all of one family
+The look follows `theme` (see Themes): the colors, the corners (`theme interface shape`:
+round, soft or square), the font (`theme interface font`), the labels (`theme interface
+labels`: icons with numbers, icons alone, or words) and the background (`theme
+interface background`). The icons are all of one family
 (Material Design, `nf-md-*` in the Nerd Fonts cheat sheet) and the font is a
 "Propo" Nerd Font, whose icons keep their width: mixing icon families or
 squeezing them into one cell is what shifts a bar out of line. The style

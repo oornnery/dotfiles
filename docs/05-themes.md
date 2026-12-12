@@ -6,7 +6,7 @@ desktop and the lock screen.
 ## Switch
 
 ```bash
-theme               # the menu: colors, dark/light, shape, font, bar icons
+theme               # the menu: colors, dark/light, icons, interface
 theme colors        # pick the colors (fzf in a terminal)
 theme tokyo-night   # switch to one
 theme toggle        # dark <-> light
@@ -16,14 +16,13 @@ theme -l            # list them
 
 `theme` alone (also `dots theme`, `Super+Ctrl+T` in Vicinae, and the bar's
 menu: a click on the Arch logo → Theme) is one menu for all of it, each
-line with the one in use:
+line with the one in use; interface opens a menu of its own:
 
 ```text
-colors  catppuccin (dark)
-toggle  light: catppuccin-latte
-shape   square: the corners, round, soft or square
-font    FiraCode: bar, notifications, terminal, lock screen
-icons   full: the bar, full, compact or text
+colors     catppuccin (dark)
+toggle     light: catppuccin-latte
+icons      auto: the icons of apps and files: Papirus, Cosmic...
+interface  shape square  font FiraCode  labels full  background clear
 ```
 
 In Alacritty the colors picker shows each theme on the whole terminal as you
@@ -58,31 +57,40 @@ Everything else uses the 16 colors of the terminal, so it follows Alacritty:
 starship, fzf, bat, delta, lazygit, yazi, glow, fastfetch, herdr. fzf also
 reads a file `theme` writes (`~/.local/state/theme/fzf.opts`) at every start:
 the line under the cursor takes the theme's selection and accent colors, and
-its boxes are round or square (`theme shape`). lazygit reads the corners from
+its boxes are round or square (`theme interface shape`). lazygit reads the corners from
 one too (`~/.local/state/theme/lazygit.yml`).
 
 Helix and Neovim use a theme they ship with when the palette names one
 (`helix = "catppuccin_mocha"`); otherwise Helix uses the terminal colors and
 Neovim builds a theme from the palette (mini.base16).
 
-## Shape, font, icons, bar and app icons
+## Icons and interface
 
-The look on top of the colors, the same with every theme. The `theme` menu has
-them; each also takes a value, or picks one with no value (fzf in a terminal,
-Vicinae from a key). The pickers, and the one of the colors, show a picture of
+The look on top of the colors, the same with every theme: the icons of apps
+and files, and the interface (the corners, the font, and the bar's labels and
+background). The `theme` menu has them; each also takes a value, or picks one
+with no value (fzf in a terminal, Vicinae from a key). The pickers, and the one of the colors, show a picture of
 each choice beside the list: Vicinae shows the image, fzf draws it with chafa.
 `theme` makes them when a picker opens, in `~/.local/state/theme/previews/`
-(those of the app icons take a few seconds the first time, then are kept).
+(those of the icons take a few seconds the first time, then are kept).
 
 ```bash
-theme shape square    # the corners: round, soft or square (the default)
-theme font Hack       # the font: a Nerd Font installed (FiraCode is the default)
-theme icons compact   # the bar: full (icon and number), compact (icon), text (words)
-theme bar solid       # the bar's background: clear (the wallpaper a little through it, the default),
-                      # solid, or transparent (no background: the blocks alone on the wallpaper)
-theme app-icons Pop   # the icons of apps and files (GTK, COSMIC): auto (the theme's own, or
-                      # Papirus) or one installed; its Dark or Light kind follows the theme
+theme icons Pop                    # the icons of apps and files (GTK, COSMIC): auto (the
+                                   # theme's own, or Papirus) or one installed; its Dark or
+                                   # Light kind follows the theme
+theme interface                    # a menu of the four below
+theme interface shape square       # the corners: round, soft or square (the default)
+theme interface font Hack          # the font: a Nerd Font installed (FiraCode is the default)
+theme interface labels compact     # the bar's modules: full (icon and number), compact
+                                   # (icon), text (words)
+theme interface background solid   # the bar's background: clear (the wallpaper a little
+                                   # through it, the default), solid, or transparent (the
+                                   # blocks alone on the wallpaper)
 ```
+
+The options, their choices and defaults are one list,
+`~/.local/lib/dots/theme/options.sh`: the menus, the check of a value and the
+completion read it.
 
 The shape goes everywhere that has corners: the bar and its menus, the window
 borders (Hyprland), the notifications and their center (swaync), the volume
@@ -96,9 +104,9 @@ editing `config.kdl`, run `theme` (or `dots pull`) for Zellij to see the
 change. The font
 goes to the bar, the notifications, the pop-up, the lock screen, Alacritty and
 COSMIC's monospace font: the bar takes its "Propo" kind, the terminal the plain
-one, so `theme font` lists only the Nerd Fonts installed with both.
+one, so `theme interface font` lists only the Nerd Fonts installed with both.
 `packages/desktop.txt` installs FiraCode, JetBrainsMono, CaskaydiaCove
-(Cascadia Code) and Hack. The icons are sets in `~/.config/waybar/icons/`.
+(Cascadia Code) and Hack. The labels are sets in `~/.config/waybar/icons/`.
 
 The choices are saved in `~/.local/state/theme/look`, and fill `{{ radius }}`,
 `{{ radius_small }}`, `{{ font }}`, `{{ corners }}`, `{{ border }}`,
@@ -142,7 +150,7 @@ Alacritty: COSMIC Terminal ignores them.
 
 The same file turns on frosted glass (blur behind the panel, the menus and the
 windows; maximized apps stay solid) and sets the icons and fonts (the monospace
-one is `theme font`'s). The import
+one is `theme interface font`'s). The import
 takes the whole file, so these win over what was set in COSMIC's Settings:
 change them in `templates/cosmic.ron.tpl`.
 

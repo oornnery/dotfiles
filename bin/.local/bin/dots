@@ -1,118 +1,52 @@
 #!/usr/bin/env bash
 # dots: one door to everything in ~/dotfiles. Alone it opens a menu; with a
-# command it runs the script that does the work.
+# command it runs it.
 #
-#   dots                   the menu (fzf): pick what to do
+#   dots                   the menu: pick what to do
 #   dots <command> [args]  the command, with its arguments
-#   dots help              the commands
+#   dots help [command]    the commands, or the docs of one
 #
-# The commands only call what exists (install.sh, theme, update...), so each
-# still works on its own. The ones of the desktop or of WSL show only there.
+# Each command is a file in ~/.local/lib/dots/commands/, run with the lib
+# loaded. Its first lines say what it does, its group, and where it runs:
+#
+#   # open a terminal app (Alt+U)
+#   # group: system
+#   # only: desktop        (or wsl; none: everywhere)
+#
+# The menu, the help and the completion read those lines.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
 
-repo=${DOTFILES:-$HOME/dotfiles}
-has() { command -v "$1" >/dev/null; }
-is_wsl() { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; }
-desktop() { has hyprctl && ! is_wsl; }
+groups=(look help system repo)   # their order in the menu and the help
 
-# Lists of name<TAB>what it does: for the menus, the help and the completion.
-commands() {
-    printf '%s\t%s\n' \
-        docs      'search the docs (Alt+/)' \
-        keys      'every key: desktop, shell, terminal apps, editors (Alt+?)' \
-        theme     'colors, dark/light, round or square, font, bar icons' \
-        update    'pending updates, then upgrade what you pick' \
-        tui       'open a terminal app (Alt+U)' \
-        reload    'load a part again: hypr, waybar, swaync, shell... (all: every one)' \
-        edit      'open a file of the repo in the editor' \
-        status    'changes in the repo not committed or not pushed' \
-        link      'link the repo again (stow), after adding or moving files' \
-        pull      'after a change: pull the repo and apply it (links, packages, reloads)' \
-        install   'run install.sh: all the steps, or the ones named' \
-        test      'the checks of the repo (setup/test.sh)'
-    if desktop; then
-        printf '%s\t%s\n' \
-            wallpaper 'pick the wallpaper'
-    fi
-    if is_wsl; then printf '%s\t%s\n' windows 'the Windows side: compare, push, pull'; fi
-}
-
-tuis() {  # only the installed ones
-    printf '%s\t%s\n' \
-        yazi       files \
-        lazygit    git \
-        lazydocker 'docker: containers, images, logs' \
-        btop       'processes, CPU, memory' \
-        ncdu       'what takes the disk' \
-        pacsea     'packages: pacman and the AUR' \
-        wiremix    audio \
-        bluetui    bluetooth \
-        nmtui      'wi-fi and network' \
-        herdr      'coding agents side by side' \
-        claude     'Claude Code' \
-        opencode   opencode |
-    while IFS=$'\t' read -r app what; do
-        if has "$app"; then printf '%s\t%s\n' "$app" "$what"; fi
+commands() {  # name<TAB>group<TAB>what it does, of the commands this machine has
+    local f name what group only i
+    for i in "${!groups[@]}"; do
+        for f in "$DOTS_LIB"/commands/*.sh; do
+            { read -r what; read -r group; read -r only || true; } < "$f"
+            [ "${group#\# group: }" = "${groups[$i]}" ] || continue
+            case $only in
+                '# only: desktop') desktop || continue ;;
+                '# only: wsl') is_wsl || continue ;;
+            esac
+            name=${f##*/}
+            printf '%s\t%s\t%s\n' "${name%.sh}" "${groups[$i]}" "${what#\# }"
+        done
     done
 }
 
-reloads() {
-    printf '%s\t%s\n' \
-        all       'every one below but the last four: what a change in the repo needs' \
-        shell     'start this shell again: new aliases, functions, PATH'
-    if desktop; then
-        printf '%s\t%s\n' \
-            hypr      'Hyprland: keys, rules, monitors, look' \
-            waybar    'the bar: its config and style' \
-            swaync    'the notifications and their center' \
-            hypridle  'the idle times: lock, screen off, suspend' \
-            swayosd   'the volume and brightness pop-up' \
-            vicinae   'the launcher' \
-            wallpaper 'the wallpaper, when it went black' \
-            portal    'screen sharing, when it stops working'
+help() {  # the commands by group, or the docs of one
+    if [ -n "${1:-}" ]; then
+        [ -r "$DOTS_LIB/commands/$1.sh" ] || die "no command '$1' (dots help lists them)"
+        # Its section in the docs (docs/06-scripts.md), or the one of dots.
+        docs --topic "$1" 2>/dev/null || docs --topic dots
+        return
     fi
-    printf '%s\t%s\n' audio 'PipeWire, when the sound is gone or stuck'
-}
-
-table() { awk -F'\t' '{ printf "%-11s %s\n", $1, $2 }'; }
-
-pick() {  # pick <label> <list>: one line in fzf, its name out
-    table <<<"$2" |
-        fzf --border none --height 100% --layout reverse \
-            --input-label " $1 " --list-label ' Pick one ' |
-        awk '{ print $1 }'
-}
-
-restart() {  # restart <command>...: stop it, then start it as Hyprland does
-    pkill -x "$1" || true
-    for _ in $(seq 30); do pgrep -x "$1" >/dev/null || break; sleep 0.1; done
-    setsid -f uwsm-app -- "$@" >/dev/null 2>&1
-}
-
-# What `dots reload all` and `dots pull` load again.
-desktop_parts=(hypr waybar swaync swayosd hypridle)
-
-reload() {
-    case $1 in
-        hypr)      hyprctl reload >/dev/null ;;
-        waybar)    pkill -USR2 -x waybar || restart waybar ;;
-        swaync)    # mako, the one before it, holds the notifications until it stops
-                   if pkill -x mako; then sleep 0.5; fi
-                   if pgrep -x swaync >/dev/null; then
-                       swaync-client --reload-config --skip-wait >/dev/null
-                       swaync-client --reload-css --skip-wait >/dev/null
-                   else
-                       restart swaync
-                   fi ;;
-        hypridle)  restart hypridle ;;
-        swayosd)   restart swayosd-server ;;
-        vicinae)   setsid -f uwsm-app -- vicinae server --replace >/dev/null 2>&1 ;;  # its process is vicinae-server
-        wallpaper) wallpaper restore ;;
-        portal)    systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal ;;
-        audio)     systemctl --user restart pipewire pipewire-pulse wireplumber ;;
-        *) echo "dots reload: no '$1' (dots reload lists them)" >&2; return 1 ;;
-    esac
-    echo "reloaded: $1"
+    awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | cut -c3- | sed '/^Each command/,$d' | head -n -1
+    commands | awk -F'\t' '$2 != g { g = $2; printf "\n%s\n", toupper(substr(g, 1, 1)) substr(g, 2) }
+        { printf "  %-10s %s\n", $1, $3 }'
 }
 
 cmd=${1:-}
@@ -120,81 +54,12 @@ cmd=${1:-}
 case $cmd in
     '')
         [ -t 0 ] || exec "$0" help
-        cmd=$(pick dots "$(commands)") || true
-        if [ -n "$cmd" ]; then exec "$0" "$cmd"; fi ;;
-    help|-h|--help)
-        sed -n '2,7p' "$0" | cut -c3-
-        echo
-        commands | table | sed 's/^/  /' ;;
-    --commands) commands | tr '\t' ':' ;;   # for the completion
-    --reloads)  reloads | tr '\t' ':' ;;
-
-    docs)      exec docs "$@" ;;
-    theme)     exec theme "$@" ;;
-    update)    exec update "$@" ;;
-    wallpaper) if [ $# = 0 ]; then exec wallpaper pick; else exec wallpaper "$@"; fi ;;
-    keys)      exec keys "$@" ;;
-    windows)   exec windows "$@" ;;
-    install)   cd "$repo" && exec ./install.sh "$@" ;;
-    link)      cd "$repo" && exec ./install.sh links ;;
-    test)      exec "$repo/setup/test.sh" "$@" ;;
-    tui)
-        app=${1:-$(pick TUI "$(tuis)")} || true
-        if [ -n "$app" ]; then exec "$app"; fi ;;
-    reload)
-        if [ $# = 0 ]; then
-            [ -t 0 ] || { reloads | table; exit; }
-            what=$(pick reload "$(reloads)") || true
-            [ -n "$what" ] || exit 0
-            set -- "$what"
-        fi
-        if [ "$*" = all ]; then
-            if desktop; then set -- "${desktop_parts[@]}" shell; else set -- shell; fi
-        fi
-        again=0
-        for what; do
-            if [ "$what" = shell ]; then again=1; else reload "$what"; fi
-        done
-        # A script cannot restart the shell that runs it: exit code 10 asks the
-        # `dots` function of the shell (functions.sh) to do it.
-        if [ "$again" = 1 ]; then exit 10; fi ;;
-    edit)
-        cd "$repo"
-        file=$(git ls-files | grep -v '^claude/.claude/skills/' |
-            fzf --border none --height 100% --layout reverse \
-                --input-label ' Edit ' --list-label ' The repo ' --preview-label ' File ' \
-                --preview 'bat --color=always --style=numbers --line-range=:200 {}') || true
-        if [ -n "$file" ]; then exec "${EDITOR:-helix}" "$file"; fi ;;
-    status)
-        git -C "$repo" status --short --branch
-        git -C "$repo" log --oneline '@{upstream}..' 2>/dev/null | sed 's/^/not pushed: /' || true ;;
-    pull)
-        # Everything a change in the repo needs, only where it changed since
-        # the last `dots pull`: so a `git pull` of your own before it still
-        # counts. The first time, everything.
-        cd "$repo"
-        applied=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/applied
-        before=$(cat "$applied" 2>/dev/null) || before=''
-        git pull --ff-only
-        if [ -z "$before" ] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
-            before=$(git rev-list --max-parents=0 HEAD | tail -n 1)
-        fi
-        changed() { ! git diff --quiet "$before" HEAD -- "$@"; }
-        steps=(packages links)   # packages asks nothing when every one is there
-        if ! is_wsl && changed extensions packages/vicinae.txt; then steps+=(vicinae); fi
-        ./install.sh "${steps[@]}"
-        # New or changed templates: the theme in use, filled in again.
-        state=${XDG_STATE_HOME:-$HOME/.local/state}/theme/name
-        # Zellij's config too: theme copies it, with the corners.
-        if changed themes zellij bin/.local/bin/theme && [ -r "$state" ]; then theme "$(cat "$state")"; fi
-        if desktop && pgrep -x Hyprland >/dev/null; then
-            for what in "${desktop_parts[@]}"; do reload "$what"; done
-        fi
-        mkdir -p "${applied%/*}"
-        git rev-parse HEAD > "$applied"
-        # New aliases or PATH: the shell starts again (see reload above).
-        if changed zsh bash shell starship; then exit 10; fi ;;
+        cmd=$(commands | awk -F'\t' '{ printf "%s\t%-7s %s\n", $1, $2, $3 }' | ui_pick dots) || exit 0
+        exec "$0" "$cmd" ;;
+    help|-h|--help) help "$@" ;;
+    --commands) commands | awk -F'\t' '{ print $1 ":" $3 }' ;;   # for the completion
     *)
-        echo "dots: no command '$cmd' (dots help lists them)" >&2
-        exit 1 ;;
+        [ -r "$DOTS_LIB/commands/$cmd.sh" ] || die "no command '$cmd' (dots help lists them)"
+        # shellcheck source=/dev/null
+        . "$DOTS_LIB/commands/$cmd.sh" "$@" ;;
 esac

@@ -1,7 +1,7 @@
 gui:
   showIcons: true
   nerdFontsVersion: "3"
-  border: rounded   # `theme shape` sets it (~/.local/state/theme/lazygit.yml)
+  border: rounded   # `theme interface shape` sets it (~/.local/state/theme/lazygit.yml)
   animateExplosion: true
   language: auto
   showRandomTip: false

@@ -1,5 +1,5 @@
 -- Gaps, borders and animations. The colors and the corners come from `theme`
--- (~/.local/state/theme/hyprland.lua, loaded after this file): `theme shape`
+-- (~/.local/state/theme/hyprland.lua, loaded after this file): `theme interface shape`
 -- makes them round, soft or square.
 -- https://wiki.hypr.land/Configuring/Basics/Variables/
 

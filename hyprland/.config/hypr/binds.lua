@@ -43,7 +43,7 @@ bind("SUPER + F1", "Documentation of the dotfiles", vicinae("@oornnery/dotfiles/
 bind("SUPER + SHIFT + slash", "Snippets (pet)", vicinae("@oornnery/dotfiles/snippets"))
 bind("SUPER + Escape", "Lock, suspend, log out, reboot, power off", vicinae("power"))
 bind("SUPER + CTRL + Escape", "Lock the screen", "loginctl lock-session")
-bind("SUPER + CTRL + T", "Theme: colors, dark/light, shape, font, icons", "theme")
+bind("SUPER + CTRL + T", "Theme: colors, dark/light, icons, interface", "theme")
 bind("SUPER + CTRL + SHIFT + T", "Theme: dark <-> light", "theme toggle")
 bind("SUPER + CTRL + W", "Wallpaper, with previews", vicinae("@oornnery/dotfiles/wallpapers"))
 bind("SUPER + CTRL + SHIFT + W", "Random wallpaper", "wallpaper random")
@@ -72,7 +72,8 @@ for key, name in pairs(directions) do
   local dir = name:sub(1, 1)   -- Hyprland wants l, r, u or d
   bind("SUPER + " .. key, "Focus " .. name, hl.dsp.focus({ direction = dir }))
   -- Move, not swap: at the edge of a screen it goes to the next one, even empty.
-  bind("SUPER + SHIFT + " .. key, "Move window " .. name, hl.dsp.window.move({ direction = name }))
+  -- With nothing that way, two side by side stack (or the other way round).
+  bind("SUPER + SHIFT + " .. key, "Move window " .. name, hl.dsp.exec_cmd("window-move " .. name))
   bind("SUPER + CTRL + " .. key, "Resize window " .. name,
     hl.dsp.window.resize({ x = resize[name][1], y = resize[name][2], relative = true }), { repeating = true })
 end

@@ -25,12 +25,12 @@ fi
 # Tool versions per project (node, python...): mise
 _has mise && eval "$(mise activate "$_sh")"
 
-# lazygit: its config, then the corners `theme shape` chose (the later file wins)
+# lazygit: its config, then the corners `theme interface shape` chose (the later file wins)
 if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/lazygit.yml" ]; then
     export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,${XDG_STATE_HOME:-$HOME/.local/state}/theme/lazygit.yml"
 fi
 
-# Zellij: its config.kdl with the corners `theme shape` chose (theme writes the copy)
+# Zellij: its config.kdl with the corners `theme interface shape` chose (theme writes the copy)
 if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/zellij-config.kdl" ]; then
     export ZELLIJ_CONFIG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/theme/zellij-config.kdl"
 fi

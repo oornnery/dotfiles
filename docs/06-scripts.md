@@ -4,17 +4,37 @@ Every script is short enough to read in a minute. The ones you run are in
 `~/.local/bin` (in `PATH`): `bin/` has those of every machine, `hyprland/` those
 of the desktop and `wsl/` those of WSL. The setup is `install.sh`.
 
+What they share is in `~/.local/lib/dots/` (`bin/.local/lib/dots/`), loaded with
+`dots_load`:
+
+| File | Has |
+| ---- | --- |
+| `core.sh` | the paths (`DOTFILES`, `DOTS_LIB`, `DOTS_STATE`), `has`, `is_wsl`, `desktop`, `die`, `toml_get`, `dots_load` |
+| `ui.sh` | every question and what is shown: `ui_pick` (a list, with a picture or a preview of each), `ui_pick_many`, `ui_spin`, `ui_markdown` (glow), `ui_notify` |
+| `ui/fzf.sh`, `ui/vicinae.sh` | the programs that answer: fzf in a terminal, Vicinae from a key. `DOTS_UI=<name>` picks one; another program is another file with the same two functions |
+| `apps.sh` | loading a part of the desktop again: `dots reload`, `dots pull` and `theme` |
+| `commands/` | one file per `dots` command |
+| `theme/` | the parts of `theme`: `state.sh` (the theme in use, the look), `options.sh`, `icons.sh`, `previews.sh`, `colors.sh` (the colors picker), `render.sh` (the templates), `apply.sh` (the apps) |
+
+`docs` and `keys` are fzf screens of their own (binds, a reading pane), not
+lists, so they call fzf themselves.
+
 ## dots
 
 One door to all of them. Alone it opens a menu (fzf); with a command it runs
-the script that does the work, so each script still works on its own.
+that command's file, `~/.local/lib/dots/commands/<name>.sh`. Its first lines
+say what it does, its group (look, help, system, repo) and where it runs (`#
+only: desktop` or `wsl`): the menu, `dots help` and the completion read them,
+so a new command is a new file. The ones that are scripts of their own
+(`theme`, `update`...) run them, so each still works alone.
 
 ```bash
 dots                  # the menu: pick what to do
 dots theme nord       # = theme nord
 dots pull             # after a change in the repo: pull it and apply it all
 dots reload waybar    # load one part again (hypr, swaync, shell... or all)
-dots help             # the commands
+dots help             # the commands, by group
+dots help theme       # the docs of one: its section here, in glow
 ```
 
 | Command | Does |
@@ -46,6 +66,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | `packages` | What is missing of `packages/pacman.txt` with pacman; paru (built from the AUR when missing); what is missing of `packages/aur.txt` and, on the desktop, `packages/desktop.txt`. Upgrades are `update`'s |
 | `links` | Links the packages into `$HOME` with stow: on WSL without `hyprland`, `vicinae` and `alacritty`, and with `wsl`. A file already in the way moves to `~/.local/state/dotfiles/backup/<date>/` first |
 | `folders` | The desktop's home folders: Desktop, Documents, Downloads, Music, Pictures, Projects, Public, Templates, Videos (xdg-user-dirs, in English), and `~/Pictures/Screenshots` and `~/Pictures/Wallpapers`. A folder deleted later comes back. The wallpapers stay out of the repo: copy yours into `~/Pictures/Wallpapers` |
+| `browser` | Links open in Helium (`xdg-settings`), on the desktop |
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
 | `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt`, and turns on clipboard history in COSMIC (`COSMIC_DATA_CONTROL_ENABLED=1` in `/etc/environment`, from the next login). Not on WSL |
 | `shell` | Makes zsh the login shell |
@@ -109,9 +130,10 @@ there by itself. `Enter` copies the keys.
 
 Switches the colors of everything, and the look on top of them. Alone it is
 one menu: the colors (fzf, the palette of each theme on the right), dark or
-light, the shape, the font and the bar's icons, each with the one in use.
-`theme <name>`, `theme toggle`, `theme shape|font|icons [value]` go straight
-there. See the Themes page.
+light, the icons of apps and files, and the interface (the corners, the font,
+the bar's labels and background), each with the one in use. `theme <name>`,
+`theme toggle`, `theme icons [name]`, `theme interface shape|font|labels|background
+[value]` go straight there. See the Themes page.
 
 ## screenshot
 
@@ -190,6 +212,13 @@ Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
 notification. `Super+Space` and a right click on the layout in the bar run it.
 `keyboard-layout status` gives the bar the layout of the keyboard typed on
 last.
+
+## window-move
+
+`Super+Shift` and an arrow (or h j k l) move the window that way; at the edge
+of a screen it goes to the next one. With nothing that way it turns the split
+and moves again: `Super+Shift+↓` on the left of two windows puts it below the
+other, `Super+Shift+→` puts them side by side again.
 
 ## window-title
 

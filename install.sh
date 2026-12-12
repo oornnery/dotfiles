@@ -2,7 +2,7 @@
 # Set up this machine from ~/dotfiles. Every step is safe to run again.
 #
 #   ./install.sh [-y]             all the steps below, in order
-#   ./install.sh [-y] <step>...   only these: packages links folders theme vicinae shell services
+#   ./install.sh [-y] <step>...   only these: packages links folders browser theme vicinae shell services
 #
 # -y answers yes to pacman and paru (an unattended run).
 #
@@ -146,6 +146,13 @@ folders() {
     mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"   # `screenshot`, `wallpaper`
 }
 
+# Links open in Helium (Super+B; Firefox, Super+Shift+B, for when it fails).
+browser() {
+    [ -e /usr/share/applications/helium.desktop ] || return 0
+    [ "$(xdg-settings get default-web-browser 2>/dev/null)" = helium.desktop ] ||
+        xdg-settings set default-web-browser helium.desktop
+}
+
 # On from the next boot, and started now. One that will not start is reported
 # and the others still go.
 start_service() {
@@ -186,12 +193,12 @@ if [ ${#steps[@]} -eq 0 ]; then
     if is_wsl; then
         steps=(packages links theme shell services)
     else
-        steps=(packages links folders theme vicinae shell services)
+        steps=(packages links folders browser theme vicinae shell services)
     fi
 fi
 for step in "${steps[@]}"; do
     case $step in
-        packages|links|folders|theme|vicinae|shell|services) echo "==> $step"; "$step" ;;
+        packages|links|folders|browser|theme|vicinae|shell|services) echo "==> $step"; "$step" ;;
         *) echo "install.sh: unknown step '$step'" >&2; exit 1 ;;
     esac
 done

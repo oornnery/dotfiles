@@ -11,6 +11,9 @@
 # Sources: pacman (checkupdates), AUR (paru), mise, npm -g and uv tools. The scan
 # is cached in ~/.cache/update/pending.tsv: source<TAB>name<TAB>installed<TAB>latest.
 set -uo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
 
 CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/update
 CACHE=$CACHE_DIR/pending.tsv
@@ -63,13 +66,7 @@ refresh() {  # every source in parallel; the cache is replaced at once
     rmdir "$CACHE_DIR/lock"
 }
 
-scan() {  # refresh, with a spinner on a terminal
-    if [ -t 1 ] && have gum; then
-        gum spin --title 'Scanning for updates...' -- "$0" refresh
-    else
-        refresh
-    fi
-}
+scan() { ui_spin 'Scanning for updates...' refresh; }   # a spinner on a terminal
 
 count() { awk -F'\t' -v s="$1" '$1 == s' "$CACHE" 2>/dev/null | wc -l; }
 
@@ -117,9 +114,8 @@ run() {
         [ "$(count "$s")" -gt 0 ] && pending+=("$s")
     done
     echo
-    if have gum && [ -t 0 ]; then
-        mapfile -t chosen < <(printf '%s\n' "${pending[@]}" |
-            gum choose --no-limit --selected="$(IFS=,; echo "${pending[*]}")" --header 'Upgrade (space toggles, enter runs):')
+    if [ -t 0 ]; then
+        mapfile -t chosen < <(printf '%s\n' "${pending[@]}" | ui_pick_many Upgrade --all)
     else
         read -rp "Upgrade ${pending[*]}? [Y/n] " answer
         [[ ${answer:-y} == [Yy]* ]] && chosen=("${pending[@]}")

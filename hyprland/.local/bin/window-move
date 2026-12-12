@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# window-move left|right|up|down: move the window in focus that way (Super+Shift
+# and the arrows or h j k l). At the edge of a screen it goes to the next one.
+# With nothing that way, two windows side by side become one above the other
+# (or the other way round), the window on the side asked: Super+Shift+Down on
+# the left of two puts it below.
+set -euo pipefail
+
+dir=${1:-}
+case $dir in left|right|up|down) ;; *) echo "window-move: left, right, up or down" >&2; exit 1 ;; esac
+
+where() { hyprctl -j activewindow | jq -c '[.at, .monitor]'; }
+move() { hyprctl dispatch "hl.dsp.window.move({ direction = \"$dir\" })" >/dev/null; }
+
+before=$(where)
+move
+[ "$(where)" = "$before" ] || exit 0   # it moved
+# Turn the split, then move again: now there is a window that way, unless the
+# window was already on that side of the pair.
+hyprctl dispatch 'hl.dsp.layout("togglesplit")' >/dev/null
+move

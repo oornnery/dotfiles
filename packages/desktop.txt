@@ -19,7 +19,7 @@ papirus-icon-theme                     # icons for COSMIC and the GTK apps (`the
 
 # Terminal and fonts
 alacritty noto-fonts noto-fonts-emoji
-# Nerd Fonts for `theme font`: FiraCode (the first), JetBrainsMono, CaskaydiaCove, Hack
+# Nerd Fonts for `theme interface font`: FiraCode (the first), JetBrainsMono, CaskaydiaCove, Hack
 ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-cascadia-code-nerd ttf-hack-nerd
 
 # Apps

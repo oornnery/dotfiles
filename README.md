@@ -1,7 +1,8 @@
 # dotfiles
 
-Arch Linux, Hyprland, zsh and bash, Helix and Neovim, Zellij, Alacritty; the
-same without the desktop on WSL. Each folder is a GNU Stow package; there is no
+Arch Linux, Hyprland, zsh and bash, Helix and Neovim, Zellij, Alacritty, and
+Helium as the browser (Firefox for when it fails); the same without the desktop
+on WSL. Each folder is a GNU Stow package; there is no
 framework around them.
 
 ## New machine
@@ -11,8 +12,9 @@ git clone https://github.com/oornnery/dotfiles ~/dotfiles
 cd ~/dotfiles && ./install.sh
 ```
 
-`install.sh` installs the packages, links everything into `$HOME`, sets the
-first theme, sets up Vicinae, makes zsh the shell and starts the services. Each
+`install.sh` installs the packages, links everything into `$HOME`, makes the
+home folders, opens links in Helium, sets the first theme, sets up Vicinae,
+makes zsh the shell and starts the services. Each
 step is safe to repeat, and runs alone too: `./install.sh links`. On WSL it
 leaves the desktop out by itself; a bare Arch on WSL starts with
 `setup/arch-wsl.sh` (see [WSL](docs/08-wsl.md)).
@@ -41,6 +43,10 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 
 What is still to do: [TODO.md](TODO.md).
 
+Helium keeps no config here: its profile (`~/.config/net.imput.helium`) holds
+the history, cookies and passwords, so it stays out of a public repo. Flags, if
+one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
+
 ## Layout
 
 | Folder | Links | Notes |
@@ -55,10 +61,10 @@ What is still to do: [TODO.md](TODO.md).
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `pomodoro`, `power-profile`, `bar` |
+| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `window-move`, `window-title`, `pomodoro`, `power-profile`, `bar` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
-| `bin` | `~/.local/bin/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp` |
+| `bin` | `~/.local/bin/`, `~/.local/lib/dots/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp`; the lib they share (one file per `dots` command, the pickers, the parts of `theme`) |
 | `wsl` | `~/.local/bin/` | only on WSL: `browser`, `windows` |
 | `claude` | `~/.claude/` | CLAUDE.md, settings, hooks, agents, skills |
 | `opencode` | `~/.config/opencode/` | |

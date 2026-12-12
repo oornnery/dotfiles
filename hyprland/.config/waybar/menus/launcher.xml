@@ -53,7 +53,7 @@
     </child>
     <child>
       <object class="GtkMenuItem" id="theme">
-        <property name="label">󰏘  Theme: colors, shape, font, icons, bar</property>
+        <property name="label">󰏘  Theme: colors, icons, interface</property>
       </object>
     </child>
     <child>

@@ -1,7 +1,7 @@
 /* ~/.config/waybar/style.css
  * theme.css, a link that `theme` makes to ~/.local/state/theme/waybar.css, has
  * the colors (@background, @surface, @foreground, @muted, @accent, @red...),
- * the font (`theme font`) and the corners (`theme shape`: round, soft or
+ * the font (`theme interface font`) and the corners (`theme interface shape`: round, soft or
  * square). This file has the rest.
  *
  * Each block of the bar sits on @surface: the groups of the config (#status,
@@ -206,7 +206,10 @@ menu separator {
 
 /* The player: one block of four pieces (title, previous, play/pause, next);
  * each hides with the others when no player is open. */
-#mpris,
+/* The title only while it plays or is paused: with a stopped player waybar
+ * leaves the module up, empty, and the block would show as a sliver. */
+#mpris.playing,
+#mpris.paused,
 #custom-player-prev,
 #custom-player-toggle,
 #custom-player-next {
@@ -214,7 +217,8 @@ menu separator {
   margin: 4px 0;
 }
 
-#mpris {
+#mpris.playing,
+#mpris.paused {
   color: @green;
   margin-left: 4px;
   padding: 0 6px 0 12px;

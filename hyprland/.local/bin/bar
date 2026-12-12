@@ -25,10 +25,11 @@ set -euo pipefail
 export LC_NUMERIC=C   # EPOCHREALTIME and `read -t` with a dot, in any language
 
 notify() {  # notify <kind> <title> [body]: one notification per kind, replaced
-    local id_file=${XDG_RUNTIME_DIR:-/tmp}/bar-$1.id id
-    id=$(cat "$id_file" 2>/dev/null || true)
-    notify-send --print-id ${id:+--replace-id="$id"} --expire-time=3000 \
-        --app-name=Bar "$2" "${3:-}" > "$id_file"
+    # The lib only here: the clock runs this script every second.
+    # shellcheck source=/dev/null
+    . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+    dots_load ui
+    ui_notify --replace "bar-$1" --time 3000 Bar "$2" "${3:-}"
 }
 
 # Through uwsm-app, as the keys do: the app keeps running when waybar restarts.
@@ -214,10 +215,11 @@ case ${1:-} in
         notify todo '󰄬  To-dos' "$(calcurse -t 2>/dev/null || true)" ;;
     player)
         # --follow prints the status again at each change, and an empty line
-        # when the last player closes (then the buttons hide).
+        # when the last player closes. The buttons hide then, and while it is
+        # Stopped: a browser keeps one so, with nothing in it, after a video.
         button=${2:-toggle}
         playerctl --follow status 2>/dev/null | while IFS= read -r status; do
-            if [ -z "$status" ]; then echo '{"text": ""}'; continue; fi
+            if [ -z "$status" ] || [ "$status" = Stopped ]; then echo '{"text": ""}'; continue; fi
             case $button in
                 prev) echo '{"text": "󰒮", "tooltip": "Previous"}' ;;
                 next) echo '{"text": "󰒭", "tooltip": "Next"}' ;;

@@ -7,11 +7,15 @@
 #   Enter    read the section (glow); a double click too
 #   Ctrl-O   read the whole page
 #   Ctrl-E   edit the page at that section
+#
+#   docs --topic <word>   read the first section whose title has that word
+#                         (`dots help <command>` uses it); status 1 for none
 set -euo pipefail
+# shellcheck source=/dev/null
+. "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
+dots_load ui
 
-dir=${DOTFILES:-$HOME/dotfiles}/docs
-style=$HOME/.config/glow/style.json
-[ -r "$style" ] || style=dark
+dir=$DOTFILES/docs
 
 section() {  # section <file> <line>: from that "## " to the next one
     awk -v from="$2" 'NR == from { on = 1; print; next } on && /^## / { exit } on' "$1"
@@ -19,19 +23,20 @@ section() {  # section <file> <line>: from that "## " to the next one
 
 case ${1:-} in
     --section) section "$2" "$3"; exit ;;
-    --preview) # glow writes no colors into a pipe unless told to; bat when there is no glow
-        if command -v glow >/dev/null; then
-            section "$2" "$3" | CLICOLOR_FORCE=1 glow -s "$style" -w "${FZF_PREVIEW_COLUMNS:-80}" -
-        else
-            section "$2" "$3" | bat -l md --color=always --style=plain
-        fi; exit ;;
-    --read)    # glow pages what it reads from a file; the section goes in a temporary one
-        tmp=$(mktemp --suffix .md); section "$2" "$3" > "$tmp"; glow -p -s "$style" "$tmp"; rm -f "$tmp"; exit ;;
+    --preview) section "$2" "$3" | ui_markdown; exit ;;
+    --read)    section "$2" "$3" | ui_markdown --page; exit ;;
+    --page)    ui_markdown --page "$2"; exit ;;
+    --topic)   # "## bar, power-profile" has the words bar and power-profile
+        at=$(awk -v w="$2" '/^## / { n = split(substr($0, 4), t, /[ ,()]+/)
+            for (i = 1; i <= n; i++) if (t[i] == w) { print FILENAME "\t" FNR; exit } }' \
+            "$dir"/06-scripts.md "$dir"/*.md)   # the scripts' page first
+        [ -n "$at" ] || exit 1
+        section "${at%%$'\t'*}" "${at#*$'\t'}" | ui_markdown --page; exit ;;
     --edit)    case ${EDITOR:-helix} in
                    *vim*) exec "${EDITOR:-nvim}" "+$3" "$2" ;;
                    *)     exec "${EDITOR:-helix}" "$2:$3" ;;
                esac ;;
-    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
 esac
 [ -d "$dir" ] || { echo "docs: no $dir" >&2; exit 1; }
 
@@ -59,6 +64,6 @@ fzf --ansi --delimiter '\t' --with-nth 3,4 --query "$*" --exact --tiebreak begin
     --preview-window 'right,55%,wrap' \
     --bind "enter:execute('$0' --read {1} {2})" \
     --bind "double-click:execute('$0' --read {1} {2})" \
-    --bind "ctrl-o:execute(glow -p -s '$style' {1})" \
+    --bind "ctrl-o:execute('$0' --page {1})" \
     --bind "ctrl-e:execute('$0' --edit {1} {2})" \
     --header 'Enter read · ^O page · ^E edit' >/dev/null || true

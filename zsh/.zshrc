@@ -82,20 +82,23 @@ bindkey '^[/' tool-docs
 bindkey '^[?' tool-help
 bindkey '^[u' tool-tui     # Alt-u: open a terminal app
 
-# dots: its commands, then the themes, the reloads or the install steps.
+# dots: its commands, then what each takes. theme says its own (theme --words).
 _dots() {
     local -a items
     if (( CURRENT == 2 )); then
         items=(${(f)"$(command dots --commands)"}); _describe command items
     else
         case $words[2] in
-            theme)   compadd -- colors toggle dark light shape font icons look ${(f)"$(theme -l)"} ;;
-            reload)  items=(${(f)"$(command dots --reloads)"}); _describe reload items ;;
-            install) compadd -- packages links theme vicinae shell services ;;
+            theme)   compadd -- ${(f)"$(theme --words ${words[3,CURRENT-1]})"} ;;
+            reload)  items=(${(f)"$(command dots reload --list)"}); _describe reload items ;;
+            install) compadd -- packages links folders browser theme vicinae shell services ;;
+            help)    items=(${(f)"$(command dots --commands)"}); _describe command items ;;
         esac
     fi
 }
 compdef _dots dots
+_theme() { compadd -- ${(f)"$(theme --words ${words[2,CURRENT-1]})"} }
+compdef _theme theme
 
 # --- Shared with bash -------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh(N); do

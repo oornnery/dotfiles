@@ -47,15 +47,20 @@ _dots() {
         words=$(command dots --commands | cut -d: -f1)
     else
         case ${COMP_WORDS[1]} in
-            theme)   words="colors toggle dark light shape font icons look $(theme -l)" ;;
-            reload)  words=$(command dots --reloads | cut -d: -f1) ;;
-            install) words='packages links theme vicinae shell services' ;;
+            theme)     words=$(theme --words "${COMP_WORDS[@]:2:COMP_CWORD-2}") ;;
+            reload)    words=$(command dots reload --list | cut -d: -f1) ;;
+            install)   words='packages links folders browser theme vicinae shell services' ;;
+            help)      words=$(command dots --commands | cut -d: -f1) ;;
             *) return ;;
         esac
     fi
     mapfile -t COMPREPLY < <(compgen -W "$words" -- "${COMP_WORDS[COMP_CWORD]}")
 }
 complete -F _dots dots
+_theme() {
+    mapfile -t COMPREPLY < <(compgen -W "$(theme --words "${COMP_WORDS[@]:1:COMP_CWORD-1}")" -- "${COMP_WORDS[COMP_CWORD]}")
+}
+complete -F _theme theme
 
 # --- Shared with zsh --------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh; do
