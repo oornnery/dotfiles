@@ -148,6 +148,16 @@ if command -v cosmic-settings >/dev/null; then
     cosmic-settings appearance import "$out/cosmic.ron" >/dev/null 2>&1 ||
         echo "theme: COSMIC did not take it; why: cosmic-settings appearance import $out/cosmic.ron" >&2
 fi
+# COSMIC Terminal reads its settings again when they change: the scheme goes
+# in as its only one (for dark and for light), chosen by its name.
+if command -v cosmic-term >/dev/null; then
+    term=$HOME/.config/cosmic/com.system76.CosmicTerm/v1
+    mkdir -p "$term"
+    for kind in dark light; do
+        printf '{0: %s}\n' "$(sed '/^\/\//d' "$out/cosmic-term.ron")" > "$term/color_schemes_$kind"
+        printf '"%s"\n' "$name" > "$term/syntax_theme_$kind"
+    done
+fi
 # GTK apps (Firefox, the file pickers...): dark or light, and the same icons.
 if command -v gsettings >/dev/null; then
     gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true

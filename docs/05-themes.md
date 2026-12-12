@@ -44,6 +44,12 @@ ones (background, text, accent, green, yellow, red) and switches to dark or
 light with the theme. It works from Hyprland too: COSMIC has it at the next
 login there.
 
+COSMIC Terminal gets the colors of Alacritty: `theme` writes them as its
+color scheme (`~/.config/cosmic/com.system76.CosmicTerm/v1/`), and the open
+terminals change at once. That scheme is the only one there, so one imported
+by hand goes away at the next `theme`. The live colors of the picker need
+Alacritty: COSMIC Terminal ignores them.
+
 The same file turns on frosted glass (blur behind the panel, the menus and the
 windows; maximized apps stay solid) and sets the icons and fonts. The import
 takes the whole file, so these win over what was set in COSMIC's Settings:
