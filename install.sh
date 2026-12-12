@@ -119,8 +119,13 @@ shell() {
 # On from the next boot, and started now. One that will not start is reported
 # and the others still go.
 start_service() {
-    sudo systemctl enable --now "$1" ||
-        echo "services: $1 did not start; why: journalctl -b -u $1" >&2
+    sudo systemctl enable --now "$1" && return
+    echo "services: $1 did not start; why: journalctl -b -u $1" >&2
+    # Updating the kernel deletes the modules of the one running, which Docker
+    # (nf_tables) and others need until the reboot.
+    if ! is_wsl && [ ! -d "/usr/lib/modules/$(uname -r)" ]; then
+        echo "services: the kernel was updated; reboot and $1 starts on its own" >&2
+    fi
 }
 
 services() {
