@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # panel: the bar, the notifications and the volume pop-up, as one of two sets:
-# waybar + swaync + swayosd (the default), or HyprPanel, which does all three
-# (docs/10-hyprpanel.md). The choice lasts: Hyprland's autostart starts it.
+# waybar + swaync + swayosd (the default), or Noctalia, which does all three
+# (docs/10-noctalia.md). The choice lasts: Hyprland's autostart starts it.
 #
-#   panel                 which one is on: waybar or hyprpanel
-#   panel waybar          waybar, swaync and swayosd; HyprPanel stops
-#   panel hyprpanel       HyprPanel; the other three stop
+#   panel                 which one is on: waybar or noctalia
+#   panel waybar          waybar, swaync and swayosd; Noctalia stops
+#   panel noctalia [-f]   Noctalia; the other three stop. Not while swaync
+#                         still holds notifications (they go with it), unless -f
 #   panel toggle          the other one
-#   panel start           the chosen one (autostart.lua, at login)
-#   panel theme           HyprPanel takes the colors of `theme` again (it restarts)
+#   panel start           the chosen one (autostart.lua, at login); waybar
+#                         when Noctalia is missing or does not start
+#   panel theme           Noctalia takes the colors and look of `theme` again (live)
 #   panel key <what>      what a key of binds.lua does, in either set:
 #                         volume-up, volume-down, mute, mic-mute,
 #                         brightness-up, brightness-down, play-pause, next,
@@ -16,19 +18,16 @@
 set -euo pipefail
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/panel
-dir=${XDG_CONFIG_HOME:-$HOME/.config}/hyprpanel
-theme=${XDG_STATE_HOME:-$HOME/.local/state}/theme/hyprpanel.json
+dir=${XDG_CONFIG_HOME:-$HOME/.config}/noctalia
+out=${XDG_STATE_HOME:-$HOME/.local/state}/theme
 
 die() { echo "panel: $*" >&2; exit 1; }
-mode() { if [ "$(cat "$state" 2>/dev/null)" = hyprpanel ]; then echo hyprpanel; else echo waybar; fi; }
+# An old choice (hyprpanel, gone from the repo) reads as waybar.
+mode() { if [ "$(cat "$state" 2>/dev/null)" = noctalia ]; then echo noctalia; else echo waybar; fi; }
 choose() { mkdir -p "${state%/*}"; echo "$1" > "$state"; }
 # Each its own service of the session, as autostart.lua starts them.
 run() { setsid -f uwsm-app -- "$@" >/dev/null 2>&1; }
-hyprpanel_running() { pgrep -f '/hyprpanel-app' >/dev/null; }
-installed() {
-    command -v hyprpanel >/dev/null ||
-        die "HyprPanel is not installed: paru -S --needed ags-hyprpanel-git (docs/10-hyprpanel.md)"
-}
+noctalia_running() { pgrep -x noctalia >/dev/null; }
 
 gone() {  # gone <pgrep args>: wait up to 2 s for it to end
     local _
@@ -36,23 +35,19 @@ gone() {  # gone <pgrep args>: wait up to 2 s for it to end
     return 1
 }
 
-# HyprPanel reads config.json only, and rewrites it from its settings window.
-# So it is made here before each start: what it has now, then the repo's
-# dotfiles.jsonc (its whole-line comments dropped), then the theme's colors.
-config() {
-    local now='{}' repo colors='{}' tmp
-    repo=$(sed 's|^[[:space:]]*//.*||' "$dir/dotfiles.jsonc") || die "no $dir/dotfiles.jsonc (./install.sh links)"
-    jq -e 'type == "object"' <<<"$repo" >/dev/null || die "$dir/dotfiles.jsonc does not parse"
-    if jq -e 'type == "object"' "$dir/config.json" >/dev/null 2>&1; then now=$(<"$dir/config.json"); fi
-    if [ -r "$theme" ]; then colors=$(<"$theme"); fi
-    tmp=$(mktemp "$dir/config.json.XXXXXX")
-    # theme.bar.opacity comes as the bar's alpha (0 to 1); HyprPanel counts to 100.
-    jq -n --argjson now "$now" --argjson repo "$repo" --argjson colors "$colors" '
-        ($colors | with_entries(select(.key | startswith("theme.")))
-                 | if has("theme.bar.opacity")
-                   then .["theme.bar.opacity"] |= ((tonumber? // 1) * 100 | round) else . end) as $theme
-        | $now + $repo + $theme' > "$tmp" || { rm -f "$tmp"; die "could not write $dir/config.json"; }
-    mv "$tmp" "$dir/config.json"
+# The colors and look of `theme` (from noctalia.{json,toml}.tpl), where Noctalia
+# reads them: it never writes to ~/.config/noctalia, so they are links.
+links() {
+    [ -r "$out/noctalia.json" ] && [ -r "$out/noctalia.toml" ] ||
+        { echo "panel: no colors for Noctalia yet: theme <name> makes them" >&2; return 0; }
+    mkdir -p "$dir/palettes"
+    ln -sfn "$out/noctalia.json" "$dir/palettes/dotfiles.json"
+    ln -sfn "$out/noctalia.toml" "$dir/theme.toml"
+}
+
+# swaync keeps its notifications in memory: they are lost when it stops.
+swaync_count() {
+    if pgrep -x swaync >/dev/null; then swaync-client --count 2>/dev/null || echo 0; else echo 0; fi
 }
 
 stop_waybar() {
@@ -64,7 +59,7 @@ stop_waybar() {
     pkill -x waybar || true   # and the ones started some other way
     pkill -x swayosd-server || true
     pkill -x swaync || true
-    gone -x swaync || die "swaync does not stop; HyprPanel needs the notifications"
+    gone -x swaync || die "swaync does not stop; Noctalia needs the notifications"
 }
 
 start_waybar() {
@@ -73,37 +68,41 @@ start_waybar() {
     pgrep -x swayosd-server >/dev/null || run swayosd-server
 }
 
-stop_hyprpanel() {
-    hyprpanel_running || return 0
-    hyprpanel -q >/dev/null 2>&1 || true
-    gone -f '/hyprpanel-app' || { pkill -f '/hyprpanel-app' || true; gone -f '/hyprpanel-app'; }
+# Not its whole scope: the commands its bar runs live there too.
+stop_noctalia() {
+    pkill -x noctalia || true
+    gone -x noctalia || { pkill -KILL -x noctalia || true; gone -x noctalia; }
 }
 
-start_hyprpanel() {
-    hyprpanel_running && return 0
-    config
-    run hyprpanel
+# --daemon returns once the bar is up, or fails (its log: ~/.cache/noctalia/noctalia.log).
+start_noctalia() {
+    command -v noctalia >/dev/null || return 1
+    noctalia_running && return 0
+    links
+    timeout 20 uwsm-app -- noctalia --daemon >/dev/null 2>&1
 }
 
 key() {  # key <what>: the keys call this, so they work with either set
-    if [ "$(mode)" = hyprpanel ]; then
-        # HyprPanel shows its pop-up when the volume or brightness changes.
+    if [ "$(mode)" = noctalia ]; then
+        # Noctalia shows its pop-up for any change of the volume or brightness.
         case $1 in
-            volume-up) wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
-            volume-down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
-            mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
-            mic-mute) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
-            brightness-up) brightnessctl -q set 5%+ ;;
-            brightness-down) brightnessctl -q set 5%- ;;
-            play-pause) playerctl play-pause ;;
-            next) playerctl next ;;
-            previous) playerctl previous ;;
-            dismiss) ;;   # HyprPanel cannot close only the newest; it goes by itself
-            dismiss-all) hyprpanel clearNotifications ;;
-            center) hyprpanel toggleWindow notificationsmenu ;;
-            dnd) hyprpanel toggleDnd ;;
+            volume-up) noctalia msg volume-up ;;
+            volume-down) noctalia msg volume-down ;;
+            mute) noctalia msg volume-mute ;;
+            mic-mute) noctalia msg mic-mute ;;
+            brightness-up) noctalia msg brightness-up ;;
+            brightness-down) noctalia msg brightness-down ;;
+            play-pause) noctalia msg media toggle ;;
+            next) noctalia msg media next ;;
+            previous) noctalia msg media previous ;;
+            # It cannot close only the newest: this closes the ones on screen,
+            # which stay in its history (the center).
+            dismiss) noctalia msg notification-clear-active ;;
+            dismiss-all) noctalia msg notification-clear-active && noctalia msg notification-clear-history ;;
+            center) noctalia msg panel-toggle control-center notifications ;;
+            dnd) noctalia msg notification-dnd-toggle ;;
             *) die "unknown key '$1' (panel --help lists them)" ;;
-        esac
+        esac >/dev/null
     else
         case $1 in
             volume-up) swayosd-client --output-volume raise ;;
@@ -124,30 +123,39 @@ key() {  # key <what>: the keys call this, so they work with either set
     fi
 }
 
-to_waybar() { choose waybar; stop_hyprpanel; start_waybar; }
-to_hyprpanel() {
-    installed
-    hyprpanel_running || config   # first: a config that fails stops nothing
-    choose hyprpanel
+to_waybar() { choose waybar; stop_noctalia; start_waybar; }
+to_noctalia() {  # to_noctalia [-f]
+    local count why
+    command -v noctalia >/dev/null ||
+        die "Noctalia is not installed: sudo pacman -S --needed noctalia (docs/10-noctalia.md)"
+    count=$(swaync_count)
+    if [ "${1:-}" != -f ] && [ "$count" -gt 0 ]; then
+        why="swaync holds $count notification(s), lost when it stops: read them (Super+Ctrl+comma), clear them (Super+Shift+comma), or panel noctalia -f"
+        # From a menu there is no terminal. Transient: swaync does not keep it.
+        [ -t 2 ] || notify-send --app-name=Panel --transient 'Noctalia waits' "$why" || true
+        die "$why"
+    fi
+    choose noctalia
     stop_waybar
-    hyprpanel_running || run hyprpanel
+    start_noctalia || { to_waybar; die "Noctalia did not start: waybar again (~/.cache/noctalia/noctalia.log says why)"; }
 }
 
 case ${1:-} in
     '') mode ;;
     waybar) to_waybar ;;
-    hyprpanel) to_hyprpanel ;;
-    toggle) if [ "$(mode)" = hyprpanel ]; then to_waybar; else to_hyprpanel; fi ;;
+    noctalia) to_noctalia "${2:-}" ;;
+    toggle) if [ "$(mode)" = noctalia ]; then to_waybar; else to_noctalia; fi ;;
     start)
         if [ "$(mode)" = waybar ]; then start_waybar
-        elif ! command -v hyprpanel >/dev/null || ! (start_hyprpanel); then
+        elif ! start_noctalia; then
             # A login never ends without a bar.
+            stop_noctalia
             choose waybar
             start_waybar
-            notify-send --app-name=Panel 'HyprPanel did not start' 'waybar instead (panel hyprpanel says why)' || true
+            notify-send --app-name=Panel 'Noctalia did not start' 'waybar instead (~/.cache/noctalia/noctalia.log says why)' || true
         fi ;;
-    theme) if [ "$(mode)" = hyprpanel ] && hyprpanel_running; then stop_hyprpanel; start_hyprpanel; fi ;;
+    theme) if [ "$(mode)" = noctalia ] && noctalia_running; then links; noctalia msg config-reload >/dev/null; fi ;;
     key) key "${2:-}" ;;
-    -h|--help) sed -n '2,15p' "$0" | cut -c3- ;;
+    -h|--help) sed -n '2,17p' "$0" | cut -c3- ;;
     *) die "unknown action '$1' (panel --help lists them)" ;;
 esac

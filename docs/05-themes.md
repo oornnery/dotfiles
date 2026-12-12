@@ -50,8 +50,9 @@ same two.
 
 ## What changes
 
-At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, swaync, swayosd,
-hyprlock, Vicinae and COSMIC (see below). Zellij on its next session. The
+At once: Alacritty, Helix, Neovim, Hyprland borders, waybar, swaync, swayosd
+(or Noctalia in their place, see [Noctalia](10-noctalia.md)), hyprlock, Vicinae
+and COSMIC (see below). Zellij on its next session. The
 wallpaper too, when `~/Pictures/Wallpapers/<theme>/` exists: one of its files,
 at random.
 

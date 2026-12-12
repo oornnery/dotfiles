@@ -1,0 +1,8 @@
+# Noctalia, the alternative to waybar + swaync + swayosd, to compare them
+# (docs/10-noctalia.md). install.sh does not install it:
+#   sudo pacman -S --needed $(sed 's/#.*//' packages/noctalia.txt)
+# then `theme "$(cat ~/.local/state/theme/name)"` once (its colors) and `panel noctalia`.
+# The trio stays installed.
+
+noctalia                                 # the shell: bar, notifications, pop-ups (official repos)
+upower                                   # its battery widget and Power tab read the battery through it

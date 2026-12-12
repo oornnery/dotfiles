@@ -6,7 +6,7 @@ local function start(command) hl.exec_cmd("uwsm-app -- " .. command) end
 
 hl.on("hyprland.start", function()
   -- The bar, notifications and the volume pop-up: waybar + swaync + swayosd, or
-  -- HyprPanel, as `panel` last chose (it starts each through uwsm-app).
+  -- Noctalia, as `panel` last chose (it starts each through uwsm-app).
   hl.exec_cmd("panel start")
   start("hypridle")                              -- lock and screen off when idle
   hl.exec_cmd("systemctl --user start hyprpolkitagent.service")   -- password prompts

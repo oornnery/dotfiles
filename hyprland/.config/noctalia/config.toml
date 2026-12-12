@@ -1,0 +1,131 @@
+# ~/.config/noctalia/config.toml: the repo's Noctalia, the alternative to
+# waybar + swaync + swayosd (docs/10-noctalia.md). `panel noctalia` turns it on.
+#
+# Noctalia reads every *.toml of this folder in alphabetical order and never
+# writes here: its settings window saves to ~/.local/state/noctalia/settings.toml,
+# which wins over this file. Next to this one `panel` links theme.toml (the
+# font, corners and bar background of `theme`) and palettes/dotfiles.json (its
+# colors), from themes/.config/themes/templates/noctalia.{toml,json}.tpl.
+# Every key: https://docs.noctalia.dev/noctalia/ or `noctalia config export full`.
+
+# --- What stays with the rest of the desktop --------------------------------
+# The launcher is Vicinae or Walker (`launcher`): Noctalia's opens only from
+# `noctalia msg panel-toggle launcher`, which no key sends.
+
+[shell]
+clipboard_enabled = false   # the launcher keeps the clipboard history
+polkit_agent = false        # hyprpolkitagent asks for passwords
+
+[wallpaper]
+enabled = false             # `wallpaper` (awww, mpvpaper) draws it
+
+[lockscreen]
+enabled = false             # hyprlock, through hypridle; also leaves logind's lock alone
+
+# Idle (lock, screen off, suspend) is hypridle's: Noctalia's [idle.behavior.*]
+# are off unless set, and none is set here.
+
+[theme]
+sync_color_scheme = false   # `theme` sets GNOME's dark or light
+
+# Its power menu: lock through hypridle (hyprlock), and no lock screen of its own
+# before suspend (hypridle locks then).
+[[shell.session.actions]]
+action = "command"
+label = "Lock"
+glyph = "lock"
+command = "loginctl lock-session"
+
+[[shell.session.actions]]
+action = "suspend"
+
+[[shell.session.actions]]
+action = "logout"           # through uwsm
+
+[[shell.session.actions]]
+action = "reboot"
+
+[[shell.session.actions]]
+action = "shutdown"
+
+# --- The bar: the same blocks as waybar --------------------------------------
+# Full width, 30 px, each block on the theme's lighter background (theme.toml
+# sets their corners and the bar's opacity).
+
+[bar.main]
+position = "top"
+thickness = 30
+margin_ends = 0
+margin_edge = 0
+radius = 0
+shadow = false
+capsule = true
+start = ["launcher", "workspaces", "active_window", "media"]
+center = ["clock"]
+end = [
+  "tray", "screenshot-button", "clipboard-button", "theme-button", "nightlight-button",
+  "cpu", "ram", "disk", "network", "bluetooth",
+  "volume", "brightness", "keyboard_layout", "power_profile", "battery",
+  "notifications", "session",
+]
+
+[widget.launcher.actions]
+left = "exec launcher"      # Vicinae or Walker
+
+[widget.clock]
+format = "{:%a %d %b  %H:%M}"
+
+[widget.screenshot-button]
+type = "custom_button"
+glyph = "camera"
+tooltip = "Screenshot (the screenshot script)"
+[widget.screenshot-button.actions]
+left = "exec screenshot"
+
+[widget.clipboard-button]
+type = "custom_button"
+glyph = "clipboard"
+tooltip = "Clipboard history (the launcher)"
+[widget.clipboard-button.actions]
+left = "exec launcher clipboard"
+
+# Its own theme_mode block would switch only Noctalia; this one runs `theme`.
+# theme.toml sets its icon: the mode in use, moon or sun.
+[widget.theme-button]
+type = "custom_button"
+glyph = "contrast"
+tooltip = "Dark or light (theme toggle)"
+[widget.theme-button.actions]
+left = "exec theme toggle"
+
+# hyprsunset, as waybar's menu, not Noctalia's own night light: only one can tint the screen.
+[widget.nightlight-button]
+type = "custom_button"
+glyph = "sunset"
+tooltip = "Night light (hyprsunset at 4500 K)"
+[widget.nightlight-button.actions]
+# shortcut: inline until dev's `nightlight` script is merged here; then left = "exec nightlight"
+left = "exec pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+
+[widget.disk]
+type = "sysmon"
+stat = "disk_used_pct"
+
+[widget.keyboard_layout.actions]
+left = "exec keyboard-layout"       # the next layout, with its notification
+
+# --- Notifications and the volume pop-up --------------------------------------
+
+[notification]
+enable_daemon = true        # `panel noctalia` stops swaync first: one owner of the name
+
+[osd]
+position = "bottom_center"
