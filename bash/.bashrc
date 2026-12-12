@@ -35,6 +35,9 @@ bind -x '"\C-x\C-r": pet-select'
 # you were typing stays; after yazi the prompt shows the new folder on Enter.
 bind -x '"\ee": y'
 bind -x '"\eg": lazygit'
+# Alt-/ searches the docs, Alt-? opens their Shell page (keys, aliases...).
+bind -x '"\e/": docs'
+bind -x '"\e?": docs "^Shell"'
 
 # --- Shared with zsh --------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh; do

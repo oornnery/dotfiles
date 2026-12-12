@@ -70,12 +70,16 @@ bindkey '^X^R' pet-select
 # Alt-e yazi, Alt-g lazygit: the keys Zellij has, for when it is not around (in
 # Zellij they open floating panes and never get here). What you were typing is
 # set aside and comes back; the leading space keeps the command out of history.
-typeset -gA _tool_keys=(tool-yazi ' y' tool-lazygit ' lazygit')
+# Alt-/ searches the docs, Alt-? opens their Shell page (keys, aliases...).
+typeset -gA _tool_keys=(tool-yazi ' y' tool-lazygit ' lazygit'
+    tool-docs ' docs' tool-help " docs '^Shell'")
 _tool_key() { zle push-input; BUFFER=${_tool_keys[$WIDGET]}; zle accept-line; }
-zle -N tool-yazi _tool_key
-zle -N tool-lazygit _tool_key
+for _key in ${(k)_tool_keys}; do zle -N $_key _tool_key; done
+unset _key
 bindkey '^[e' tool-yazi
 bindkey '^[g' tool-lazygit
+bindkey '^[/' tool-docs
+bindkey '^[?' tool-help
 
 # --- Shared with bash -------------------------------------------------------
 for file in "$SHELL_DIR"/{aliases,functions,tools}.sh "$SHELL_DIR"/local.sh(N); do
