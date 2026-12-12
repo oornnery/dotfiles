@@ -15,8 +15,8 @@
 # Behind a proxy: export https_proxy, and TEST_CA=<its CA file> if it has one.
 
 # SC2016: the commands in '...' run in another shell, which expands them.
-# SC2317: the stand-ins in themes() run inside `theme`, through export -f.
-# shellcheck disable=SC2016,SC2317
+# SC2317, SC2329: the stand-ins in themes() run inside `theme`, through export -f.
+# shellcheck disable=SC2016,SC2317,SC2329
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo"

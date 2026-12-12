@@ -131,7 +131,7 @@ start_service() {
 services() {
     # Docker, and this user in its group (it counts from the next login).
     start_service docker.service
-    id -nG "$USER" | grep -qw docker || sudo usermod -aG docker "$USER"
+    grep -qw docker <<<"$(id -nG "$USER")" || sudo usermod -aG docker "$USER"
     is_wsl && return
     # Wi-Fi and Bluetooth (nmtui, bluetui); Arch leaves Bluetooth off.
     start_service NetworkManager.service
