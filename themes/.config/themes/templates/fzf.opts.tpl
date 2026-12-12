@@ -3,4 +3,4 @@
 # terminal's 16 colors, and the line under the cursor in the theme's selection
 # and accent colors.
 --color=16,hl:yellow,hl+:yellow,prompt:green,border:bright-black
---color=bg+:{{ selection }},pointer:{{ accent }},marker:{{ accent }}
+--color=bg+:{{ selection }},fg+:{{ foreground }},pointer:{{ accent }},marker:{{ accent }}

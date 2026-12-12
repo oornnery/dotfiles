@@ -43,11 +43,10 @@ palette() {  # the terminal takes the colors of a theme now, as Alacritty's temp
         i=$((i + 1))
     done
     codes+=$'\e]10;'"${c[foreground]:-}"$'\a\e]11;'"${c[background]:-}"$'\a\e]12;'"${c[bright_foreground]:-}"$'\a'
-    # The picker's line under the cursor (see below): bright cyan becomes the
-    # selection color and bright magenta the accent. Nothing else on its screen
-    # uses those two, and they are among the 16 every terminal lets change
-    # (not all let 16-255 change).
-    codes+=$'\e]4;14;'"${c[selection]:-}"$'\a\e]4;13;'"${c[accent]:-}"$'\a'
+    # The picker's line under the cursor (see below): black becomes the
+    # selection color and bright magenta the accent. Nothing else on its
+    # screen uses those two.
+    codes+=$'\e]4;0;'"${c[selection]:-}"$'\a\e]4;13;'"${c[accent]:-}"$'\a'
     printf '%s' "$codes" > /dev/tty
 }
 
@@ -60,11 +59,13 @@ case ${1:-} in
             # In Alacritty the terminal takes the colors of the theme under the
             # cursor, and goes back to its config's when the picker closes. Not in
             # Zellij: it keeps those escape codes to itself. The line under the
-            # cursor takes bright cyan and bright magenta, which --palette sets
-            # to the theme's selection and accent.
+            # cursor takes black and bright magenta, which --palette sets to the
+            # theme's selection and accent. Black is the theme's lighter
+            # background, so the line still reads well in a terminal that sets
+            # ALACRITTY_WINDOW_ID but ignores the codes (COSMIC's).
             live=()
             if [ -n "${ALACRITTY_WINDOW_ID:-}" ] && [ -z "${ZELLIJ:-}" ]; then
-                live=(--color 'bg+:14,pointer:13' --bind "focus:execute-silent('$0' --palette {})")
+                live=(--color 'bg+:0,fg+:-1,pointer:13' --bind "focus:execute-silent('$0' --palette {})")
                 trap 'printf "\e]104\a\e]110\a\e]111\a\e]112\a" > /dev/tty' EXIT
             fi
             # Start on the theme in use.
