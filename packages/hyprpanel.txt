@@ -1,7 +1,0 @@
-# HyprPanel, the alternative to waybar + swaync + swayosd, to compare them
-# (docs/10-hyprpanel.md). install.sh does not install it:
-#   paru -S --needed $(sed 's/#.*//' packages/hyprpanel.txt)
-# From the AUR; it builds AGS and Astal from git and brings dart-sass, libgtop,
-# gtksourceview3 and the rest with it. The trio stays installed.
-
-ags-hyprpanel-git

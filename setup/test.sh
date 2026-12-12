@@ -131,6 +131,26 @@ links() {  # <wsl|desktop> <home>
     for f in "${not[@]}"; do [ ! -e "$home/$f" ] || { echo "linked, but not for $profile: ~/$f"; return 1; }; done
 }
 
+noctalia_colors() {  # <dir>: noctalia.json is a palette Noctalia takes (all 16 colors and the
+    # terminal ones, or it falls back to its own), noctalia.toml parses and names it
+    python3 - "$1" <<'PY'
+import json, re, sys, tomllib
+d = sys.argv[1]
+roles = ("primary on_primary secondary on_secondary tertiary on_tertiary error on_error surface on_surface "
+         "surface_container on_surface_variant outline_variant shadow hover on_hover").split()
+palette = json.load(open(f"{d}/noctalia.json"))
+dark = palette["dark"]
+term = dark["terminal"]
+colors = [dark[r] for r in roles]
+colors += [term[k] for k in "background foreground cursor cursor_text selection_bg selection_fg".split()]
+colors += [term[g][c] for g in ("normal", "bright") for c in "black red green yellow blue magenta cyan white".split()]
+bad = [c for c in colors if not re.fullmatch(r"#[0-9a-fA-F]{6}", c)]
+assert palette["version"] == 2 and not bad, f"noctalia.json: not colors: {bad}"
+look = tomllib.load(open(f"{d}/noctalia.toml", "rb"))
+assert look["theme"]["custom_palette"] == "dotfiles", "noctalia.toml: not the palette dotfiles"
+PY
+}
+
 themes() {  # <home>: every theme fills every template, nothing like {{ key }} left
     local home=$1 name left
     # Stand-ins for what would reach the apps running now (helix, Hyprland,
@@ -145,6 +165,7 @@ themes() {  # <home>: every theme fills every template, nothing like {{ key }} l
         in_home "$home" "$home/.local/bin/theme" "$name" >/dev/null || return
         left=$(grep -l '{{' "$home/.local/state/theme/"* | sed 's|.*/||' | tr '\n' ' ')
         [ -z "$left" ] || { echo "$name leaves a {{ key }} in $left"; return 1; }
+        if has python3; then noctalia_colors "$home/.local/state/theme" || { echo "$name: Noctalia's files"; return 1; }; fi
     done
     # The look's names before `theme interface` become the new ones.
     printf '%s\n' 'shape = "soft"' 'icons = "compact"' 'bar = "solid"' 'app-icons = "auto"' > "$home/.local/state/theme/look"

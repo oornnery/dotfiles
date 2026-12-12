@@ -17,9 +17,8 @@ hl.window_rule({ match = { class = "^TUI\\.float$" }, float = true, center = tru
 -- COSMIC Settings (a click on the battery opens its power page) floats too.
 hl.window_rule({ match = { class = "^com\\.system76\\.CosmicSettings$" }, float = true, center = true, size = { 1000, 700 } })
 
--- HyprPanel's settings window (`panel hyprpanel`) floats: HyprPanel's own rule
--- for it is a `hyprctl keyword`, which Hyprland 0.57's Lua config no longer has.
-hl.window_rule({ match = { title = "^(hyprpanel-settings|(Save|Import) Hyprpanel.*)$" }, float = true, center = true })
+-- Noctalia's settings window (`panel noctalia`) floats.
+hl.window_rule({ match = { class = "^dev\\.noctalia\\.Noctalia$" }, float = true, center = true, size = { 1100, 800 } })
 
 -- Videos and pictures stay solid out of focus (look.lua makes the others a little
 -- see-through): mpv, imv, and a browser's picture in picture.
@@ -39,3 +38,9 @@ hl.window_rule({ match = { title = "^(Picture.in.[Pp]icture)$" }, float = true, 
 -- The launcher, Vicinae or Walker, shows up at once, without the fade.
 hl.layer_rule({ match = { namespace = "vicinae" }, name = "vicinae-no-animation", no_anim = true })
 hl.layer_rule({ match = { namespace = "walker" }, name = "walker-no-animation", no_anim = true })
+-- Noctalia animates its own bar, panels, toasts and pop-ups: Hyprland's on top glitches.
+hl.layer_rule({
+  match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+  name = "noctalia-no-animation",
+  no_anim = true,
+})

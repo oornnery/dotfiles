@@ -108,7 +108,7 @@ bind("SUPER + N", "Night light on/off", "sh -c 'pkill -x hyprsunset || hyprsunse
 bind("SUPER + SHIFT + R", "Reload Hyprland", "hyprctl reload")
 
 -- Notifications, volume, brightness and media go through `panel key`: swaync and
--- swayosd, or HyprPanel, whichever `panel` chose.
+-- swayosd, or Noctalia, whichever `panel` chose.
 
 -- Notifications -----------------------------------------------------------------
 bind("SUPER + comma", "Dismiss notification", "panel key dismiss")
