@@ -87,8 +87,9 @@ of 1px of the accent, the font of `theme interface font` at 13px, the corners
 of `theme interface shape`, and the bar's background as `theme interface
 background` sets it.
 
-HyprPanel takes the colors when it starts: `theme` writes them, and `panel
-theme` restarts HyprPanel with them (a second or two). The bar's icon sets
+HyprPanel takes the colors when it starts: `theme` writes them and restarts it
+(`panel theme`, a second or two). With HyprPanel on, `dots reload` and `dots
+pull` restart it in place of waybar, swaync and swayosd, which stay off. The bar's icon sets
 (`theme interface labels`) are waybar's only.
 
 ## The bar

@@ -28,8 +28,16 @@ app_restart() {  # app_restart <command>...: stop it, then start it as Hyprland 
 }
 
 app_reload() {  # app_reload <part>...
-    local part
+    local part panel_again=''
     for part; do
+        # With HyprPanel on (`panel`), it stands for these three: it restarts
+        # once, with the theme's colors, and they stay off.
+        case $part in waybar|swaync|swayosd)
+            if has panel && [ "$(panel)" = hyprpanel ]; then
+                if [ -z "$panel_again" ]; then panel theme; panel_again=1; fi
+                continue
+            fi ;;
+        esac
         case $part in
             hypr)      hyprctl reload >/dev/null ;;
             waybar)    pkill -USR2 -x waybar || app_restart waybar ;;
