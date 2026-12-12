@@ -36,6 +36,34 @@ tooltip label {
   padding: 2px 4px;
 }
 
+/* The menus (the Arch logo, the battery, the power button) */
+menu {
+  background: @background;
+  border: 1px solid @accent;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+menuitem {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: @foreground;
+}
+
+menuitem:hover {
+  background: @accent;
+}
+
+menuitem:hover label {
+  color: @background;
+}
+
+menu separator {
+  min-height: 1px;
+  margin: 4px 6px;
+  background: @surface;
+}
+
 .modules-left {
   margin-left: 6px;
 }

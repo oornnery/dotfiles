@@ -1,12 +1,17 @@
 // ~/.config/waybar/config.jsonc: the top bar.
 // Reference: https://github.com/Alexays/Waybar/wiki
 //
-// Blocks, from left to right: apps, workspaces, the player; the date; then
+// Blocks, from left to right: the menu, workspaces, the player; the date; then
 // the tray (hover opens it), updates / do not disturb / keep awake, CPU and
 // memory, network and Bluetooth, volume and brightness, keyboard layout,
 // power profile and battery, the power menu. Hovering shows details; a click
 // opens the matching tool. What has nothing to show hides (no player, no
 // updates, no backlight on a desktop).
+//
+// Menus: the Arch logo, the battery and the power button open one (waybar's
+// own, no other tool). Each is a file in menus/, and "menu-actions" here says
+// what each item runs (through sh -c). Apps go through uwsm-app, so they keep
+// running when waybar restarts.
 //
 // The icons are all Material Design (nf-md-*), the font the "Propo" Nerd Font:
 // icons of one family and one width keep the bar aligned.
@@ -33,11 +38,26 @@
 
   // --- Left ---------------------------------------------------------------------
 
+  // Click: the system menu (menus/system.xml). Right click: Vicinae.
   "custom/launcher": {
     "format": "󰣇",
-    "tooltip-format": "Apps (Super+R)\nRight click: a terminal",
-    "on-click": "vicinae toggle",
-    "on-click-right": "alacritty"
+    "tooltip-format": "Click: the menu · right click: apps (Super+R)",
+    "on-click-right": "vicinae toggle",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/system.xml",
+    "menu-actions": {
+      "apps": "vicinae toggle",
+      "terminal": "uwsm-app -- alacritty",
+      "files": "uwsm-app -- alacritty -e yazi",
+      "browser": "uwsm-app -- helium-browser",
+      "theme": "theme",
+      "dark-light": "theme toggle",
+      "wallpaper": "vicinae 'vicinae://launch/@oornnery/dotfiles/wallpapers'",
+      "night-light": "pkill -x hyprsunset || uwsm-app -- hyprsunset --temperature 4500",
+      "keys": "uwsm-app -- alacritty --class TUI.float -e keys",
+      "docs": "vicinae 'vicinae://launch/@oornnery/dotfiles/docs'",
+      "update": "uwsm-app -- alacritty --class TUI.float -e sh -c 'update; pkill -RTMIN+8 waybar; printf \"\\nEnter closes \"; read -r _'"
+    }
   },
 
   "hyprland/workspaces": {
@@ -237,13 +257,29 @@
     "format-charging": "󰂄 {capacity}%",
     "format-plugged": "󰚥 {capacity}%",
     "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-    "tooltip-format": "{timeTo}\n{power:.1f} W · health {health}%\nClick: power settings",
-    "on-click": "cosmic-settings power"
+    "tooltip-format": "{timeTo}\n{power:.1f} W · health {health}%\nClick: power profile and settings",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/battery.xml",
+    "menu-actions": {
+      "power-saver": "powerprofilesctl set power-saver",
+      "balanced": "powerprofilesctl set balanced",
+      "performance": "powerprofilesctl set performance",
+      "settings": "uwsm-app -- cosmic-settings power"
+    }
   },
 
+  // Click: lock, suspend, log out, reboot, power off (menus/power.xml).
   "custom/power": {
     "format": "󰐥",
-    "tooltip-format": "Lock, suspend, log out, reboot, power off",
-    "on-click": "vicinae 'vicinae://launch/power'"
+    "tooltip": false,
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/menus/power.xml",
+    "menu-actions": {
+      "lock": "loginctl lock-session",
+      "suspend": "systemctl suspend",
+      "logout": "uwsm stop",
+      "reboot": "systemctl reboot",
+      "poweroff": "systemctl poweroff"
+    }
   }
 }

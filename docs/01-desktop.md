@@ -187,7 +187,7 @@ opens the matching tool:
 
 | Click on | Does |
 | -------- | ---- |
-| Apps (the Arch logo) | Vicinae, like `Super+R` (right click: a terminal) |
+| The Arch logo | a menu: apps, terminal, files, browser, theme, dark/light, wallpaper, night light, keys, docs, update (right click: Vicinae, like `Super+R`) |
 | The date | calcurse, the calendar (hover shows the month, right click the year, scroll other months) |
 | Updates | `update` (hover lists them) |
 | The bell | do not disturb on/off (right click: the last notification again) |
@@ -198,8 +198,13 @@ opens the matching tool:
 | Volume | wiremix (right click mutes) |
 | Layout | switches it, like `Super+Space` |
 | Power profile | power saver, balanced, performance (power-profiles-daemon) |
-| Battery | COSMIC Settings, Power & Battery |
-| Power | the power menu |
+| Battery | a menu: power saver, balanced, performance, power settings (COSMIC's) |
+| Power | a menu: lock, suspend, log out, reboot, power off |
+
+The menus are waybar's own (no other tool): each is a small file in
+`~/.config/waybar/menus/`, one line per item, and `menu-actions` in
+`config.jsonc` says what each item runs. To add one, copy an item in the file
+and give its id a command there.
 
 The icons are all of one family (Material Design, `nf-md-*` in the Nerd Fonts
 cheat sheet) and the font is FiraCode Nerd Font Propo, whose icons keep their

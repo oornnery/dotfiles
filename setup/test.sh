@@ -195,6 +195,29 @@ mako_config() {  # mako takes include only before the first [section]; after one
          END { exit bad }' hyprland/.config/mako/config themes/.config/themes/templates/mako.ini.tpl
 }
 
+waybar_menus() {  # every "menu-actions" key of the bar is an item of its menu file
+    python3 - <<'PY'
+import json, re, sys, xml.etree.ElementTree as ET
+text = open("hyprland/.config/waybar/config.jsonc").read()
+config = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
+bad = 0
+for name, module in config.items():
+    if not isinstance(module, dict) or "menu-file" not in module:
+        continue
+    path = module["menu-file"].replace("~/.config/", "hyprland/.config/")
+    try:
+        ids = {o.get("id") for o in ET.parse(path).iter("object")}
+    except Exception as e:
+        print(f"{name}: {e}"); bad = 1; continue
+    if "menu" not in ids:
+        print(f"{path}: no GtkMenu with id menu"); bad = 1
+    for key in module.get("menu-actions", {}):
+        if key not in ids:
+            print(f"{name}: menu-actions has {key}, {path} has no item with that id"); bad = 1
+sys.exit(bad)
+PY
+}
+
 extension() {
     cd extensions/dotfiles && npx --no-install tsc --noEmit && npm run --silent lint
 }
@@ -205,6 +228,7 @@ quick() {
     check "scripts in .local/bin are executable" executable
     check "TOML and JSON files parse" configs
     check "mako config: include before any [section]" mako_config
+    if has python3; then check "waybar menus: every action has its item" waybar_menus; else skip "waybar menus: no python3"; fi
     check "links in the docs" doc_links
 
     local tmp
