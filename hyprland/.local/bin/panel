@@ -10,7 +10,8 @@
 #   panel toggle          the other one
 #   panel start           the chosen one (autostart.lua, at login); waybar
 #                         when Noctalia is missing or does not start
-#   panel theme           Noctalia takes the colors and look of `theme` again (live)
+#   panel theme           Noctalia takes the colors and look of `theme` again (live;
+#                         a restart when its panels change place: attached, floating)
 #   panel key <what>      what a key of binds.lua does, in either set:
 #                         volume-up, volume-down, mute, mic-mute,
 #                         brightness-up, brightness-down, play-pause, next,
@@ -20,6 +21,7 @@ set -euo pipefail
 state=${XDG_STATE_HOME:-$HOME/.local/state}/panel
 dir=${XDG_CONFIG_HOME:-$HOME/.config}/noctalia
 out=${XDG_STATE_HOME:-$HOME/.local/state}/theme
+placed=${XDG_RUNTIME_DIR:-/tmp}/noctalia-placement
 
 die() { echo "panel: $*" >&2; exit 1; }
 # An old choice (hyprpanel, gone from the repo) reads as waybar.
@@ -74,11 +76,16 @@ stop_noctalia() {
     gone -x noctalia || { pkill -KILL -x noctalia || true; gone -x noctalia; }
 }
 
+# Where its panels open (theme interface background): Noctalia reloads its
+# config, but they keep the place they had when it started.
+placement() { grep -h '_placement' "$out/noctalia.toml" 2>/dev/null || true; }
+
 # --daemon returns once the bar is up, or fails (its log: ~/.cache/noctalia/noctalia.log).
 start_noctalia() {
     command -v noctalia >/dev/null || return 1
     noctalia_running && return 0
     links
+    placement > "$placed"
     timeout 20 uwsm-app -- noctalia --daemon >/dev/null 2>&1
 }
 
@@ -154,7 +161,15 @@ case ${1:-} in
             start_waybar
             notify-send --app-name=Panel 'Noctalia did not start' 'waybar instead (~/.cache/noctalia/noctalia.log says why)' || true
         fi ;;
-    theme) if [ "$(mode)" = noctalia ] && noctalia_running; then links; noctalia msg config-reload >/dev/null; fi ;;
+    theme)
+        if [ "$(mode)" = noctalia ] && noctalia_running; then
+            links
+            if [ "$(placement)" = "$(cat "$placed" 2>/dev/null)" ]; then noctalia msg config-reload >/dev/null
+            else
+                stop_noctalia
+                start_noctalia || { to_waybar; die "Noctalia did not start again: waybar (~/.cache/noctalia/noctalia.log says why)"; }
+            fi
+        fi ;;
     key) key "${2:-}" ;;
     -h|--help) sed -n '2,17p' "$0" | cut -c3- ;;
     *) die "unknown action '$1' (panel --help lists them)" ;;

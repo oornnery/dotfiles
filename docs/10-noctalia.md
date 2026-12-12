@@ -93,13 +93,19 @@ already:
 
 | Noctalia's | Off in `config.toml` | Who does it |
 | ---------- | -------------------- | ----------- |
-| Launcher | not bound to any key; the logo on the bar opens `launcher` | Vicinae or Walker |
+| The repo's menus (theme, dots, docs, keys, snippets, wallpapers, Wi-Fi) | Noctalia has no menus of its own | Vicinae or Walker, through `launcher` |
 | Lock screen | `[lockscreen] enabled = false`, which also leaves logind's lock to hypridle | hyprlock, through hypridle |
 | Idle: lock, screen off, suspend | none set (Noctalia's are off unless set) | hypridle |
 | Wallpaper | `[wallpaper] enabled = false` | `wallpaper` (awww, mpvpaper) |
-| Clipboard history | `clipboard_enabled = false` | the launcher (`Super+V`) |
 | Password prompts | `polkit_agent = false` (its default) | hyprpolkitagent |
 | Dark or light for GTK apps | `sync_color_scheme = false` | `theme` |
+
+Noctalia's own launcher, clipboard history, emoji and power menu are in use
+while it runs: `launcher` opens them (`Super+R` the apps, with its calculator
+and the windows; `Super+V` the clipboard; `Super+.` emoji; the power menu),
+and the repo's menus still go to Vicinae or Walker. With waybar, all of them
+are Vicinae's or Walker's again. The clipboard history is Noctalia's own
+(`clipboard_enabled = true`): it does not see what Vicinae or Walker kept.
 
 Its power menu (the last block of the bar) locks with `loginctl lock-session`,
 which hypridle turns into hyprlock, and suspends with no lock of its own:
@@ -117,37 +123,69 @@ into its folder:
   variant: the theme's own colors are used in both of Noctalia's modes, and
   `theme.toml` sets the mode to the theme's.
 - `theme.toml`: the palette above, the font of `theme interface font`, the
-  corners of `theme interface shape` (square, soft or round: 0, half or all of
-  Noctalia's own 12 px), the bar's background of `theme interface
+  corners of `theme interface shape`, the bar's background of `theme interface
   background`, and the icon of the dark/light block (moon or sun).
+
+The corners: the blocks get waybar's (0, 6 or 12 px); the panels, pop-ups and
+notifications around them get the blocks' radius plus the 6 px around a block
+(0, 1 or 1.5 of Noctalia's own 12 px), so the curves nest.
+
+The background sets the panels and pop-ups with the bar, so the three modes
+read as one:
+
+| `theme interface background` | Bar | Panels (control center, power menu) | Pop-up, notifications |
+| ---------------------------- | --- | ----------------------------------- | --------------------- |
+| `transparent` (the default) | none: only the blocks, no blur | soft (see-through, no blur), floating on their own just under their block | 80% |
+| `clear` | 80%, the wallpaper blurred behind | glass (frosted), attached to the bar | 90% |
+| `solid` | opaque | solid, attached to the bar | opaque |
 
 With Noctalia on, `theme` (and `dots reload`, `dots pull`) runs `panel theme`
 in place of reloading waybar, swaync and swayosd, which stay off: it makes the
 links again and runs `noctalia msg config-reload`, which reads the palette
-again. The colors change live, with no restart. The icon sets of `theme
-interface labels` are waybar's only: Noctalia's icons are its own (Tabler).
+again. The colors change live, with no restart, except when the background
+moves the panels between attached and floating: Noctalia keeps the place they
+had when it started, so `panel theme` restarts it then (about a second without
+the bar). Of `theme interface labels`, `compact` hides the numbers of
+Noctalia's blocks too (CPU, memory, GPU, disk, volume, brightness, battery:
+the icons alone, the numbers on hover); its icon sets are waybar's only:
+Noctalia's icons are its own (Tabler).
+
+Fewer words everywhere: the control center's shortcuts (Wi-Fi, Bluetooth, keep
+awake, do not disturb, microphone, power profile; not its night light, as
+`nightlight` tints the screen), the launcher's tabs and its categories are
+icons, their names on hover. The Home tab and the launcher show the Arch logo
+(`/usr/share/pixmaps/archlinux-logo.png`) in place of a photo, as fastfetch.
 
 ## The bar
 
-The same blocks as waybar where Noctalia has one, each on its own block as in
-waybar (`capsule`). A left click on most opens their tab of the control center,
-a middle click their settings, a right click on the bar's empty space the
-control center.
+The same blocks as waybar where Noctalia has one, in waybar's groups: each
+group shares one rounded block (`capsule_group`): the tools, the system, the
+connections, sound, energy. The tools fold into their first icon (the box) and
+open on hover (`accordion`). A left click on Noctalia's own blocks opens their
+tab of the control center (a click on the next block moves to its tab and never
+closes it: Esc or a click outside does), a middle click their settings, a right click on the
+bar's empty space the control center. The icons that are buttons run the
+repo's commands, as waybar's.
 
 | Block | Click | Right click, scroll |
 | ----- | ----- | ------------------- |
-| Logo | `launcher` (Vicinae or Walker) | |
+| Logo | `launcher` (Vicinae or Walker) | right: the system menu (`dots`) |
 | Workspaces | that workspace | scroll: the next or previous |
 | Window | the title of the window in focus | |
-| Player | the Media tab: cover, position, other players | right: play/pause; scroll: next, previous |
+| Player (only while one plays) | the Media tab: cover, position, other players | right: play/pause; scroll: next, previous |
 | Clock | the Calendar tab | |
-| Tray | the apps' own menus | |
-| Camera | `screenshot` | |
-| Clipboard | `launcher clipboard` | |
-| Moon or sun | the other mode: `theme toggle` (the icon is the mode in use) | |
+| Camera, microphone, screen (only while in use) | who uses them | |
+| Tray | behind an arrow; the apps' own menus | |
+| Box (the tools open on hover) | the updates: `bar update` | |
+| Camera | `screenshot`, an area | right: a window; middle: the screen |
+| Clipboard | `launcher clipboard` | right: emoji; middle: pick a color |
+| Moon or sun | the other mode: `theme toggle` (the icon is the mode in use) | right: the theme menu |
 | Sunset | night light: `nightlight`, hyprsunset at 4500 K on or off | |
-| CPU, memory, disk | the System tab: graphs | |
-| Network | the Network tab: Wi-Fi switch, the networks around | right: network on/off |
+| Hourglass | the focus timer: `pomodoro` starts, pauses, goes on | right: skip this part; middle: stop |
+| Cup | keep the screen on (Noctalia's caffeine: hypridle waits) | |
+| CPU, memory, GPU, disk | the System tab: graphs | |
+| Network | the Network tab: Wi-Fi switch, the networks around (the icon is the connection in use: cable or Wi-Fi, not both) | right: network on/off |
+| Wi-Fi | the Network tab: the Wi-Fi networks (the icon is always Wi-Fi, with no signal) | |
 | Bluetooth | the Bluetooth tab: switch, devices, pairing | right: Bluetooth on/off |
 | Volume | the Audio tab: output and input, devices, each app | right: mute; scroll: volume |
 | Brightness | the Monitor tab: its slider | scroll: brightness |
@@ -156,6 +194,14 @@ control center.
 | Battery | the Power tab: charge, health, profiles | |
 | Bell | the notification history, with do not disturb | right: do not disturb |
 | Power | lock, suspend, log out, reboot, shut down | |
+
+## The weather
+
+The calendar tab and the weather block need a place: its settings window,
+Location (a city or an address), or `auto_locate` there. It saves in
+`~/.local/state/noctalia/settings.toml`, not in the repo, which is public. The
+weather block is not on the bar: add `"weather"` to `center` in `config.toml`
+once the place is set.
 
 ## Compared with waybar + swaync + swayosd
 
@@ -186,11 +232,13 @@ What it does worse:
 
 What is missing, compared with this repo's waybar:
 
-- The focus timer (`pomodoro watch`), the update count (`update bar`), the GPU
-  of `bar gpu`, the window title of `window-title` and the clock's own text
-  (`bar clock`): all are scripts that print to the bar.
-- The menus of the logo (apps, terminal, files, theme, wallpaper, keys,
-  docs...), the clock (calendar, agenda, to-do, copy the date), the screenshot
-  and the clipboard. The keys and `launcher` still open all of them.
+- What scripts print to the bar: the timer's minutes (`pomodoro watch`), the
+  update count (`update bar`), the window title of `window-title`, the clock's
+  own text (`bar clock`). The timer and the updates are buttons without them.
+- Cable and Wi-Fi as two blocks: its network block shows the connection in
+  use only.
+- The menus of the logo (apps, terminal, files, wallpaper, keys, docs...) and
+  the clock (agenda, to-do, copy the date). The keys and `launcher` still open
+  all of them.
 - The icon sets of `theme interface labels`, and the Arch logo as the first
   block (Noctalia's own icon stands there).

@@ -152,6 +152,25 @@ assert look["widget"]["theme-button"]["glyph"] in ("moon", "sun"), "noctalia.tom
 PY
 }
 
+noctalia_look() {  # <noctalia.toml> <background> <numbers: true|false>: the panels and
+    # pop-ups follow the bar's background, the blocks' numbers `theme interface labels`
+    python3 - "$@" <<'PY'
+import sys, tomllib
+path, background, numbers = sys.argv[1:]
+want = {  # bar opacity, blur, panels, where they open, pop-ups
+    "transparent": (0, False, "soft", "floating", 0.8),
+    "clear": (0.8, True, "glass", "attached", 0.9),
+    "solid": (1, False, "solid", "attached", 1),
+}[background]
+look = tomllib.load(open(path, "rb"))
+bar, panel = look["bar"]["main"], look["shell"]["panel"]
+got = (bar["background_opacity"], bar["compositor_blur"], panel["transparency_mode"],
+       panel["control_center_placement"], look["osd"]["background_opacity"])
+assert got == want, f"background {background}: {got}, not {want}"
+assert look["widget"]["cpu"]["show_value"] == (numbers == "true"), f"numbers on the bar: not {numbers}"
+PY
+}
+
 themes() {  # <home>: every theme fills every template, nothing like {{ key }} left
     local home=$1 name left
     # Stand-ins for what would reach the apps running now (helix, Hyprland,
@@ -168,6 +187,18 @@ themes() {  # <home>: every theme fills every template, nothing like {{ key }} l
         [ -z "$left" ] || { echo "$name leaves a {{ key }} in $left"; return 1; }
         if has python3; then noctalia_colors "$home/.local/state/theme" || { echo "$name: Noctalia's files"; return 1; }; fi
     done
+    if has python3; then
+        local bg
+        for bg in transparent clear solid; do
+            in_home "$home" "$home/.local/bin/theme" interface background "$bg" >/dev/null || return
+            noctalia_look "$home/.local/state/theme/noctalia.toml" "$bg" true || return
+        done
+        in_home "$home" "$home/.local/bin/theme" interface labels compact >/dev/null || return
+        noctalia_look "$home/.local/state/theme/noctalia.toml" solid false || return
+    fi
+    # Walker's theme menus read these lines (elephant/theme-menu.lua): 7 fields each.
+    in_home "$home" "$home/.local/bin/theme" --entries |
+        awk -F'\t' 'NF != 7 { print "theme --entries, " NF " fields: " $0; bad = 1 } END { exit bad }' || return
     # The look's names before `theme interface` become the new ones.
     printf '%s\n' 'shape = "soft"' 'icons = "compact"' 'bar = "solid"' 'app-icons = "auto"' > "$home/.local/state/theme/look"
     in_home "$home" "$home/.local/bin/theme" interface labels text >/dev/null || return

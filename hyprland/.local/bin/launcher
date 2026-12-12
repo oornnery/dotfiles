@@ -13,6 +13,9 @@
 #
 # Vicinae is the default, and its server runs either way: the pickers of `theme`
 # and `wallpaper` are its dmenu. Walker and what it needs: docs/09-walker.md.
+# With Noctalia on (`panel noctalia`), its own panels open the apps (with its
+# calculator and the windows), the clipboard, emoji and the power menu; the
+# repo's menus stay with Vicinae or Walker.
 set -euo pipefail
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/launcher
@@ -66,6 +69,15 @@ open_walker() {
     esac
 }
 
+open_noctalia() {  # returns for the lists Noctalia has no panel for
+    case $1 in
+        apps)      exec noctalia msg panel-toggle launcher ;;
+        clipboard) exec noctalia msg panel-toggle clipboard ;;
+        emoji)     exec noctalia msg panel-toggle launcher /emo ;;
+        power)     exec noctalia msg panel-toggle session ;;
+    esac
+}
+
 use() {
     case ${1:-} in
         '') in_use; return ;;
@@ -87,11 +99,14 @@ use() {
 case ${1:-apps} in
     use)   use "${2:-}" ;;
     start) if [ "$(in_use)" = walker ]; then start_walker; fi ;;
-    apps)  "open_$(in_use)" apps ;;
+    apps)
+        if pgrep -x noctalia >/dev/null; then open_noctalia apps; fi
+        "open_$(in_use)" apps ;;
     *)
         if [[ " $lists " != *" $1 "* ]]; then
             echo "launcher: no list $1 (apps $lists)" >&2
             exit 2
         fi
+        if pgrep -x noctalia >/dev/null; then open_noctalia "$1"; fi
         "open_$(in_use)" "$1" ;;
 esac

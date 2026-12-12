@@ -24,7 +24,7 @@ line with the one in use; interface opens a menu of its own:
 colors     catppuccin (dark)
 toggle     light: catppuccin-latte
 icons      auto: the icons of apps and files: Papirus, Cosmic...
-interface  shape square  font FiraCode  labels full  background clear
+interface  shape square  font FiraCode  labels full  background transparent
 ```
 
 In Alacritty the colors picker shows each theme on the whole terminal as you
@@ -94,9 +94,9 @@ theme interface shape square       # the corners: round, soft or square (the def
 theme interface font Hack          # the font: a Nerd Font installed (FiraCode is the default)
 theme interface labels compact     # the bar's modules: full (icon and number), compact
                                    # (icon), text (words)
-theme interface background solid   # the bar's background: clear (the wallpaper a little
-                                   # through it, the default), solid, or transparent (the
-                                   # blocks alone on the wallpaper)
+theme interface background solid   # the bar's background: transparent (the blocks alone
+                                   # on the wallpaper, the default), clear (the wallpaper a
+                                   # little through it), or solid
 ```
 
 The options, their choices and defaults are one list,

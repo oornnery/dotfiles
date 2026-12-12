@@ -9,12 +9,39 @@
 # Every key: https://docs.noctalia.dev/noctalia/ or `noctalia config export full`.
 
 # --- What stays with the rest of the desktop --------------------------------
-# The launcher is Vicinae or Walker (`launcher`): Noctalia's opens only from
-# `noctalia msg panel-toggle launcher`, which no key sends.
+# `launcher` (Super+R, Super+V, Super+., the logo) opens Noctalia's own
+# launcher, clipboard, emoji and power menu while it runs; the repo's menus
+# (theme, dots, docs, keys...) stay with Vicinae or Walker.
 
 [shell]
-clipboard_enabled = false   # the launcher keeps the clipboard history
+clipboard_enabled = true    # its history, for `launcher clipboard` (Super+V)
 polkit_agent = false        # hyprpolkitagent asks for passwords
+avatar_path = "/usr/share/pixmaps/archlinux-logo.png"   # the Home tab: the OS logo, as fastfetch
+circular_avatar = false
+
+# Fewer words: the shortcuts, tabs and categories as icons (their names on hover).
+[control_center]
+show_shortcut_labels = false
+show_avatar_border = false
+
+# Its night light tile is left out: `nightlight` (hyprsunset) tints the screen.
+[[control_center.shortcuts]]
+type = "wifi"
+[[control_center.shortcuts]]
+type = "bluetooth"
+[[control_center.shortcuts]]
+type = "caffeine"
+[[control_center.shortcuts]]
+type = "notification"
+[[control_center.shortcuts]]
+type = "mic_mute"
+[[control_center.shortcuts]]
+type = "power_profile"
+
+[shell.launcher]
+show_navigation_labels = false
+category_icons_only = true
+show_app_origin_indicator = false
 
 [wallpaper]
 enabled = false             # `wallpaper` (awww, mpvpaper) draws it
@@ -49,8 +76,15 @@ action = "reboot"
 action = "shutdown"
 
 # --- The bar: the same blocks as waybar --------------------------------------
-# Full width, 30 px, each block on the theme's lighter background (theme.toml
-# sets their corners and the bar's opacity).
+# Full width, 30 px, each group of blocks on the theme's lighter background, as
+# waybar's (theme.toml sets the corners and the bar's opacity). No block shows a
+# script's output: the updates and the timer are buttons, without their count.
+# A click on a block opens Noctalia's own panel for it (system, calendar,
+# sound...); the buttons run the repo's commands, as waybar's. They open it
+# (panel-open) where Noctalia's own click toggles it: a click on the next block
+# moves to its tab, or keeps the tab (CPU, memory, GPU, disk share System),
+# and never closes the panel (Esc or a click outside does). Their right click
+# and scroll are written out, Noctalia's own.
 
 [bar.main]
 position = "top"
@@ -63,61 +97,178 @@ capsule = true
 start = ["launcher", "workspaces", "active_window", "media"]
 center = ["clock"]
 end = [
-  "tray", "screenshot-button", "clipboard-button", "theme-button", "nightlight-button",
-  "cpu", "ram", "disk", "network", "bluetooth",
-  "volume", "brightness", "keyboard_layout", "power_profile", "battery",
-  "notifications", "session",
+  "privacy", "tray", "group:tools", "group:system", "group:connect", "group:sound",
+  "keyboard_layout", "group:energy", "notifications", "session",
 ]
 
+# The tools fold into their first icon, and open on hover.
+[[bar.main.capsule_group]]
+id = "tools"
+accordion = true
+members = [
+  "updates-button", "screenshot-button", "clipboard-button", "theme-button",
+  "nightlight-button", "pomodoro-button", "caffeine",
+]
+
+[[bar.main.capsule_group]]
+id = "system"
+members = ["cpu", "ram", "gpu", "disk"]
+
+[[bar.main.capsule_group]]
+id = "connect"
+members = ["network", "wifi-button", "bluetooth"]
+
+[[bar.main.capsule_group]]
+id = "sound"
+members = ["volume", "brightness"]
+
+[[bar.main.capsule_group]]
+id = "energy"
+members = ["power_profile", "battery"]
+
+# Apps (Super+R); right click: the system menu (Super+Alt+Space).
 [widget.launcher.actions]
-left = "exec launcher"      # Vicinae or Walker
+left = "exec launcher"      # Noctalia's own while it runs
+right = "exec dots"
+
+[widget.media]
+hide_when_no_media = true   # as waybar: no player, no block
+[widget.media.actions]
+left = "panel-open control-center media"
+right = "media toggle"
+scroll_up = "media previous"
+scroll_down = "media next"
 
 [widget.clock]
 format = "{:%a %d %b  %H:%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+[widget.clock.actions]
+left = "panel-open control-center calendar"
+
+[widget.privacy]
+type = "privacy"            # who uses the camera, microphone or screen
+hide_inactive = true
+
+[widget.tray]
+drawer = true               # behind a button, as waybar's arrow
+
+[widget.updates-button]
+type = "custom_button"
+glyph = "package"
+tooltip = "Updates: the pending ones, then upgrade what you pick (update)"
+[widget.updates-button.actions]
+left = "exec bar update"
 
 [widget.screenshot-button]
 type = "custom_button"
 glyph = "camera"
-tooltip = "Screenshot (the screenshot script)"
+tooltip = "Screenshot: an area · right: a window · middle: the screen"
 [widget.screenshot-button.actions]
 left = "exec screenshot"
+right = "exec screenshot window"
+middle = "exec screenshot screen"
 
 [widget.clipboard-button]
 type = "custom_button"
 glyph = "clipboard"
-tooltip = "Clipboard history (the launcher)"
+tooltip = "Clipboard history (Super+V) · right: emoji · middle: pick a color"
 [widget.clipboard-button.actions]
 left = "exec launcher clipboard"
+right = "exec launcher emoji"
+middle = "exec hyprpicker --autocopy"
 
 # Its own theme_mode block would switch only Noctalia; this one runs `theme`.
 # theme.toml sets its icon: the mode in use, moon or sun.
 [widget.theme-button]
 type = "custom_button"
 glyph = "contrast"
-tooltip = "Dark or light (theme toggle)"
+tooltip = "Dark or light (theme toggle) · right: the theme menu (Super+Ctrl+T)"
 [widget.theme-button.actions]
 left = "exec theme toggle"
+right = "exec theme"
 
-# `nightlight` (hyprsunset), as Super+N and waybar's button, not Noctalia's own night light:
-# only one can tint the screen.
+# `nightlight` (hyprsunset), as Super+N and waybar's button, not Noctalia's own
+# night light: only one can tint the screen.
 [widget.nightlight-button]
 type = "custom_button"
 glyph = "sunset"
-tooltip = "Night light (hyprsunset at 4500 K)"
+tooltip = "Night light (hyprsunset at 4500 K, Super+N)"
 [widget.nightlight-button.actions]
 left = "exec nightlight"
+
+# The focus timer (`pomodoro`): its notifications say where it is.
+[widget.pomodoro-button]
+type = "custom_button"
+glyph = "hourglass"
+tooltip = "Focus timer: start, pause, go on · right: skip this part · middle: stop"
+[widget.pomodoro-button.actions]
+left = "exec pomodoro"
+right = "exec pomodoro skip"
+middle = "exec pomodoro stop"
+
+[widget.caffeine]
+type = "caffeine"           # keep the screen on: hypridle waits, as waybar's cup
 
 [widget.cpu]
 type = "sysmon"
 stat = "cpu_usage"
+[widget.cpu.actions]
+left = "panel-open control-center system"
 
 [widget.ram]
 type = "sysmon"
 stat = "ram_pct"
+[widget.ram.actions]
+left = "panel-open control-center system"
+
+[widget.gpu]
+type = "sysmon"
+stat = "gpu_usage"
+[widget.gpu.actions]
+left = "panel-open control-center system"
 
 [widget.disk]
 type = "sysmon"
 stat = "disk_used_pct"
+[widget.disk.actions]
+left = "panel-open control-center system"
+
+# Its network block shows the connection in use only (the cable, here): this
+# one is always Wi-Fi, and opens the networks around.
+[widget.wifi-button]
+type = "custom_button"
+glyph = "wifi"
+tooltip = "Wi-Fi: the networks around"
+[widget.wifi-button.actions]
+left = "panel-open control-center network"
+
+[widget.network]
+show_label = false          # the icon, as waybar's; the name on hover
+[widget.network.actions]
+left = "panel-open control-center network"
+right = "network-toggle"
+
+[widget.bluetooth.actions]
+left = "panel-open control-center bluetooth"
+right = "bluetooth-toggle"
+
+[widget.volume.actions]
+left = "panel-open control-center audio"
+right = "volume-mute"
+scroll_up = "volume-up"
+scroll_down = "volume-down"
+
+[widget.brightness.actions]
+left = "panel-open control-center monitor"
+scroll_up = "brightness-up"
+scroll_down = "brightness-down"
+
+[widget.battery.actions]
+left = "panel-open control-center power"
+
+[widget.notifications.actions]
+left = "panel-open control-center notifications"
+right = "notification-dnd-toggle"
 
 [widget.keyboard_layout.actions]
 left = "exec keyboard-layout"       # the next layout, with its notification

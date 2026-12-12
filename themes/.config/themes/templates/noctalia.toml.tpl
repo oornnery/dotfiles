@@ -16,6 +16,45 @@ corner_radius_scale = {{ radius_scale }}   # 0 square, 1 Noctalia's own (12 px)
 [bar.main]
 capsule_radius = {{ radius }}             # the blocks, as waybar's
 background_opacity = {{ bar_alpha }}      # theme interface background
+compositor_blur = {{ bar_blur }}          # the wallpaper behind it blurred: the clear bar only
 
 [widget.theme-button]
 glyph = "{{ mode_glyph }}"                # the mode in use: moon or sun
+
+# The panels and pop-ups follow the bar's background (theme interface background):
+# solid and attached to a solid bar, glass (frosted) on a clear one, soft
+# (see-through, no blur) and floating on their own on a transparent one.
+[shell.panel]
+transparency_mode = "{{ panel_mode }}"
+floating_offset = 4                       # a floating panel just under its block
+control_center_placement = "{{ panel_place }}"
+session_placement = "{{ panel_place }}"
+wallpaper_placement = "{{ panel_place }}"
+
+[osd]
+background_opacity = {{ popup_alpha }}
+
+[notification]
+background_opacity = {{ popup_alpha }}
+
+# theme interface labels: compact shows the blocks' icons alone, their numbers on hover.
+[widget.cpu]
+show_value = {{ bar_values }}
+
+[widget.ram]
+show_value = {{ bar_values }}
+
+[widget.gpu]
+show_value = {{ bar_values }}
+
+[widget.disk]
+show_value = {{ bar_values }}
+
+[widget.volume]
+show_label = {{ bar_values }}
+
+[widget.brightness]
+show_label = {{ bar_values }}
+
+[widget.battery]
+show_label = {{ bar_values }}

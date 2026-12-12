@@ -22,7 +22,7 @@
 #                         notifications, terminal, lock screen
 #   theme interface labels [full|compact|text]         the bar's modules: icon and
 #                         number, icon alone, or words
-#   theme interface background [clear|solid|transparent]  the bar's background
+#   theme interface background [transparent|clear|solid]  the bar's background
 #   theme look            what is in use
 #   theme -l              the themes
 #

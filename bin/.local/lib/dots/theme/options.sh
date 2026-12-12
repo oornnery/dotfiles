@@ -8,7 +8,7 @@ THEME_OPTIONS="icons|top|auto|the icons of apps and files: Papirus, Cosmic... (a
 shape|interface|square|the corners: bar, windows, menus, notifications, terminal boxes
 font|interface|FiraCode|the font: bar, notifications, terminal, lock screen
 labels|interface|full|the bar's modules: icon and number, icon alone, or words
-background|interface|clear|the bar's background: clear, solid or transparent"
+background|interface|transparent|the bar's background: transparent, clear or solid"
 
 option_field() { awk -F'|' -v k="$1" -v n="$2" '$1 == k { print $n }' <<<"$THEME_OPTIONS"; }
 option_default() { option_field "$1" 3; }
@@ -19,7 +19,7 @@ option_choices() {  # option_choices <key>: one per line
     case $1 in
         shape)      printf '%s\n' round soft square ;;
         labels)     printf '%s\n' full compact text ;;
-        background) printf '%s\n' clear solid transparent ;;
+        background) printf '%s\n' transparent clear solid ;;
         font)       fonts ;;
         icons)      echo auto; icon_themes ;;
     esac
