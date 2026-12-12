@@ -146,6 +146,11 @@ themes() {  # <home>: every theme fills every template, nothing like {{ key }} l
         left=$(grep -l '{{' "$home/.local/state/theme/"* | sed 's|.*/||' | tr '\n' ' ')
         [ -z "$left" ] || { echo "$name leaves a {{ key }} in $left"; return 1; }
     done
+    # toggle goes to the last theme of the other mode.
+    local state=$home/.local/state/theme other
+    if [ "$(cat "$state/name")" = "$(cat "$state/light")" ]; then other=$(cat "$state/dark"); else other=$(cat "$state/light"); fi
+    in_home "$home" "$home/.local/bin/theme" toggle >/dev/null || return
+    [ "$(cat "$state/name")" = "$other" ] || { echo "theme toggle went to $(cat "$state/name"), not $other"; return 1; }
 }
 
 hyprland() {  # <home>: the config loads, every key has a description, none twice

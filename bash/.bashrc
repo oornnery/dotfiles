@@ -47,7 +47,7 @@ _dots() {
         words=$(command dots --commands | cut -d: -f1)
     else
         case ${COMP_WORDS[1]} in
-            theme)   words=$(theme -l) ;;
+            theme)   words="toggle dark light $(theme -l)" ;;
             reload)  words=$(command dots --reloads | cut -d: -f1) ;;
             install) words='packages links theme vicinae shell services' ;;
             *) return ;;

@@ -8,6 +8,7 @@ desktop and the lock screen.
 ```bash
 theme               # pick one (fzf in a terminal)
 theme tokyo-night   # switch to one
+theme toggle        # dark <-> light
 theme -l            # list them
 ```
 
@@ -19,6 +20,19 @@ themes are Omarchy's 24:
 | Dark | Light |
 | ---- | ----- |
 | anduril-bluechip, catppuccin, ethereal, everforest, gruvbox, hackerman, jade-horse, kanagawa, last-horizon, lumon, matte-black, miasma, nord, retro-82, ristretto, solitude, starship, tokyo-night, vantablack | catppuccin-latte, flexoki-light, lupine, rose-pine, white |
+
+## Dark and light
+
+Each theme is dark or light (`mode` in its `colors.toml`); the picker shows
+which, so typing `light` lists the light ones. `theme` remembers the last dark
+and the last light theme used, and `theme toggle` (`Super+Ctrl+Shift+T`)
+switches between them: from tokyo-night to rose-pine and back, say.
+`theme dark` and `theme light` go to that one directly. Before any switch they
+are catppuccin and catppuccin-latte.
+
+COSMIC keeps a dark and a light theme of its own, and `theme` fills the one of
+its mode: the dark/light switch in COSMIC's panel and Settings goes between the
+same two.
 
 ## What changes
 

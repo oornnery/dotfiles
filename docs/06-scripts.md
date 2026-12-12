@@ -106,7 +106,8 @@ there by itself. `Enter` copies the keys.
 ## theme
 
 Switches the colors of everything. With no name it opens fzf, the palette of
-each theme on the right. See the Themes page.
+each theme on the right. `theme toggle` goes between the last dark and the last
+light theme. See the Themes page.
 
 ## screenshot
 

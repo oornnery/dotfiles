@@ -129,6 +129,7 @@ ABNT2 keyboard.
 | `Super+N` | Night light on/off (hyprsunset, 4500 K) |
 | `Super+Shift+R` | Reload Hyprland |
 | `Super+Ctrl+T` | Switch the theme |
+| `Super+Ctrl+Shift+T` | Dark ↔ light: the last theme of the other kind (`theme toggle`) |
 | `Super+Ctrl+W` | Wallpapers, as a grid with previews |
 | `Super+Ctrl+Shift+W` | A random wallpaper |
 

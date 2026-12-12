@@ -6,6 +6,8 @@
 #   theme           pick one (fzf in a terminal, Vicinae from a key); in
 #                   Alacritty the terminal shows each theme as you move to it
 #   theme <name>    switch to <name>
+#   theme toggle    dark <-> light: the last dark or light theme in use
+#   theme dark      the last dark theme (catppuccin at first); `light` too
 #   theme -l        list the themes
 #
 # A theme is one file, ~/.config/themes/<name>/colors.toml, in the format Omarchy
@@ -23,6 +25,26 @@ list() {
         file=${file%/colors.toml}
         echo "${file##*/}"
     done
+}
+
+mode_of() {  # dark or light, as the theme's colors.toml says (dark when it does not)
+    local mode
+    mode=$(sed -nE '/^mode[[:space:]]*=/{s/^[^"]*"([^"]*)".*/\1/p;q}' "$themes/$1/colors.toml" 2>/dev/null)
+    echo "${mode:-dark}"
+}
+
+modes() {  # the list for the pickers: the name, then dark or light
+    local name
+    for name in $(list); do printf '%-20s %s\n' "$name" "$(mode_of "$name")"; done
+}
+
+last() {  # the theme of that mode used last (theme saves it), or the default one
+    local name
+    name=$(cat "$out/$1" 2>/dev/null) || true
+    if [ -z "$name" ] || [ ! -r "$themes/$name/colors.toml" ]; then
+        if [ "$1" = light ]; then name=catppuccin-latte; else name=catppuccin; fi
+    fi
+    echo "$name"
 }
 
 swatches() {  # each color of a theme as a block of itself, for the fzf preview
@@ -52,7 +74,7 @@ palette() {  # the terminal takes the colors of a theme now, as Alacritty's temp
 
 case ${1:-} in
     -l|--list) list; exit ;;
-    -h|--help) sed -n '2,15p' "$0" | cut -c3-; exit ;;
+    -h|--help) sed -n '2,17p' "$0" | cut -c3-; exit ;;
     --swatches) swatches "$2"; exit ;;
     --palette) palette "$2"; exit ;;
     '') if [ -t 0 ]; then
@@ -65,18 +87,23 @@ case ${1:-} in
             # ALACRITTY_WINDOW_ID but ignores the codes (COSMIC's).
             live=()
             if [ -n "${ALACRITTY_WINDOW_ID:-}" ] && [ -z "${ZELLIJ:-}" ]; then
-                live=(--color 'bg+:0,fg+:-1,pointer:13' --bind "focus:execute-silent('$0' --palette {})")
+                live=(--color 'bg+:0,fg+:-1,pointer:13' --bind "focus:execute-silent('$0' --palette {1})")
                 trap 'printf "\e]104\a\e]110\a\e]111\a\e]112\a" > /dev/tty' EXIT
             fi
             # Start on the theme in use.
+            # Each line is "name  dark|light": typing light shows the light ones.
             at=$(list | grep -nxF -- "$(cat "$out/name" 2>/dev/null)" | cut -d: -f1) || true
-            name=$(list | fzf --style full --border none --height 100% --layout reverse \
+            name=$(modes | fzf --style full --border none --height 100% --layout reverse \
                 --input-label ' Theme ' --list-label ' Themes ' --preview-label ' Colors ' \
-                --preview "'$0' --swatches {}" --preview-window 'right,65%' \
+                --preview "'$0' --swatches {1}" --preview-window 'right,65%' \
                 --bind "load:pos(${at:-1})" "${live[@]}") || exit 0
         else
-            name=$(list | vicinae dmenu --placeholder 'Theme')
-        fi ;;
+            name=$(modes | vicinae dmenu --placeholder 'Theme')
+        fi
+        name=${name%% *} ;;
+    dark|light) name=$(last "$1") ;;
+    toggle) current=$(cat "$out/name" 2>/dev/null) || current=catppuccin
+            if [ "$(mode_of "$current")" = light ]; then name=$(last dark); else name=$(last light); fi ;;
     *) name=$1 ;;
 esac
 colors=$themes/$name/colors.toml
@@ -100,7 +127,7 @@ mix() {  # mix <#rrggbb> <#rrggbb> <k>: the color k tenths of the way from one t
 }
 bg=$(value background); fg=$(value bright_foreground)
 neutrals=$(for k in 0 1 2 3 4 5 6 7 8 9 10; do echo "neutral_$k = \"$(mix "$bg" "$fg" "$k")\""; done)
-mode=$(value mode); mode=${mode:-dark}
+mode=$(mode_of "$name")
 if [ "$mode" = light ]; then palette=Light; else palette=Dark; fi
 icons=$(value icons)
 if [ -z "$icons" ]; then
@@ -126,6 +153,7 @@ for template in "$themes"/templates/*.tpl; do
     sed "$rules" "$template" > "$out/${file%.tpl}"
 done
 echo "$name" > "$out/name"
+echo "$name" > "$out/$mode"   # the last dark or light one, for `theme toggle`
 
 # Some apps only look in their own folders: link the results there.
 link() { mkdir -p "${2%/*}"; ln -sfn "$out/$1" "$2"; }
