@@ -26,6 +26,11 @@ read `~/.config/shell/` (package `shell`): `env.sh`, `aliases.sh`,
 `Alt+E` and `Alt+G` are the same keys as in Zellij, where they open floating
 panes instead. What you were typing waits and comes back after.
 
+In zsh, the right of the line you type on shows `alt / docs · ? keys · u apps`.
+zsh hides it when the command gets long and drops it from the old prompts. It
+is not there in Zellij, which shows keys of its own. `export DOTS_PROMPT_KEYS=`
+in `~/.config/shell/local.sh` hides it; with a text, that text shows instead.
+
 ## Moving around
 
 | Command | Does |

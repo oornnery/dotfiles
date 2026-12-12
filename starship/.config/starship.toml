@@ -3,7 +3,7 @@
 # Icons need a Nerd Font; "" is how TOML writes one of them.
 #
 #    oornnery  ~/dotfiles  main +1 !2 ?3 ⇡1       ✗ 1  12s  3.13  14:32
-#   ❯
+#   ❯                                       alt / docs · ? keys · u apps
 "$schema" = "https://starship.rs/config-schema.json"
 
 add_newline = true
@@ -15,6 +15,11 @@ $container$username$hostname$directory$git_branch$git_state$git_status\
 $fill\
 $status$cmd_duration$jobs$python$nodejs$rust$golang$lua$time
 $character"""
+
+# Right of the line you type on: the keys to remember (zsh only; bash has no
+# right prompt). zsh hides it when the command gets long, and from the old
+# prompts once you press Enter (TRANSIENT_RPROMPT).
+right_format = "${env_var.DOTS_PROMPT_KEYS}"
 
 [fill]
 symbol = " "
@@ -112,6 +117,13 @@ disabled = false
 time_format = "%H:%M"
 style = "bright-black"
 format = "[ $time]($style)"
+
+# The text is the default: DOTS_PROMPT_KEYS replaces it, and empty hides it
+# (shell/tools.sh empties it in Zellij, which shows keys of its own).
+[env_var.DOTS_PROMPT_KEYS]
+default = "\uf11c alt / docs · ? keys · u apps"
+style = "bright-black"
+format = "([$env_value]($style))"
 
 [character]
 success_symbol = "[❯](green)"

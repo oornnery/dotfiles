@@ -30,7 +30,10 @@ _has atuin && eval "$(atuin init "$_sh" --disable-up-arrow)"
 # Fix the last failed command: fuck
 _has pay-respects && eval "$(pay-respects "$_sh" --alias fuck --nocnf)"
 
-# Prompt: ~/.config/starship.toml
+# Prompt: ~/.config/starship.toml. At its right, in zsh, the keys to remember
+# (DOTS_PROMPT_KEYS replaces the text, empty hides it); not in Zellij, which
+# shows keys of its own.
+if [ -n "${ZELLIJ:-}" ]; then export DOTS_PROMPT_KEYS=; fi
 _has starship && eval "$(starship init "$_sh")"
 
 # Smarter cd (z, zi). Keep last: in bash it hooks PROMPT_COMMAND.

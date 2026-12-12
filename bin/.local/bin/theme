@@ -2,7 +2,8 @@
 # theme: switch the colors of the terminal, editors and desktop. In Hyprland it
 # also takes a wallpaper from ~/Pictures/Wallpapers/<name>/, if that folder exists.
 #
-#   theme           pick one (fzf in a terminal, Vicinae from a key)
+#   theme           pick one (fzf in a terminal, Vicinae from a key); in
+#                   Alacritty the terminal shows each theme as you move to it
 #   theme <name>    switch to <name>
 #   theme -l        list the themes
 #
@@ -30,14 +31,40 @@ swatches() {  # each color of a theme as a block of itself, for the fzf preview
     done
 }
 
+palette() {  # the terminal takes the colors of a theme now, as Alacritty's template maps them
+    local -A c
+    local key hex i=0 codes=''
+    while read -r key hex; do c[$key]=$hex; done < <(sed -nE \
+        's/^([a-z_]+)[[:space:]]*=[[:space:]]*"(#[0-9a-fA-F]{6})".*/\1 \2/p' "$themes/$1/colors.toml")
+    for key in lighter_background red green yellow blue magenta cyan foreground muted \
+        bright_red bright_green bright_yellow bright_blue bright_magenta bright_cyan bright_foreground; do
+        [ -z "${c[$key]:-}" ] || codes+=$'\e]4;'"$i;${c[$key]}"$'\a'
+        i=$((i + 1))
+    done
+    codes+=$'\e]10;'"${c[foreground]:-}"$'\a\e]11;'"${c[background]:-}"$'\a\e]12;'"${c[bright_foreground]:-}"$'\a'
+    printf '%s' "$codes" > /dev/tty
+}
+
 case ${1:-} in
     -l|--list) list; exit ;;
-    -h|--help) sed -n '2,13p' "$0" | cut -c3-; exit ;;
+    -h|--help) sed -n '2,14p' "$0" | cut -c3-; exit ;;
     --swatches) swatches "$2"; exit ;;
+    --palette) palette "$2"; exit ;;
     '') if [ -t 0 ]; then
+            # In Alacritty the terminal takes the colors of the theme under the
+            # cursor, and goes back to its config's when the picker closes. Not in
+            # Zellij: it keeps those escape codes to itself.
+            live=()
+            if [ -n "${ALACRITTY_WINDOW_ID:-}" ] && [ -z "${ZELLIJ:-}" ]; then
+                live=(--bind "focus:execute-silent('$0' --palette {})")
+                trap 'printf "\e]104\a\e]110\a\e]111\a\e]112\a" > /dev/tty' EXIT
+            fi
+            # Start on the theme in use.
+            at=$(list | grep -nxF -- "$(cat "$out/name" 2>/dev/null)" | cut -d: -f1) || true
             name=$(list | fzf --style full --border none --height 100% --layout reverse \
                 --input-label ' Theme ' --list-label ' Themes ' --preview-label ' Colors ' \
-                --preview "'$0' --swatches {}" --preview-window 'right,65%') || exit 0
+                --preview "'$0' --swatches {}" --preview-window 'right,65%' \
+                --bind "load:pos(${at:-1})" "${live[@]}") || exit 0
         else
             name=$(list | vicinae dmenu --placeholder 'Theme')
         fi ;;

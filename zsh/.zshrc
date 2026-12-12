@@ -15,7 +15,7 @@ setopt HIST_FIND_NO_DUPS HIST_VERIFY EXTENDED_HISTORY
 # --- Behaviour --------------------------------------------------------------
 # EXTENDED_GLOB stays off on purpose: it breaks `git show HEAD^`.
 setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
-setopt INTERACTIVE_COMMENTS COMPLETE_IN_WORD NO_BEEP
+setopt INTERACTIVE_COMMENTS COMPLETE_IN_WORD NO_BEEP TRANSIENT_RPROMPT
 WORDCHARS=${WORDCHARS//\//}   # Ctrl-W stops at "/"
 
 # --- Completion -------------------------------------------------------------

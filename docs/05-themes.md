@@ -11,7 +11,10 @@ theme tokyo-night   # switch to one
 theme -l            # list them
 ```
 
-`Super+Ctrl+T` picks one in Vicinae. The themes are Omarchy's 24:
+In Alacritty the picker shows each theme on the whole terminal as you move to
+it; Esc puts the colors back. (Not in Zellij, nor in Windows Terminal, whose
+colors `theme` does not change.) `Super+Ctrl+T` picks one in Vicinae. The
+themes are Omarchy's 24:
 
 | Dark | Light |
 | ---- | ----- |
