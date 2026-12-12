@@ -15,7 +15,7 @@ cd ~/dotfiles && ./install.sh          # everything, in order
 | Step | Does |
 | ---- | ---- |
 | `packages` | `packages/pacman.txt` with pacman; paru (built from the AUR when missing); `packages/aur.txt`; on the desktop `packages/desktop.txt` |
-| `links` | Links the packages into `$HOME` with stow: on WSL without `hyprland`, `vicinae` and `alacritty`, and with `wsl` |
+| `links` | Links the packages into `$HOME` with stow: on WSL without `hyprland`, `vicinae` and `alacritty`, and with `wsl`. A file already in the way moves to `~/.local/state/dotfiles/backup/<date>/` first |
 | `theme` | Sets the first theme (catppuccin), when there is none yet |
 | `vicinae` | Makes Vicinae read the repo's settings, builds the extension, installs the store extensions of `packages/vicinae.txt` (not on WSL) |
 | `shell` | Makes zsh the login shell |

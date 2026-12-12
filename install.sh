@@ -60,16 +60,22 @@ links() {
         esac
         dirs+=("$dir")
     done
-    # A new user starts with copies of /etc/skel (.bashrc, .bash_profile), and
-    # stow will not replace a file: the untouched copies the repo has go.
-    local skel name
-    for skel in /etc/skel/.[!.]*; do
-        name=${skel##*/}
-        if [ -f "$HOME/$name" ] && [ ! -L "$HOME/$name" ] && cmp -s "$skel" "$HOME/$name" &&
-            compgen -G "*/$name" >/dev/null; then
-            rm "$HOME/$name"
-        fi
-    done
+    # Stow will not replace a file that is already where a link goes: the copies
+    # from /etc/skel, an older setup, an app that wrote its defaults. A dry run
+    # names them (stow 2.3 and 2.4 word it differently); they move to a backup
+    # folder, with their paths, and the links take their place.
+    local backup target moved=0
+    backup=$HOME/.local/state/dotfiles/backup/$(date +%Y%m%d-%H%M%S)
+    while IFS= read -r target; do
+        [ -e "$HOME/$target" ] || [ -L "$HOME/$target" ] || continue
+        mkdir -p "$backup/$(dirname "$target")"
+        mv "$HOME/$target" "$backup/$target"
+        echo "links: ~/$target moved to the backup"
+        moved=$((moved + 1))
+    done < <(stow --no --restow "${dirs[@]}" 2>&1 | sed -n \
+        -e 's/.* over existing target \(.*\) since .*/\1/p' \
+        -e 's/.*existing target is [^:]*: \(.*\)/\1/p' | sed 's/ => .*//')
+    [ "$moved" = 0 ] || echo "links: backup in $backup (compare, keep what you need, delete it)"
     # --restow also removes links to files that left the repo.
     stow --restow "${dirs[@]}"
 }
