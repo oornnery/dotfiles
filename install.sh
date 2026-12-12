@@ -37,16 +37,25 @@ paru_bootstrap() {
     rm -rf "$tmp"
 }
 
-packages() {
+# The packages of these lists that are not installed: pacman -T names them.
+# Only those get installed, so a second run asks nothing; upgrading is the job
+# of `update` (one package upgraded alone can break the others on Arch).
+missing() {
+    local list
     # shellcheck disable=SC2046  # one word per package
-    sudo pacman -S --needed "${yes[@]}" $(names pacman.txt)
+    pacman -T $(for list; do names "$list"; done) || true
+}
+
+packages() {
+    local need
+    need=$(missing pacman.txt)
+    # shellcheck disable=SC2086
+    if [ -n "$need" ]; then sudo pacman -S --needed "${yes[@]}" $need; fi
     command -v paru >/dev/null || paru_bootstrap
-    # shellcheck disable=SC2046
-    paru -S --needed "${yes[@]}" $(names aur.txt)
-    if ! is_wsl; then
-        # shellcheck disable=SC2046
-        paru -S --needed "${yes[@]}" $(names desktop.txt)
-    fi
+    if is_wsl; then need=$(missing aur.txt); else need=$(missing aur.txt desktop.txt); fi
+    # shellcheck disable=SC2086
+    if [ -n "$need" ]; then paru -S --needed "${yes[@]}" $need; fi
+    echo "packages: every package of the lists is installed"
 }
 
 links() {
