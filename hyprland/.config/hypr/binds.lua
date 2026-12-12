@@ -105,20 +105,23 @@ bind("SUPER + SHIFT + C", "Pick a color", "hyprpicker --autocopy")
 bind("SUPER + N", "Night light on/off", "sh -c 'pkill -x hyprsunset || hyprsunset --temperature 4500'")
 bind("SUPER + SHIFT + R", "Reload Hyprland", "hyprctl reload")
 
--- Notifications -----------------------------------------------------------------
-bind("SUPER + comma", "Dismiss notification", "swaync-client --close-latest --skip-wait")
-bind("SUPER + SHIFT + comma", "Dismiss all notifications", "swaync-client --close-all --skip-wait")
-bind("SUPER + CTRL + comma", "Notification center", "swaync-client --toggle-panel --skip-wait")
-bind("SUPER + ALT + comma", "Do not disturb on/off", "swaync-client --toggle-dnd --skip-wait")
+-- Notifications, volume, brightness and media go through `panel key`: swaync and
+-- swayosd, or HyprPanel, whichever `panel` chose.
 
--- Volume, brightness and media, shown by swayosd (also on the lock screen) ------
+-- Notifications -----------------------------------------------------------------
+bind("SUPER + comma", "Dismiss notification", "panel key dismiss")
+bind("SUPER + SHIFT + comma", "Dismiss all notifications", "panel key dismiss-all")
+bind("SUPER + CTRL + comma", "Notification center", "panel key center")
+bind("SUPER + ALT + comma", "Do not disturb on/off", "panel key dnd")
+
+-- Volume, brightness and media, shown on screen (also on the lock screen) -------
 local locked = { locked = true, repeating = true }
-bind("XF86AudioRaiseVolume", "Volume up", "swayosd-client --output-volume raise", locked)
-bind("XF86AudioLowerVolume", "Volume down", "swayosd-client --output-volume lower", locked)
-bind("XF86AudioMute", "Mute", "swayosd-client --output-volume mute-toggle", { locked = true })
-bind("XF86AudioMicMute", "Mute the microphone", "swayosd-client --input-volume mute-toggle", { locked = true })
-bind("XF86MonBrightnessUp", "Brightness up", "swayosd-client --brightness raise", locked)
-bind("XF86MonBrightnessDown", "Brightness down", "swayosd-client --brightness lower", locked)
-bind("XF86AudioPlay", "Play or pause", "swayosd-client --playerctl play-pause", { locked = true })
-bind("XF86AudioNext", "Next track", "swayosd-client --playerctl next", { locked = true })
-bind("XF86AudioPrev", "Previous track", "swayosd-client --playerctl prev", { locked = true })
+bind("XF86AudioRaiseVolume", "Volume up", "panel key volume-up", locked)
+bind("XF86AudioLowerVolume", "Volume down", "panel key volume-down", locked)
+bind("XF86AudioMute", "Mute", "panel key mute", { locked = true })
+bind("XF86AudioMicMute", "Mute the microphone", "panel key mic-mute", { locked = true })
+bind("XF86MonBrightnessUp", "Brightness up", "panel key brightness-up", locked)
+bind("XF86MonBrightnessDown", "Brightness down", "panel key brightness-down", locked)
+bind("XF86AudioPlay", "Play or pause", "panel key play-pause", { locked = true })
+bind("XF86AudioNext", "Next track", "panel key next", { locked = true })
+bind("XF86AudioPrev", "Previous track", "panel key previous", { locked = true })

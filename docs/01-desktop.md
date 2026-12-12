@@ -4,6 +4,10 @@ Hyprland, with Vicinae as the launcher, waybar at the top and swaync for
 notifications. The config is in `hyprland/.config/hypr/`, one file per topic.
 `Super+/` lists every key live, `Super+F1` opens these docs.
 
+waybar, swaync and swayosd can give way to HyprPanel, which does the three in
+one program: `panel hyprpanel`, and `panel waybar` to come back (see
+[HyprPanel](10-hyprpanel.md)). This page describes the default, waybar.
+
 ## Log in
 
 At the login screen (cosmic-greeter) pick **Hyprland (uwsm-managed)**. COSMIC

@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# panel: the bar, the notifications and the volume pop-up, as one of two sets:
+# waybar + swaync + swayosd (the default), or HyprPanel, which does all three
+# (docs/10-hyprpanel.md). The choice lasts: Hyprland's autostart starts it.
+#
+#   panel                 which one is on: waybar or hyprpanel
+#   panel waybar          waybar, swaync and swayosd; HyprPanel stops
+#   panel hyprpanel       HyprPanel; the other three stop
+#   panel toggle          the other one
+#   panel start           the chosen one (autostart.lua, at login)
+#   panel theme           HyprPanel takes the colors of `theme` again (it restarts)
+#   panel key <what>      what a key of binds.lua does, in either set:
+#                         volume-up, volume-down, mute, mic-mute,
+#                         brightness-up, brightness-down, play-pause, next,
+#                         previous, dismiss, dismiss-all, center, dnd
+set -euo pipefail
+
+state=${XDG_STATE_HOME:-$HOME/.local/state}/panel
+dir=${XDG_CONFIG_HOME:-$HOME/.config}/hyprpanel
+theme=${XDG_STATE_HOME:-$HOME/.local/state}/theme/hyprpanel.json
+
+die() { echo "panel: $*" >&2; exit 1; }
+mode() { if [ "$(cat "$state" 2>/dev/null)" = hyprpanel ]; then echo hyprpanel; else echo waybar; fi; }
+choose() { mkdir -p "${state%/*}"; echo "$1" > "$state"; }
+# Each its own service of the session, as autostart.lua starts them.
+run() { setsid -f uwsm-app -- "$@" >/dev/null 2>&1; }
+hyprpanel_running() { pgrep -f '/hyprpanel-app' >/dev/null; }
+installed() {
+    command -v hyprpanel >/dev/null ||
+        die "HyprPanel is not installed: paru -S --needed ags-hyprpanel-git (docs/10-hyprpanel.md)"
+}
+
+gone() {  # gone <pgrep args>: wait up to 2 s for it to end
+    local _
+    for _ in {1..20}; do pgrep "$@" >/dev/null || return 0; sleep 0.1; done
+    return 1
+}
+
+# HyprPanel reads config.json only, and rewrites it from its settings window.
+# So it is made here before each start: what it has now, then the repo's
+# dotfiles.jsonc (its whole-line comments dropped), then the theme's colors.
+config() {
+    local now='{}' repo colors='{}' tmp
+    repo=$(sed 's|^[[:space:]]*//.*||' "$dir/dotfiles.jsonc") || die "no $dir/dotfiles.jsonc (./install.sh links)"
+    jq -e 'type == "object"' <<<"$repo" >/dev/null || die "$dir/dotfiles.jsonc does not parse"
+    if jq -e 'type == "object"' "$dir/config.json" >/dev/null 2>&1; then now=$(<"$dir/config.json"); fi
+    if [ -r "$theme" ]; then colors=$(<"$theme"); fi
+    tmp=$(mktemp "$dir/config.json.XXXXXX")
+    # theme.bar.opacity comes as the bar's alpha (0 to 1); HyprPanel counts to 100.
+    jq -n --argjson now "$now" --argjson repo "$repo" --argjson colors "$colors" '
+        ($colors | with_entries(select(.key | startswith("theme.")))
+                 | if has("theme.bar.opacity")
+                   then .["theme.bar.opacity"] |= ((tonumber? // 1) * 100 | round) else . end) as $theme
+        | $now + $repo + $theme' > "$tmp" || { rm -f "$tmp"; die "could not write $dir/config.json"; }
+    mv "$tmp" "$dir/config.json"
+}
+
+stop_waybar() {
+    # Their services, with what they started: the bar's scripts (`bar player`)
+    # outlive waybar when only waybar is killed. swaync.service: swaync also
+    # starts on its own (D-Bus) when a notification comes.
+    systemctl --user stop 'app-*-waybar-*.scope' 'app-*-swayosd*server-*.scope' \
+        'app-*-swaync-*.scope' swaync.service 2>/dev/null || true
+    pkill -x waybar || true   # and the ones started some other way
+    pkill -x swayosd-server || true
+    pkill -x swaync || true
+    gone -x swaync || die "swaync does not stop; HyprPanel needs the notifications"
+}
+
+start_waybar() {
+    pgrep -x waybar >/dev/null || run waybar
+    pgrep -x swaync >/dev/null || run swaync
+    pgrep -x swayosd-server >/dev/null || run swayosd-server
+}
+
+stop_hyprpanel() {
+    hyprpanel_running || return 0
+    hyprpanel -q >/dev/null 2>&1 || true
+    gone -f '/hyprpanel-app' || { pkill -f '/hyprpanel-app' || true; gone -f '/hyprpanel-app'; }
+}
+
+start_hyprpanel() {
+    hyprpanel_running && return 0
+    config
+    run hyprpanel
+}
+
+key() {  # key <what>: the keys call this, so they work with either set
+    if [ "$(mode)" = hyprpanel ]; then
+        # HyprPanel shows its pop-up when the volume or brightness changes.
+        case $1 in
+            volume-up) wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+            volume-down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+            mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+            mic-mute) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+            brightness-up) brightnessctl -q set 5%+ ;;
+            brightness-down) brightnessctl -q set 5%- ;;
+            play-pause) playerctl play-pause ;;
+            next) playerctl next ;;
+            previous) playerctl previous ;;
+            dismiss) ;;   # HyprPanel cannot close only the newest; it goes by itself
+            dismiss-all) hyprpanel clearNotifications ;;
+            center) hyprpanel toggleWindow notificationsmenu ;;
+            dnd) hyprpanel toggleDnd ;;
+            *) die "unknown key '$1' (panel --help lists them)" ;;
+        esac
+    else
+        case $1 in
+            volume-up) swayosd-client --output-volume raise ;;
+            volume-down) swayosd-client --output-volume lower ;;
+            mute) swayosd-client --output-volume mute-toggle ;;
+            mic-mute) swayosd-client --input-volume mute-toggle ;;
+            brightness-up) swayosd-client --brightness raise ;;
+            brightness-down) swayosd-client --brightness lower ;;
+            play-pause) swayosd-client --playerctl play-pause ;;
+            next) swayosd-client --playerctl next ;;
+            previous) swayosd-client --playerctl prev ;;
+            dismiss) swaync-client --close-latest --skip-wait ;;
+            dismiss-all) swaync-client --close-all --skip-wait ;;
+            center) swaync-client --toggle-panel --skip-wait ;;
+            dnd) swaync-client --toggle-dnd --skip-wait ;;
+            *) die "unknown key '$1' (panel --help lists them)" ;;
+        esac
+    fi
+}
+
+to_waybar() { choose waybar; stop_hyprpanel; start_waybar; }
+to_hyprpanel() {
+    installed
+    hyprpanel_running || config   # first: a config that fails stops nothing
+    choose hyprpanel
+    stop_waybar
+    hyprpanel_running || run hyprpanel
+}
+
+case ${1:-} in
+    '') mode ;;
+    waybar) to_waybar ;;
+    hyprpanel) to_hyprpanel ;;
+    toggle) if [ "$(mode)" = hyprpanel ]; then to_waybar; else to_hyprpanel; fi ;;
+    start)
+        if [ "$(mode)" = waybar ]; then start_waybar
+        elif ! command -v hyprpanel >/dev/null || ! (start_hyprpanel); then
+            # A login never ends without a bar.
+            choose waybar
+            start_waybar
+            notify-send --app-name=Panel 'HyprPanel did not start' 'waybar instead (panel hyprpanel says why)' || true
+        fi ;;
+    theme) if [ "$(mode)" = hyprpanel ] && hyprpanel_running; then stop_hyprpanel; start_hyprpanel; fi ;;
+    key) key "${2:-}" ;;
+    -h|--help) sed -n '2,15p' "$0" | cut -c3- ;;
+    *) die "unknown action '$1' (panel --help lists them)" ;;
+esac

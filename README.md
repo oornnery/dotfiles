@@ -38,6 +38,7 @@ Hyprland keys, `Super+Shift+/` for the snippets.
 | [Scripts](docs/06-scripts.md) | `install.sh`, the scripts, the Vicinae extension |
 | [AI](docs/07-ai.md) | Claude Code, opencode, shared skills |
 | [WSL](docs/08-wsl.md) | Arch on WSL from the bare image, `windows`, PowerShell |
+| [HyprPanel](docs/10-hyprpanel.md) | The alternative to waybar, swaync and swayosd: `panel` switches, and how they compare |
 
 What is still to do: [TODO.md](TODO.md).
 
@@ -55,7 +56,7 @@ What is still to do: [TODO.md](TODO.md).
 | `vim` | `~/.vimrc` | no plugins |
 | `zellij` | `~/.config/zellij/` | `dev` opens the dev layout |
 | `alacritty` | `~/.config/alacritty/` | |
-| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `pomodoro`, `power-profile`, `bar` |
+| `hyprland` | `~/.config/{hypr,waybar,swaync,swayosd,hyprpanel,uwsm}/`, `~/.local/bin/` | the desktop; `screenshot`, `wallpaper`, `keyboard-layout`, `workspace`, `pomodoro`, `power-profile`, `bar`, `panel` |
 | `vicinae` | `~/.config/vicinae/dotfiles.jsonc` | the launcher's settings |
 | `themes` | `~/.config/themes/` | palettes and templates of `theme` |
 | `bin` | `~/.local/bin/` | `dots`, `theme`, `update`, `docs`, `keys`, `claude-mcp` |
@@ -65,7 +66,7 @@ What is still to do: [TODO.md](TODO.md).
 | `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
 | others | `atuin`, `bat`, `fastfetch`, `glow`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
-Not linked: `packages/` (the pacman, AUR, desktop and Vicinae store lists),
+Not linked: `packages/` (the pacman, AUR, desktop, Vicinae store and HyprPanel lists),
 `docs/`, `extensions/` (the Vicinae extension, built by `install.sh`),
 `windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
 (`arch-wsl.sh`, run as root before `install.sh`, and `test.sh`, the checks).
