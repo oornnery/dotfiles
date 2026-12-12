@@ -201,10 +201,10 @@ middle the clock; on the right the tray (the apps running in the background,
 closed behind the arrow: hovering opens it), the tools (updates, screenshot,
 clipboard, focus timer, keep the screen on), CPU · memory, network ·
 Bluetooth, volume · brightness, the keyboard layout, power profile · battery,
-the notifications (the bell) and the power button. Each is a plain button that
-lights up under the mouse, in groups with a gap between them. What has nothing
-to show hides (no player, no updates, no backlight on a desktop). Hovering
-shows details.
+the notifications (the bell) and the power button, in blocks: each group sits
+on a block of its own, and a module turns the accent under the mouse. What has
+nothing to show hides (no player, no updates, no backlight on a desktop).
+Hovering shows details.
 
 A click opens the module's own menu, with everything it can do; a right click
 opens its app outside the bar, or does its quick thing (waybar cannot tell

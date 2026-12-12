@@ -4,13 +4,14 @@
  * the font (`theme font`) and the corners (`theme shape`: round, soft or
  * square). This file has the rest.
  *
- * Every module is a plain button: no background until the mouse is on it.
- * The groups of the config (#status, #system...) only keep their modules
- * together, with a gap between groups.
+ * Each block of the bar sits on @surface: the groups of the config (#status,
+ * #system...) and the modules on their own (clock, player). Inside a block
+ * every module has the same padding, so they line up, and turns the accent
+ * under the mouse.
  *
  * The sizes are the same as in swaync, swayosd and the lock screen
- * (docs/05-themes.md, "The sizes"): 4px between things, 8px inside them, a
- * line of 1px, text of 13px, sliders of 4px. */
+ * (docs/05-themes.md, "The sizes"): 4px between things, 12px at the ends of a
+ * block, a line of 1px, text of 13px, sliders of 4px. */
 
 @import "theme.css";
 
@@ -64,16 +65,44 @@ menu separator {
   background: @surface;
 }
 
-/* --- The buttons ---------------------------------------------------------- */
+/* --- The blocks ----------------------------------------------------------- */
 
-/* Each module: 20px tall (the bar is 28), on @surface under the mouse. */
+/* 22px tall (the bar is 30), 8px apart */
 #custom-launcher,
-#workspaces button,
-#mpris,
-#custom-player-prev,
-#custom-player-toggle,
-#custom-player-next,
+#workspaces,
 #custom-clock,
+#tray-expander,
+#status,
+#system,
+#connect,
+#sound,
+#input,
+#energy,
+#custom-notifications,
+#custom-power {
+  background: @surface;
+  margin: 4px;
+}
+
+/* Modules on their own: 12px at each end */
+#custom-launcher,
+#custom-clock,
+#custom-notifications,
+#custom-power {
+  padding: 0 12px;
+}
+
+/* Modules inside a block: 6px each side, and the block adds 6px at its ends */
+#tray-expander,
+#status,
+#system,
+#connect,
+#sound,
+#input,
+#energy {
+  padding: 0 6px;
+}
+
 #custom-expand,
 #tray,
 #custom-updates,
@@ -89,21 +118,12 @@ menu separator {
 #backlight,
 #language,
 #custom-power-profile,
-#battery,
-#custom-notifications,
-#custom-power {
+#battery {
   padding: 0 6px;
-  margin: 4px 0;
-  color: @foreground;
-  background: transparent;
 }
 
+/* Under the mouse: the accent */
 #custom-launcher:hover,
-#workspaces button:hover,
-#mpris:hover,
-#custom-player-prev:hover,
-#custom-player-toggle:hover,
-#custom-player-next:hover,
 #custom-clock:hover,
 #custom-expand:hover,
 #custom-updates:hover,
@@ -121,36 +141,11 @@ menu separator {
 #custom-power-profile:hover,
 #battery:hover,
 #custom-notifications:hover,
-#custom-power:hover {
-  background: @surface;
-}
-
-/* 8px between the groups and the modules on their own, 4px at the ends of
- * the bar. The player (its title and three buttons) counts as one. */
-#custom-launcher,
-#workspaces,
-#mpris,
-#custom-player-next,
-#custom-clock,
-#tray-expander,
-#status,
-#system,
-#connect,
-#sound,
-#input,
-#energy,
-#custom-notifications,
-#custom-power {
-  margin-left: 4px;
-  margin-right: 4px;
-}
-
-#mpris {
-  margin-right: 0;
-}
-
-#custom-player-next {
-  margin-left: 0;
+#custom-power:hover,
+#custom-player-prev:hover,
+#custom-player-toggle:hover,
+#custom-player-next:hover {
+  color: @accent;
 }
 
 /* --- Left ----------------------------------------------------------------- */
@@ -160,8 +155,23 @@ menu separator {
   font-size: 14px;
 }
 
+#workspaces {
+  padding: 0 2px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  margin: 2px 1px;
+  color: @foreground;
+  background: transparent;
+}
+
 #workspaces button.empty {
   color: @muted;
+}
+
+#workspaces button:hover {
+  background: alpha(@accent, 0.25);
 }
 
 #workspaces button.active {
@@ -174,12 +184,34 @@ menu separator {
   background: @red;
 }
 
+/* The player: one block of four pieces (title, previous, play/pause, next);
+ * each hides with the others when no player is open. */
+#mpris,
+#custom-player-prev,
+#custom-player-toggle,
+#custom-player-next {
+  background: @surface;
+  margin: 4px 0;
+}
+
 #mpris {
   color: @green;
+  margin-left: 4px;
+  padding: 0 6px 0 12px;
 }
 
 #mpris.paused {
   color: @muted;
+}
+
+#custom-player-prev,
+#custom-player-toggle {
+  padding: 0 6px;
+}
+
+#custom-player-next {
+  margin-right: 4px;
+  padding: 0 12px 0 6px;
 }
 
 /* --- Center --------------------------------------------------------------- */

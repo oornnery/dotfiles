@@ -106,16 +106,17 @@ style file says so at the top; keep to them when you change one:
 | What | Size |
 | ---- | ---- |
 | Between things (gaps, margins) | 4px; 8px between groups |
-| Inside things (padding) | 8px; 4px in menus and lists, 0 6px in a button of the bar |
+| Inside things (padding) | 8px; 4px in menus and lists; 12px at the ends of a block of the bar, 6px around each module in it |
 | The line around menus, tooltips, pop-ups | 1px of the accent; 2px for windows and the lock field |
 | Text | 13px; 12px for the small kind (time, artist, "Clear all") |
 | Sliders, progress bars | 4px tall |
-| The bar | 28px tall, buttons of 20px |
+| The bar | 30px tall, blocks of 22px |
 | Corners | `{{ radius }}` outside (menus, pop-ups, windows), `{{ radius_small }}` inside (buttons, items, cards, sliders) |
 
-Things are buttons, not boxes: a module of the bar has no background until the
-mouse is on it (then @surface), the toggles of the center sit on @surface, and
-the accent marks what is on or under the mouse in a menu.
+The groups of the bar are blocks on @surface, and a module in them turns the
+accent under the mouse; in the notification center the toggles, the buttons
+and the notifications sit on @surface the same way; in a menu the accent marks
+the item under the mouse.
 
 ## COSMIC
 

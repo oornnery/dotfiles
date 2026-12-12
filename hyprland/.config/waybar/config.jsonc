@@ -5,9 +5,9 @@
 // tray (hover the arrow), the tools (updates, screenshot, clipboard, focus
 // timer, keep awake), CPU and memory, network and Bluetooth, volume and
 // brightness (hover: a slider), keyboard layout, power profile and battery,
-// the notifications, the power button. Each module is a button; the groups
-// below keep theirs together. Hovering shows details. What has nothing to
-// show hides (no player, no updates, no backlight on a desktop).
+// the notifications, the power button. Each group below is a block of the
+// bar. Hovering shows details. What has nothing to show hides (no player, no
+// updates, no backlight on a desktop).
 //
 // Clicks: a click opens the module's menu, a right click its app or its quick
 // action (waybar cannot tell Alt+click apart). The menus are waybar's own:
@@ -24,7 +24,7 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 28,
+  "height": 30,
   "spacing": 0,
   "reload_style_on_change": true,
   "include": ["~/.config/waybar/icons.jsonc"],
