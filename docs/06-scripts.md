@@ -12,6 +12,7 @@ the script that does the work, so each script still works on its own.
 ```bash
 dots                  # the menu: pick what to do
 dots theme nord       # = theme nord
+dots look             # round or square corners, the font, the bar icons
 dots pull             # after a change in the repo: pull it and apply it all
 dots reload waybar    # load one part again (hypr, swaync, shell... or all)
 dots help             # the commands
@@ -20,6 +21,7 @@ dots help             # the commands
 | Command | Does |
 | ------- | ---- |
 | `docs`, `theme`, `update`, `wallpaper`, `keys`, `windows` | The scripts below, with the same arguments |
+| `look [shape\|font\|icons] [value]` | The look on top of the colors: pick what to change, then the value (`theme shape`, `theme font`, `theme icons`) |
 | `tui` | Pick a terminal app and open it (`Alt+U`): yazi, lazygit, btop... the installed ones |
 | `reload [what]` | Load a part again: `hypr`, `waybar`, `swaync`, `swayosd`, `hypridle`, `shell`, `vicinae`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire), or `all` (the desktop ones and the shell) |
 | `edit` | Pick a file of the repo and open it in the editor |

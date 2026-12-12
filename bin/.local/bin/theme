@@ -143,6 +143,7 @@ case ${1:-} in
             at=$(list | grep -nxF -- "$(cat "$out/name" 2>/dev/null)" | cut -d: -f1) || true
             name=$(modes | fzf --border none --height 100% --layout reverse \
                 --input-label ' Theme ' --list-label ' Themes ' --preview-label ' Colors ' \
+                --header 'Round or square, the font, the bar icons: dots look' \
                 --preview "'$0' --swatches {1}" --preview-window 'right,65%' \
                 --bind "load:pos(${at:-1})" "${live[@]}") || exit 0
         else

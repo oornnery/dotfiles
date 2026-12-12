@@ -89,7 +89,8 @@ _dots() {
         items=(${(f)"$(command dots --commands)"}); _describe command items
     else
         case $words[2] in
-            theme)   compadd -- toggle dark light ${(f)"$(theme -l)"} ;;
+            theme)   compadd -- toggle dark light shape font icons look ${(f)"$(theme -l)"} ;;
+            look)    compadd -- shape font icons ;;
             reload)  items=(${(f)"$(command dots --reloads)"}); _describe reload items ;;
             install) compadd -- packages links theme vicinae shell services ;;
         esac

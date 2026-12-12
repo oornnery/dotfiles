@@ -56,7 +56,8 @@ Neovim builds a theme from the palette (mini.base16).
 
 The look on top of the colors, the same with every theme. Each takes a value,
 or picks one with no value (fzf in a terminal, Vicinae from the bar's menu:
-a right click on the Arch logo → Look):
+a right click on the Arch logo → Look). `dots look` asks which of the three
+first:
 
 ```bash
 theme shape square    # the corners: round, soft or square (the default)
