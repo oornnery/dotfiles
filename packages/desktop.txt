@@ -6,6 +6,7 @@ hyprland uwsm xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprpolkitagent
 hyprlock hypridle hyprsunset hyprpicker waybar mako libnotify swayosd
 grim slurp satty playerctl brightnessctl wireplumber
 networkmanager bluez bluetui wiremix   # Wi-Fi (nmtui), Bluetooth and audio TUIs
+power-profiles-daemon calcurse         # power profiles and the calendar of the bar
 awww mpvpaper ffmpeg                   # wallpapers: images and GIFs, videos, video previews
 vicinae-bin                            # launcher: apps, clipboard, emoji, power, the docs
 

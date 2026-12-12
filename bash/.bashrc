@@ -37,7 +37,7 @@ bind -x '"\ee": y'
 bind -x '"\eg": lazygit'
 # Alt-/ searches the docs, Alt-? opens their Shell page (keys, aliases...).
 bind -x '"\e/": docs'
-bind -x '"\e?": docs "^Shell"'
+bind -x '"\e?": keys'
 bind -x '"\eu": dots tui'   # Alt-u: open a terminal app
 
 # dots: its commands, then the themes, the reloads or the install steps.

@@ -23,7 +23,7 @@ local function tui(command) return terminal .. " --class TUI.float -e " .. comma
 
 -- Apps --------------------------------------------------------------------------
 bind("SUPER + Return", "Terminal", terminal)
-bind("SUPER + Space", "Launcher (Vicinae)", "vicinae toggle")
+bind("SUPER + R", "Launcher (Vicinae)", "vicinae toggle")
 bind("SUPER + B", "Browser (Helium)", "helium-browser")
 bind("SUPER + SHIFT + B", "Browser (Firefox)", "firefox")
 bind("SUPER + E", "Files (yazi)", terminal .. " -e yazi")
@@ -47,8 +47,12 @@ bind("SUPER + CTRL + T", "Theme", "theme")
 bind("SUPER + CTRL + W", "Wallpaper, with previews", vicinae("@oornnery/dotfiles/wallpapers"))
 bind("SUPER + CTRL + SHIFT + W", "Random wallpaper", "wallpaper random")
 
+-- Keyboard: the other layout of input.lua (US <-> ABNT2), as in COSMIC, with a
+-- notification that names it.
+bind("SUPER + Space", "Switch the keyboard layout", hl.dsp.exec_cmd("keyboard-layout"))
+
 -- Windows -----------------------------------------------------------------------
-bind("SUPER + W", "Close window", hl.dsp.window.close())
+bind("SUPER + SHIFT + Q", "Close window", hl.dsp.window.close())
 bind("SUPER + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 bind("SUPER + SHIFT + F", "Full width, bar stays", hl.dsp.window.fullscreen({ mode = "maximized" }))
 bind("SUPER + T", "Float or tile", hl.dsp.window.float({ action = "toggle" }))
@@ -95,7 +99,7 @@ bind("SUPER + comma", "Dismiss notification", "makoctl dismiss")
 bind("SUPER + SHIFT + comma", "Dismiss all notifications", "makoctl dismiss --all")
 bind("SUPER + CTRL + comma", "Bring back the last notification", "makoctl restore")
 
--- Volume, brightness and media (also on the lock screen) ------------------------
+-- Volume, brightness and media, shown by swayosd (also on the lock screen) ------
 local locked = { locked = true, repeating = true }
 bind("XF86AudioRaiseVolume", "Volume up", "swayosd-client --output-volume raise", locked)
 bind("XF86AudioLowerVolume", "Volume down", "swayosd-client --output-volume lower", locked)
@@ -103,6 +107,6 @@ bind("XF86AudioMute", "Mute", "swayosd-client --output-volume mute-toggle", { lo
 bind("XF86AudioMicMute", "Mute the microphone", "swayosd-client --input-volume mute-toggle", { locked = true })
 bind("XF86MonBrightnessUp", "Brightness up", "swayosd-client --brightness raise", locked)
 bind("XF86MonBrightnessDown", "Brightness down", "swayosd-client --brightness lower", locked)
-bind("XF86AudioPlay", "Play or pause", "playerctl play-pause", { locked = true })
-bind("XF86AudioNext", "Next track", "playerctl next", { locked = true })
-bind("XF86AudioPrev", "Previous track", "playerctl previous", { locked = true })
+bind("XF86AudioPlay", "Play or pause", "swayosd-client --playerctl play-pause", { locked = true })
+bind("XF86AudioNext", "Next track", "swayosd-client --playerctl next", { locked = true })
+bind("XF86AudioPrev", "Previous track", "swayosd-client --playerctl prev", { locked = true })

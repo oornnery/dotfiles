@@ -72,7 +72,7 @@ bindkey '^X^R' pet-select
 # set aside and comes back; the leading space keeps the command out of history.
 # Alt-/ searches the docs, Alt-? opens their Shell page (keys, aliases...).
 typeset -gA _tool_keys=(tool-yazi ' y' tool-lazygit ' lazygit'
-    tool-docs ' docs' tool-help " docs '^Shell'" tool-tui ' dots tui')
+    tool-docs ' docs' tool-help ' keys' tool-tui ' dots tui')
 _tool_key() { zle push-input; BUFFER=${_tool_keys[$WIDGET]}; zle accept-line; }
 for _key in ${(k)_tool_keys}; do zle -N $_key _tool_key; done
 unset _key

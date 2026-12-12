@@ -51,7 +51,7 @@ if [ -z "${WELCOME_SHOWN:-}" ]; then
     export WELCOME_SHOWN=1
     _has fastfetch && fastfetch
     _has update && update motd
-    printf '\033[2m%s\033[0m\n' 'dots menu · Alt+/ docs · Alt+? shell keys · Alt+U apps · Alt+E yazi · Alt+G lazygit'
+    printf '\033[2m%s\033[0m\n' 'dots menu · Alt+/ docs · Alt+? keys · Alt+U apps · Alt+E yazi · Alt+G lazygit'
 fi
 
 unset _sh

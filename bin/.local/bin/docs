@@ -4,7 +4,7 @@
 # section shows on the right, rendered by glow in the terminal's colors
 # (~/.config/glow/style.json, so it follows the theme).
 #
-#   Enter    read the section (glow)
+#   Enter    read the section (glow); a double click too
 #   Ctrl-O   read the whole page
 #   Ctrl-E   edit the page at that section
 set -euo pipefail
@@ -58,6 +58,7 @@ fzf --ansi --delimiter '\t' --with-nth 3,4 --query "$*" --exact --tiebreak begin
     --preview "'$0' --preview {1} {2}" \
     --preview-window 'right,55%,wrap' \
     --bind "enter:execute('$0' --read {1} {2})" \
+    --bind "double-click:execute('$0' --read {1} {2})" \
     --bind "ctrl-o:execute(glow -p -s '$style' {1})" \
     --bind "ctrl-e:execute('$0' --edit {1} {2})" \
     --header 'Enter read · ^O page · ^E edit' >/dev/null || true

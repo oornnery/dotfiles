@@ -151,6 +151,8 @@ services() {
     # Wi-Fi and Bluetooth (nmtui, bluetui); Arch leaves Bluetooth off.
     start_service NetworkManager.service
     start_service bluetooth.service
+    # Power profiles (the bar and COSMIC's settings switch them).
+    start_service power-profiles-daemon.service
     # The login screen: COSMIC's, unless the machine has one already.
     [ -e /etc/systemd/system/display-manager.service ] || sudo systemctl enable cosmic-greeter.service
 }

@@ -82,20 +82,26 @@ update list      # only the list (-r scans first)
 
 Looks at pacman, the AUR (paru), mise, npm and uv tools. A new terminal shows
 one line under fastfetch, `12 updates (pacman 9, aur 2, npm 1) · update`, read
-from a cache that rescans in the background every 6 hours.
+from a cache that rescans in the background every 6 hours. The bar of Hyprland
+shows the same count (`update bar`); a click there runs `update`.
 
 ## docs and keys
 
 ```bash
 docs                 # the docs, one line per section; type to search
 docs wallpaper       # start with a search
-keys                 # the Hyprland keys (desktop only)
+keys                 # every key: Hyprland, the shell, the terminal apps, the editors
 ```
 
 The terminal side of `Super+F1` and `Super+/`, in fzf. In `docs`, the section
 shows on the right, rendered by glow in the terminal's colors (the style is
-`glow/.config/glow/style.json`); `Enter` reads it in glow, `Ctrl+O` the whole
-page, `Ctrl+E` edits the page there. In `keys`, `Enter` copies the keys.
+`glow/.config/glow/style.json`); `Enter` or a double click reads it in glow,
+`Ctrl+O` the whole page, `Ctrl+E` edits the page there.
+
+`keys` (`Alt+?`) lists every key in one place: Hyprland's while it runs, live
+from `hyprctl binds`, then the rows of every "Keys" table in these docs (shell,
+Zellij, yazi, herdr, Helix, Neovim, opencode). A new table in the docs shows up
+there by itself. `Enter` copies the keys.
 
 ## theme
 
@@ -127,6 +133,11 @@ no sound, in a loop, paused while windows cover it. The files live in
 `Super+Ctrl+Shift+W` takes a random one. Hyprland sets the last one again when it
 starts. A subfolder with the name of a theme (`~/Pictures/Wallpapers/nord/`)
 goes with it: `theme nord` takes a wallpaper from there.
+
+## keyboard-layout
+
+Switches every keyboard to its next layout (US ↔ ABNT2) and names it in a
+notification. `Super+Space` and a click on the layout in the bar run it.
 
 ## claude-mcp
 

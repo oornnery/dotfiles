@@ -6,6 +6,7 @@
 #   update refresh   scan now
 #   update motd      the one line the shell prints after fastfetch; it rescans
 #                    in the background when the cache is 6 hours old
+#   update bar       the count and the list for waybar, as JSON, from the cache
 #
 # Sources: pacman (checkupdates), AUR (paru), mise, npm -g and uv tools. The scan
 # is cached in ~/.cache/update/pending.tsv: source<TAB>name<TAB>installed<TAB>latest.
@@ -94,6 +95,16 @@ motd() {
     printf '\033[33m%d update%s\033[0m \033[2m(%s) · update\033[0m\n' "$n" "$([ "$n" = 1 ] || echo s)" "${joined%, }"
 }
 
+bar() {  # {"text": count, "tooltip": the list}; nothing hides the module.
+    # No rescan here: the shell's PATH (mise, npm, uv) is not the bar's.
+    if [ ! -s "$CACHE" ] || ! have jq; then echo; return 0; fi
+    jq -Rsc 'split("\n") | map(select(length > 0) | split("\t")) | {
+        text: (length | tostring),
+        tooltip: ((map("\(.[1])  \(.[2]) → \(.[3])") | .[:25] | join("\n"))
+                  + (if length > 25 then "\n…" else "" end) + "\n\nClick to update")
+    }' "$CACHE"
+}
+
 run() {
     list -r
     [ -s "$CACHE" ] || return 0
@@ -123,6 +134,7 @@ case ${1:-run} in
     list)    list "${2:-}" ;;
     refresh) refresh ;;
     motd)    motd ;;
-    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
-    *) echo "update: unknown action '$1' (run, list, refresh, motd)" >&2; exit 1 ;;
+    bar)     bar ;;
+    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) echo "update: unknown action '$1' (run, list, refresh, motd, bar)" >&2; exit 1 ;;
 esac

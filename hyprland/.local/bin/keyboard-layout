@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# keyboard-layout: switch every keyboard to its next layout (input.lua: US and
+# ABNT2) and say which one is on in a notification. Super+Space and a click on
+# the layout in the bar run it.
+set -euo pipefail
+
+hyprctl switchxkblayout all next >/dev/null
+
+# The layout of the main keyboard, as "Portuguese (Brazil, ABNT2)".
+name=$(hyprctl devices -j | jq -r '
+    [.keyboards[] | select(.main)] + .keyboards | .[0].active_keymap // "?"')
+
+# One notification that each switch replaces, not a pile of them.
+id_file=${XDG_RUNTIME_DIR:-/tmp}/keyboard-layout.id
+id=$(cat "$id_file" 2>/dev/null || true)
+notify-send --print-id ${id:+--replace-id="$id"} --expire-time=1500 \
+    --app-name=Keyboard --icon=input-keyboard "Keyboard layout" "$name" > "$id_file"

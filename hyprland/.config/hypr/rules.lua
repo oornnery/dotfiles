@@ -14,6 +14,9 @@ hl.window_rule({
 -- The keys start them as `alacritty --class TUI.float -e <app>`.
 hl.window_rule({ match = { class = "^TUI\\.float$" }, float = true, center = true, size = { 1000, 640 } })
 
+-- COSMIC Settings (a click on the battery opens its power page) floats too.
+hl.window_rule({ match = { class = "^com\\.system76\\.CosmicSettings$" }, float = true, center = true, size = { 1000, 700 } })
+
 -- File pickers and other dialogs float.
 hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk|hyprland-share-picker|hyprpolkitagent)$" }, float = true, center = true })
 hl.window_rule({ match = { title = "^(Open|Save|Choose).*" }, float = true, center = true })

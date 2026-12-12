@@ -19,7 +19,7 @@ error at the top of the screen. `Super+Return` (terminal) always works.
 | Keys | Opens |
 | ---- | ----- |
 | `Super+Return` | Terminal (Alacritty) |
-| `Super+Space` | Launcher (Vicinae) |
+| `Super+R` | Launcher (Vicinae) |
 | `Super+B` | Browser (Helium) |
 | `Super+Shift+B` | Browser (Firefox), for when Helium fails |
 | `Super+E` | Files in the terminal (yazi) |
@@ -34,7 +34,7 @@ the screen (class `TUI.float`, see `rules.lua`).
 
 ## Launcher (Vicinae)
 
-`Super+Space` opens it. Type to search apps, commands, settings, or do math
+`Super+R` opens it. Type to search apps, commands, settings, or do math
 (`2+2*3`). `Enter` runs the first action, `Ctrl+B` shows every action of an
 item, `Esc` goes back, `Ctrl+,` opens its settings.
 
@@ -42,7 +42,7 @@ item, `Esc` goes back, `Ctrl+,` opens its settings.
 | ---- | ---------------- | --------------------- |
 | `Super+V` | Clipboard history | |
 | `Super+.` | Emoji | |
-| `Super+/` | Hyprland keys, live from `hyprctl binds` | `keys` |
+| `Super+/` | Hyprland keys, live from `hyprctl binds` | `keys` (`Alt+?`), with every other key too |
 | `Super+F1` | These docs, searchable by any word | `docs` |
 | `Super+Shift+/` | Snippets (pet): copy or paste a command | `Ctrl+X Ctrl+R` |
 | `Super+Ctrl+W` | Wallpapers, with previews | `wallpaper` |
@@ -62,7 +62,7 @@ are the extension in `extensions/dotfiles/`.
 
 From the [Vicinae store](https://www.vicinae.com/extensions), listed in
 `packages/vicinae.txt` and installed by `./install.sh vicinae`. Type their name
-in `Super+Space`:
+in `Super+R`:
 
 | Type | For |
 | ---- | --- |
@@ -90,7 +90,7 @@ then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 
 | Keys | Does |
 | ---- | ---- |
-| `Super+W` | Close the window |
+| `Super+Shift+Q` | Close the window |
 | `Super+F` | Full screen |
 | `Super+Shift+F` | Full width, the bar stays |
 | `Super+T` | Float or tile |
@@ -153,9 +153,11 @@ From the terminal: `wallpaper <file>`, `wallpaper random` (see Scripts).
 ## Sound, brightness and media
 
 The keys on the keyboard work, also on the lock screen: volume, mute, microphone
-mute, brightness, play/pause, next and previous. swayosd shows the level on the
-screen. On the bar, scrolling over the volume changes it and a right click
-mutes.
+mute, brightness, play/pause, next and previous. swayosd shows each on the
+screen: the level, or the player's state. On the bar, scrolling over the volume
+or the brightness changes it, and a right click on the volume mutes. The player
+on the bar (left, next to the workspaces) shows what is playing: a click pauses
+or plays, a right click skips.
 
 ## Notifications
 
@@ -170,16 +172,24 @@ The config is `~/.config/mako/config`.
 
 ## The bar
 
-waybar, at the top: workspaces on the left, the date in the middle, and on the
-right the tray, CPU, network, Bluetooth, volume, battery and the power button.
-A click opens the matching tool:
+waybar, at the top. On the left the workspaces and the player, in the middle
+the date, and on the right: pending updates, the tray, keep the screen on, CPU,
+memory, network, Bluetooth, volume, brightness, keyboard layout, power profile,
+battery and the power button. What has nothing to show hides (no player, no
+updates, no backlight on a desktop). A click opens the matching tool:
 
-| Click on | Opens |
-| -------- | ----- |
-| CPU | btop |
+| Click on | Does |
+| -------- | ---- |
+| The date | calcurse, the calendar (hover shows the month, right click the year, scroll other months) |
+| Updates | `update` (hover lists them) |
+| Keep the screen on | hypridle waits: no lock, no screen off |
+| CPU, memory | btop |
 | Network | nmtui (Wi-Fi) |
 | Bluetooth | bluetui |
 | Volume | wiremix (right click mutes) |
+| Layout | switches it, like `Super+Space` |
+| Power profile | power saver, balanced, performance (power-profiles-daemon) |
+| Battery | COSMIC Settings, Power & Battery |
 | Power | the power menu |
 
 After a change in `~/.config/waybar/`: `pkill -USR2 waybar`.
@@ -195,7 +205,9 @@ two keyboards differ. The times are in `hypridle.conf`.
 
 Every keyboard types US (the USB one); the laptop's own keyboard types ABNT2.
 `input.lua` sets that per device, by name. If the laptop keyboard types US,
-`hyprctl devices` shows its real name: put it in `input.lua`.
+`hyprctl devices` shows its real name: put it in `input.lua`. `Super+Space`
+switches every keyboard to its other layout (US ↔ ABNT2) and a notification
+names it (`keyboard-layout`); the bar shows which one is on.
 
 COSMIC cannot do this: there the layout is the same for every keyboard. Add
 Portuguese (Brazil, ABNT2) in Settings → Input Devices → Keyboard → Input
@@ -216,6 +228,7 @@ come along: `theme` paints COSMIC too, glass and icons included (see
 Vicinae: its server starts with the session (only in COSMIC:
 `vicinae/.config/autostart/vicinae-server.desktop`). The key is set once, in
 Settings → Keyboard → Keyboard shortcuts → Custom shortcuts: command
-`vicinae toggle`, keys `Super+Space`. Clipboard history needs
+`vicinae toggle`, keys `Super+R` (`Super+Space` switches the keyboard
+layout in COSMIC too). Clipboard history needs
 `COSMIC_DATA_CONTROL_ENABLED=1`, which `./install.sh vicinae` puts in
 `/etc/environment`; it counts from the next login.

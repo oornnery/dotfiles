@@ -42,19 +42,45 @@ tooltip {
 }
 
 #clock,
+#mpris,
+#custom-updates,
 #tray,
+#idle_inhibitor,
 #cpu,
+#memory,
 #network,
 #bluetooth,
 #pulseaudio,
+#backlight,
+#language,
+#power-profiles-daemon,
 #battery,
 #custom-power {
   padding: 0 10px;
 }
 
 #network.disconnected,
-#pulseaudio.muted {
+#pulseaudio.muted,
+#mpris.paused,
+#idle_inhibitor.deactivated {
   color: @muted;
+}
+
+#mpris {
+  color: @green;
+}
+
+#custom-updates {
+  color: @yellow;
+}
+
+#idle_inhibitor.activated,
+#power-profiles-daemon.performance {
+  color: @accent;
+}
+
+#power-profiles-daemon.power-saver {
+  color: @green;
 }
 
 #battery.warning:not(.charging) {

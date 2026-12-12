@@ -19,6 +19,7 @@ desktop() { has hyprctl && ! is_wsl; }
 commands() {
     printf '%s\t%s\n' \
         docs      'search the docs (Alt+/)' \
+        keys      'every key: desktop, shell, terminal apps, editors (Alt+?)' \
         theme     'switch the colors of everything' \
         update    'pending updates, then upgrade what you pick' \
         tui       'open a terminal app (Alt+U)' \
@@ -31,8 +32,7 @@ commands() {
         test      'the checks of the repo (setup/test.sh)'
     if desktop; then
         printf '%s\t%s\n' \
-            wallpaper 'pick the wallpaper' \
-            keys      'every key of the desktop (Super+/)'
+            wallpaper 'pick the wallpaper'
     fi
     if is_wsl; then printf '%s\t%s\n' windows 'the Windows side: compare, push, pull'; fi
 }

@@ -10,6 +10,6 @@ hl.on("hyprland.start", function()
   start("hypridle")                              -- lock and screen off when idle
   start("swayosd-server")                        -- volume and brightness on screen
   hl.exec_cmd("systemctl --user start hyprpolkitagent.service")   -- password prompts
-  start("vicinae server")                        -- the launcher, ready before Super+Space
+  start("vicinae server")                        -- the launcher, ready before Super+R
   start("wallpaper restore")                     -- the last wallpaper (image, GIF or video)
 end)

@@ -18,7 +18,7 @@ read `~/.config/shell/` (package `shell`): `env.sh`, `aliases.sh`,
 | `Alt+E` | yazi; the shell follows to the folder you leave it in |
 | `Alt+G` | lazygit |
 | `Alt+/` | Search these docs (`docs`) |
-| `Alt+?` | This page: the keys, aliases and functions of the shell |
+| `Alt+?` | Every key: the desktop, the shell, the terminal apps, the editors (`keys`) |
 | `Alt+U` | Open a terminal app (`dots tui`) |
 | `Ctrl+Left/Right` | Word back / forward |
 | `Ctrl+Delete` | Delete the next word |

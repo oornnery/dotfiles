@@ -1,22 +1,30 @@
 // ~/.config/waybar/config.jsonc: the top bar.
 // Reference: https://github.com/Alexays/Waybar/wiki
 //
-// A click on network, bluetooth or volume opens its TUI in a floating
-// terminal (nmtui, bluetui, wiremix). After a change: `pkill -USR2 waybar`.
+// A click on CPU, memory, network, bluetooth or volume opens its TUI in a
+// floating terminal (btop, nmtui, bluetui, wiremix); on the battery, the power
+// settings. A module with nothing to show hides (no player, no updates).
+// After a change: `pkill -USR2 waybar`.
 {
   "layer": "top",
   "position": "top",
   "height": 28,
   "spacing": 2,
 
-  "modules-left": ["hyprland/workspaces"],
+  "modules-left": ["hyprland/workspaces", "mpris"],
   "modules-center": ["clock"],
   "modules-right": [
+    "custom/updates",
     "tray",
+    "idle_inhibitor",
     "cpu",
+    "memory",
     "network",
     "bluetooth",
     "pulseaudio",
+    "backlight",
+    "hyprland/language",
+    "power-profiles-daemon",
     "battery",
     "custom/power"
   ],
@@ -26,31 +34,85 @@
     "persistent-workspaces": { "*": 5 }
   },
 
+  // The player (Firefox, mpv, Spotify...): click pauses, right click skips.
+  "mpris": {
+    "format": "{player_icon} {dynamic}",
+    "format-paused": "{status_icon} <i>{dynamic}</i>",
+    "player-icons": { "default": "󰐊", "firefox": "", "spotify": "", "mpv": "" },
+    "status-icons": { "paused": "󰏤" },
+    "dynamic-order": ["title", "artist"],
+    "dynamic-len": 40
+  },
+
+  // Hover: the month. Right click: the year. Scroll: other months.
+  // Click: calcurse, a calendar with appointments and to-dos.
   "clock": {
     "format": "{:%a %d %b  %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": { "mode": "month", "format": { "today": "<b><u>{}</u></b>" } }
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "weeks-pos": "left",
+      "on-scroll": 1,
+      "format": {
+        "months": "<b>{}</b>",
+        "weekdays": "<b>{}</b>",
+        "weeks": "<span alpha='50%'>{}</span>",
+        "today": "<b><u>{}</u></b>"
+      }
+    },
+    "actions": {
+      "on-click-right": "mode",
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down"
+    },
+    "on-click": "alacritty --class TUI.float -e calcurse"
+  },
+
+  // Pending updates (from `update`'s cache); click runs `update`.
+  "custom/updates": {
+    "exec": "update bar",
+    "return-type": "json",
+    "format": "󰚰 {}",
+    "interval": 900,
+    "signal": 8,
+    "on-click": "alacritty --class TUI.float -e sh -c 'update; pkill -RTMIN+8 waybar; printf \"\\nEnter closes \"; read -r _'"
   },
 
   "tray": { "spacing": 8 },
 
+  // On: the screen does not lock or turn off (hypridle waits).
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+    "tooltip-format-activated": "The screen stays on",
+    "tooltip-format-deactivated": "Click to keep the screen on"
+  },
+
   "cpu": {
-    "format": " {usage}%",
+    "format": " {usage}%",
     "interval": 5,
     "on-click": "alacritty --class TUI.float -e btop"
   },
 
+  "memory": {
+    "format": "󰍛 {percentage}%",
+    "interval": 10,
+    "tooltip-format": "{used:0.1f} of {total:0.1f} GiB",
+    "on-click": "alacritty --class TUI.float -e btop"
+  },
+
   "network": {
-    "format-wifi": "",
+    "format-wifi": "",
     "format-ethernet": "󰈀",
     "format-disconnected": "󰤮",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
-    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
     "on-click": "alacritty --class TUI.float -e nmtui"
   },
 
   "bluetooth": {
-    "format": "",
+    "format": "",
     "format-disabled": "󰂲",
     "format-connected": "󰂱",
     "tooltip-format-connected": "{device_enumerate}",
@@ -61,19 +123,47 @@
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "󰝟",
-    "format-icons": { "default": ["", "", ""] },
+    "format-icons": { "headphone": "󰋋", "default": ["", "", ""] },
     "scroll-step": 5,
     "on-click": "alacritty --class TUI.float -e wiremix",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  // Only on screens with a backlight (laptops). Scroll changes it.
+  "backlight": {
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "on-scroll-up": "swayosd-client --brightness raise",
+    "on-scroll-down": "swayosd-client --brightness lower"
+  },
+
+  // The keyboard layout; click (or Super+Space) switches it.
+  "hyprland/language": {
+    "format": "󰌌 {short}",
+    "tooltip-format": "{long}",
+    "on-click": "keyboard-layout"
+  },
+
+  // Click cycles power saver, balanced and performance.
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Power profile: {profile}",
+    "format-icons": {
+      "default": "󰾅",
+      "performance": "󰓅",
+      "balanced": "󰾅",
+      "power-saver": "󰾆"
+    }
   },
 
   "battery": {
     "states": { "warning": 25, "critical": 10 },
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
-    "format-plugged": " {capacity}%",
-    "format-icons": ["", "", "", "", ""],
-    "tooltip-format": "{timeTo}"
+    "format-plugged": " {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "tooltip-format": "{timeTo}\n{power:.1f} W · health {health}%",
+    "on-click": "cosmic-settings power"
   },
 
   "custom/power": {
