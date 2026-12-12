@@ -100,6 +100,7 @@ then `./install.sh vicinae`. Or install it from "Store" in Vicinae.
 | Keys | Does |
 | ---- | ---- |
 | `Super+Shift+Q` | Close the window |
+| `Super+Ctrl+Shift+Q` | Force quit: a frozen window's app ends at once (what was unsaved is lost) |
 | `Super+F` | Full screen |
 | `Super+Shift+F` | Full width, the bar stays |
 | `Super+T` | Float or tile |

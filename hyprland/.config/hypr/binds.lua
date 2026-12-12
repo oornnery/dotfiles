@@ -54,6 +54,8 @@ bind("SUPER + Space", "Switch the keyboard layout", hl.dsp.exec_cmd("keyboard-la
 
 -- Windows -----------------------------------------------------------------------
 bind("SUPER + SHIFT + Q", "Close window", hl.dsp.window.close())
+-- A window that does not answer (frozen): end its app at once (SIGKILL).
+bind("SUPER + CTRL + SHIFT + Q", "Force quit the window's app", hl.dsp.window.kill())
 bind("SUPER + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 bind("SUPER + SHIFT + F", "Full width, bar stays", hl.dsp.window.fullscreen({ mode = "maximized" }))
 bind("SUPER + T", "Float or tile", hl.dsp.window.float({ action = "toggle" }))
