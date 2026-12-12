@@ -43,6 +43,8 @@ palette() {  # the terminal takes the colors of a theme now, as Alacritty's temp
         i=$((i + 1))
     done
     codes+=$'\e]10;'"${c[foreground]:-}"$'\a\e]11;'"${c[background]:-}"$'\a\e]12;'"${c[bright_foreground]:-}"$'\a'
+    # Two more for the picker's own line under the cursor (see below).
+    codes+=$'\e]4;16;'"${c[selection]:-}"$'\a\e]4;17;'"${c[accent]:-}"$'\a'
     printf '%s' "$codes" > /dev/tty
 }
 
@@ -54,10 +56,11 @@ case ${1:-} in
     '') if [ -t 0 ]; then
             # In Alacritty the terminal takes the colors of the theme under the
             # cursor, and goes back to its config's when the picker closes. Not in
-            # Zellij: it keeps those escape codes to itself.
+            # Zellij: it keeps those escape codes to itself. The line under the
+            # cursor takes colors 16 and 17, which --palette sets too.
             live=()
             if [ -n "${ALACRITTY_WINDOW_ID:-}" ] && [ -z "${ZELLIJ:-}" ]; then
-                live=(--bind "focus:execute-silent('$0' --palette {})")
+                live=(--color 'bg+:16,pointer:17' --bind "focus:execute-silent('$0' --palette {})")
                 trap 'printf "\e]104\a\e]110\a\e]111\a\e]112\a" > /dev/tty' EXIT
             fi
             # Start on the theme in use.

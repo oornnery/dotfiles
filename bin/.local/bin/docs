@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # docs [words]: the pages of ~/dotfiles/docs in fzf, one line per section; the
 # terminal side of Super+F1. Type to search the titles and the text; the
-# section shows on the right.
+# section shows on the right, rendered by glow in the terminal's colors
+# (~/.config/glow/style.json, so it follows the theme).
 #
 #   Enter    read the section (glow)
 #   Ctrl-O   read the whole page
@@ -9,6 +10,8 @@
 set -euo pipefail
 
 dir=${DOTFILES:-$HOME/dotfiles}/docs
+style=$HOME/.config/glow/style.json
+[ -r "$style" ] || style=dark
 
 section() {  # section <file> <line>: from that "## " to the next one
     awk -v from="$2" 'NR == from { on = 1; print; next } on && /^## / { exit } on' "$1"
@@ -16,13 +19,19 @@ section() {  # section <file> <line>: from that "## " to the next one
 
 case ${1:-} in
     --section) section "$2" "$3"; exit ;;
+    --preview) # glow writes no colors into a pipe unless told to; bat when there is no glow
+        if command -v glow >/dev/null; then
+            section "$2" "$3" | CLICOLOR_FORCE=1 glow -s "$style" -w "${FZF_PREVIEW_COLUMNS:-80}" -
+        else
+            section "$2" "$3" | bat -l md --color=always --style=plain
+        fi; exit ;;
     --read)    # glow pages what it reads from a file; the section goes in a temporary one
-        tmp=$(mktemp --suffix .md); section "$2" "$3" > "$tmp"; glow -p "$tmp"; rm -f "$tmp"; exit ;;
+        tmp=$(mktemp --suffix .md); section "$2" "$3" > "$tmp"; glow -p -s "$style" "$tmp"; rm -f "$tmp"; exit ;;
     --edit)    case ${EDITOR:-helix} in
                    *vim*) exec "${EDITOR:-nvim}" "+$3" "$2" ;;
                    *)     exec "${EDITOR:-helix}" "$2:$3" ;;
                esac ;;
-    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
 esac
 [ -d "$dir" ] || { echo "docs: no $dir" >&2; exit 1; }
 
@@ -46,9 +55,9 @@ awk -v OFS='\t' '
 fzf --ansi --delimiter '\t' --with-nth 3,4 --query "$*" --exact --tiebreak begin --no-hscroll \
     --style full --border none --height 100% --layout reverse \
     --input-label ' Docs ' --list-label ' Sections ' --preview-label ' Preview ' \
-    --preview "'$0' --section {1} {2} | bat -l md --color=always --style=plain" \
+    --preview "'$0' --preview {1} {2}" \
     --preview-window 'right,55%,wrap' \
     --bind "enter:execute('$0' --read {1} {2})" \
-    --bind "ctrl-o:execute(glow -p {1})" \
+    --bind "ctrl-o:execute(glow -p -s '$style' {1})" \
     --bind "ctrl-e:execute('$0' --edit {1} {2})" \
     --header 'Enter read · ^O page · ^E edit' >/dev/null || true

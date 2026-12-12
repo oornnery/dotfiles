@@ -93,8 +93,9 @@ keys                 # the Hyprland keys (desktop only)
 ```
 
 The terminal side of `Super+F1` and `Super+/`, in fzf. In `docs`, the section
-shows on the right; `Enter` reads it in glow, `Ctrl+O` the whole page, `Ctrl+E`
-edits the page there. In `keys`, `Enter` copies the keys.
+shows on the right, rendered by glow in the terminal's colors (the style is
+`glow/.config/glow/style.json`); `Enter` reads it in glow, `Ctrl+O` the whole
+page, `Ctrl+E` edits the page there. In `keys`, `Enter` copies the keys.
 
 ## theme
 

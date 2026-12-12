@@ -10,8 +10,13 @@ if _has fzf; then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
     export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-    # Terminal colors only, so fzf follows the theme.
-    export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border --info=inline --color=16,hl:yellow,hl+:yellow,prompt:green,pointer:magenta,marker:magenta,border:bright-black'
+    export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border --info=inline'
+    # The colors: a file `theme` writes, which fzf reads at every start, so a
+    # new theme shows at once (the terminal's 16, the line under the cursor in
+    # the theme's own colors).
+    if [ -r "${XDG_STATE_HOME:-$HOME/.local/state}/theme/fzf.opts" ]; then
+        export FZF_DEFAULT_OPTS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/theme/fzf.opts"
+    fi
     export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
     export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {}'"
     eval "$(fzf --"$_sh")"

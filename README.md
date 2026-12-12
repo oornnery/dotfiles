@@ -63,7 +63,7 @@ What is still to do: [TODO.md](TODO.md).
 | `claude` | `~/.claude/` | CLAUDE.md, settings, hooks, agents, skills |
 | `opencode` | `~/.config/opencode/` | |
 | `agents` | `~/.agents/skills/` | skills shared by Claude and opencode |
-| others | `atuin`, `bat`, `fastfetch`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
+| others | `atuin`, `bat`, `fastfetch`, `glow`, `herdr`, `lazygit`, `mise`, `pet`, `yazi` | |
 
 Not linked: `packages/` (the pacman, AUR, desktop and Vicinae store lists),
 `docs/`, `extensions/` (the Vicinae extension, built by `install.sh`),

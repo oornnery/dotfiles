@@ -27,7 +27,9 @@ Vicinae and COSMIC (see below). Zellij on its next session. The wallpaper too, w
 `~/Pictures/Wallpapers/<theme>/` exists: one of its files, at random.
 
 Everything else uses the 16 colors of the terminal, so it follows Alacritty:
-starship, fzf, bat, delta, lazygit, yazi, fastfetch, herdr.
+starship, fzf, bat, delta, lazygit, yazi, glow, fastfetch, herdr. fzf also
+reads a file `theme` writes (`~/.local/state/theme/fzf.opts`) at every start:
+the line under the cursor takes the theme's selection and accent colors.
 
 Helix and Neovim use a theme they ship with when the palette names one
 (`helix = "catppuccin_mocha"`); otherwise Helix uses the terminal colors and
