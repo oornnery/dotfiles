@@ -87,56 +87,6 @@
           }
         ]
       }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v cavemem >/dev/null && cavemem hook run session-start --ide claude-code || true"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v cavemem >/dev/null && cavemem hook run user-prompt-submit --ide claude-code || true"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v cavemem >/dev/null && cavemem hook run post-tool-use --ide claude-code || true"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v cavemem >/dev/null && cavemem hook run stop --ide claude-code || true"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v cavemem >/dev/null && cavemem hook run session-end --ide claude-code || true"
-          }
-        ]
-      }
     ]
   },
   "enabledPlugins": {
