@@ -39,7 +39,8 @@ check() {
         fails=$((fails + 1))
     fi
 }
-skip() { echo "${yellow}skip${off}  $*"; }
+# In CI nothing is skipped: a tool missing there is a hole in the workflow's package list.
+skip() { echo "${yellow}skip${off}  $*"; [ -z "${CI:-}" ] || fails=$((fails + 1)); }
 has() { command -v "$1" >/dev/null; }
 is_wsl() { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; }
 
@@ -68,25 +69,68 @@ executable() {
     return $bad
 }
 
-configs() {
-    # The skills in claude/ come from elsewhere.
-    local toml=() json=() bad=0
-    mapfile -t toml < <(git ls-files '*.toml' | grep -v '^claude/.claude/skills/')
-    mapfile -t json < <(git ls-files '*.json' | grep -v '^claude/.claude/skills/')
-    if ! has python3; then :
-    elif python3 - "${toml[@]}" <<'EOF'
-import sys, tomllib
+parses() {  # <file>...: each one is what its name says: TOML, JSON, JSONC, YAML or Lua
+    local f lua=()
+    for f in "$@"; do case $f in *.lua) lua+=("$f") ;; esac; done
+    if has luac && [ ${#lua[@]} != 0 ]; then luac -p "${lua[@]}" || return; fi
+    has python3 || return 0
+    python3 - "$@" <<'EOF'
+import json, re, sys, tomllib
+try:
+    import yaml
+except ImportError:  # python-yaml: without it the YAML files go unread
+    yaml = None
+
+def jsonc(text):  # comments and trailing commas out, strings as they are
+    text = re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/',
+                  lambda m: m[0] if m[0][0] == '"' else "", text, flags=re.S)
+    return json.loads(re.sub(r",(\s*[}\]])", r"\1", text))
+
+readers = {"toml": tomllib.loads, "json": json.loads, "jsonc": jsonc}
+if yaml:
+    readers["yml"] = readers["yaml"] = lambda text: list(yaml.safe_load_all(text))
 bad = 0
 for path in sys.argv[1:]:
+    read = readers.get(path.rsplit(".", 1)[-1])
+    if not read:
+        continue
     try:
-        tomllib.load(open(path, "rb"))
+        read(open(path, encoding="utf-8").read())
     except Exception as e:
         print(f"{path}: {e}"); bad = 1
 sys.exit(bad)
 EOF
-    then :; else bad=1; fi
-    if has jq && ! jq empty "${json[@]}"; then bad=1; fi
+}
+
+configs() {
+    # The skills in claude/ come from elsewhere.
+    local files=()
+    mapfile -t files < <(git ls-files '*.toml' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.lua' | grep -v '^claude/.claude/skills/')
+    parses "${files[@]}"
+}
+
+plugin_requires() {  # every require("./x.luau") in a Noctalia plugin names a file beside it
+    local f r bad=0
+    for f in hyprland/.local/share/noctalia/plugins/*/*.luau; do
+        while read -r r; do
+            [ -f "$(dirname "$f")/$r" ] || { echo "$f requires $r, which is not there"; bad=1; }
+        done < <(grep -o 'require("\./[^"]*")' "$f" | cut -d'"' -f2)
+    done
     return $bad
+}
+
+noctalia_reads() {  # <home>: Noctalia takes the repo's config, the theme's file beside it, and the plugins
+    local dir
+    in_home "$1" noctalia config validate "$1/.config/noctalia" || return
+    for dir in hyprland/.local/share/noctalia/plugins/*/; do noctalia plugins lint "$dir" || return; done
+}
+
+zellij_reads() {  # zellij takes its config and each layout
+    local f
+    zellij --config zellij/.config/zellij/config.kdl setup --check >/dev/null || return
+    for f in zellij/.config/zellij/layouts/*.kdl; do
+        zellij --layout "$f" setup --check >/dev/null || { echo "$f"; return 1; }
+    done
 }
 
 doc_links() {
@@ -185,6 +229,7 @@ themes() {  # <home>: every theme fills every template, nothing like {{ key }} l
         in_home "$home" "$home/.local/bin/theme" "$name" >/dev/null || return
         left=$(grep -l '{{' "$home/.local/state/theme/"* | sed 's|.*/||' | tr '\n' ' ')
         [ -z "$left" ] || { echo "$name leaves a {{ key }} in $left"; return 1; }
+        parses "$home/.local/state/theme/"* || { echo "$name: a file theme wrote does not parse"; return 1; }
         if has python3; then noctalia_colors "$home/.local/state/theme" || { echo "$name: Noctalia's files"; return 1; }; fi
     done
     if has python3; then
@@ -270,7 +315,15 @@ quick() {
     if has shellcheck; then check "shell scripts (shellcheck)" scripts; else skip "shellcheck: not installed"; fi
     if has zsh; then check "zsh reads the zsh and shell files" zsh_parses; else skip "zsh: not installed"; fi
     check "scripts in .local/bin are executable" executable
-    check "TOML and JSON files parse" configs
+    check "TOML, JSON, YAML and Lua files parse" configs
+    check "the Noctalia plugin's requires are files" plugin_requires
+    if has luau-compile; then
+        check "the Noctalia plugin's Luau compiles" luau-compile --null hyprland/.local/share/noctalia/plugins/*/*.luau
+    else
+        skip "the plugin's Luau: luau not installed"
+    fi
+    if has zellij; then check "zellij takes its config and layouts" zellij_reads; else skip "zellij's config: not installed"; fi
+    if has actionlint; then check "the workflows (actionlint)" actionlint; else skip "the workflows: actionlint not installed"; fi
     check "links in the docs" doc_links
     check "dots: every command says what it does and its group" dots_commands
 
@@ -288,6 +341,12 @@ quick() {
             check "hyprland config loads, keys described, none twice" hyprland "$tmp/desktop"
         else
             skip "hyprland config: no lua or nvim"
+        fi
+        # After themes: it reads the theme's file that check left in the home.
+        if has noctalia; then
+            check "noctalia takes its config and the plugin" noctalia_reads "$tmp/desktop"
+        else
+            skip "noctalia's config and plugin: not installed"
         fi
     fi
     if has node; then

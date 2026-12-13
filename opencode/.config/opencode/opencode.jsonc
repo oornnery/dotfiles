@@ -74,11 +74,6 @@
   "model": "opencode-go/deepseek-v4.1-flash",
   "small_model": "opencode-go/qwen3.8-flash",
   "mcp": {
-    "cavemem": {
-      "type": "local",
-      "command": ["cavemem", "mcp"],
-      "enabled": true
-    },
     "context7": {
       "type": "remote",
       "url": "https://mcp.context7.com/mcp",
