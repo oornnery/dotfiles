@@ -213,6 +213,7 @@ color for a state where Noctalia or the plugin gives one:
 | Night light | | yellow while it is on |
 | Focus timer | | red in focus, green in a break, yellow paused, with the minutes left |
 | CPU, memory, GPU, disk | cyan | toward red as the use rises (`highlight_color`) |
+| Fan | cyan | the icon crossed out when it stops |
 | Network, Wi-Fi, Bluetooth | blue | the icon itself: off, no signal |
 | Volume | magenta | red when muted (`mute_color`) |
 | Brightness, bell | yellow | the bell's icon: do not disturb, unread |
@@ -220,11 +221,13 @@ color for a state where Noctalia or the plugin gives one:
 | Camera, microphone, screen | | red while one is in use (`active_color`) |
 | Power | red | |
 
-The updates, the night light and the timer are the plugin's `dots/menus:state`
-widget: its `command` prints a state and a label (`pomodoro bar`: `focus 12m`),
-`[widget.<name>.colors]` gives the color of a state, `hidden` the states that
-take it off the bar (a second timer, out of the folded tools, shows only while
-it runs: `hidden = ["idle"]`). It asks again every half minute, and at once when `nightlight`, `pomodoro` or `update` change it
+The updates, the night light, the timer and the fan are the plugin's
+`dots/menus:state` widget: its `command` prints a state and a label
+(`pomodoro bar`: `focus 12m`), `[widget.<name>.colors]` gives the color of a
+state, `hidden` the states that take it off the bar (a second timer, out of the
+folded tools, shows only while it runs: `hidden = ["idle"]`; the fan, only
+where there is a sensor). It asks again every half minute, and at once when
+`nightlight`, `pomodoro` or `update` change it
 (`noctalia msg plugin dots/menus:state all refresh`).
 
 | Block | Click | Right click, scroll |
@@ -245,6 +248,7 @@ it runs: `hidden = ["idle"]`). It asks again every half minute, and at once when
 | Hourglass, with the minutes left: red in focus, green in a break, yellow paused | the focus timer: `pomodoro` starts, pauses, goes on (its notifications say where it is) | right: skip this part; middle: stop |
 | Cup | keep the screen on (Noctalia's caffeine: hypridle waits) | |
 | CPU, memory, GPU, disk | the System tab: graphs | |
+| Fan, with its RPM (only where a sensor has one: `sensors`) | the System tab | |
 | Network | the Network tab: Wi-Fi switch, the networks around (the icon is the connection in use: cable or Wi-Fi, not both) | right: network on/off |
 | Wi-Fi | the Network tab: the Wi-Fi networks (the icon is always Wi-Fi, with no signal) | |
 | Bluetooth | the Bluetooth tab: switch, devices, pairing | right: Bluetooth on/off |

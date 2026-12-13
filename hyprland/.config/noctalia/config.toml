@@ -84,9 +84,9 @@ action = "shutdown"
 # --- The bar --------------------------------------------------------------------
 # Full width, 30 px, each group of blocks on the theme's lighter background
 # (theme.toml sets the corners, the bar's opacity and the icons' colors). The
-# updates, the night light and the timer are the plugin's state buttons: their
-# icon takes the color of the state their command prints, with its count. While
-# the timer runs, a second one stays out of the folded tools.
+# updates, the night light, the timer and the fan are the plugin's state
+# buttons: their icon takes the color of the state their command prints, with
+# its count. While the timer runs, a second one stays out of the folded tools.
 # A click on a block opens Noctalia's own panel for it (system, calendar,
 # sound...); the buttons run the repo's commands. They open it
 # (panel-open) where Noctalia's own click toggles it: a click on the next block
@@ -121,7 +121,7 @@ members = [
 
 [[bar.main.capsule_group]]
 id = "system"
-members = ["cpu", "ram", "gpu", "disk"]
+members = ["cpu", "ram", "gpu", "disk", "fan"]
 
 [[bar.main.capsule_group]]
 id = "connect"
@@ -255,6 +255,19 @@ left = "panel-open control-center system"
 type = "sysmon"
 stat = "disk_used_pct"
 [widget.disk.actions]
+left = "panel-open control-center system"
+
+# The fan, from the first sensor that has one (sensors: acpi_fan here); not on
+# the bar where there is none. Noctalia's own blocks have no fan.
+[widget.fan]
+type = "dots/menus:state"
+glyph = "propeller"
+command = '''for f in /sys/class/hwmon/*/fan1_input; do read -r rpm < "$f"; break; done 2>/dev/null; case ${rpm:-} in "") echo none ;; 0) echo off ;; *) echo "on $rpm rpm" ;; esac'''
+hidden = ["none"]
+tooltip = "Fan speed, in RPM"
+[widget.fan.glyphs]
+off = "propeller-off"
+[widget.fan.actions]
 left = "panel-open control-center system"
 
 # Its network block shows the connection in use only (the cable, here): this
