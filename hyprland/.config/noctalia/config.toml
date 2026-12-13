@@ -121,7 +121,7 @@ members = [
 
 [[bar.main.capsule_group]]
 id = "system"
-members = ["cpu", "ram", "gpu", "disk", "fan"]
+members = ["cpu", "ram", "gpu", "temp", "fan", "disk"]
 
 [[bar.main.capsule_group]]
 id = "connect"
@@ -249,6 +249,15 @@ left = "panel-open control-center system"
 type = "sysmon"
 stat = "gpu_usage"
 [widget.gpu.actions]
+left = "panel-open control-center system"
+
+# The CPU's temperature with the thermometer, as Noctalia shows the GPU's (its
+# own icon for the CPU's is a flame).
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+glyph = "temperature"
+[widget.temp.actions]
 left = "panel-open control-center system"
 
 [widget.disk]

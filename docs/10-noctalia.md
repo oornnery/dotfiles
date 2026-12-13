@@ -180,7 +180,7 @@ again. The colors change live, with no restart, except when the background
 moves the panels between attached and floating: Noctalia keeps the place they
 had when it started, so `panel theme` restarts it then (about a second without
 the bar). `theme interface labels compact` hides the numbers of Noctalia's blocks (CPU,
-memory, GPU, disk, volume, brightness, battery: the icons alone, the numbers on
+memory, GPU, temperature, disk, volume, brightness, battery: the icons alone, the numbers on
 hover); `full` shows them. Noctalia's icons are its own (Tabler).
 
 Fewer words everywhere: the control center's shortcuts (Wi-Fi, Bluetooth, keep
@@ -212,7 +212,7 @@ color for a state where Noctalia or the plugin gives one:
 | Updates | | yellow, with their count, while some are pending |
 | Night light | | yellow while it is on |
 | Focus timer | | red in focus, green in a break, yellow paused, with the minutes left |
-| CPU, memory, GPU, disk | cyan | toward red as the use rises (`highlight_color`) |
+| CPU, memory, GPU, temperature, disk | cyan | toward red as the use or the heat rises (`highlight_color`) |
 | Fan | cyan | the icon crossed out when it stops |
 | Network, Wi-Fi, Bluetooth | blue | the icon itself: off, no signal |
 | Volume | magenta | red when muted (`mute_color`) |
@@ -247,7 +247,7 @@ where there is a sensor). It asks again every half minute, and at once when
 | Sunset, yellow while it is on | night light: `nightlight`, hyprsunset at 4500 K on or off | |
 | Hourglass, with the minutes left: red in focus, green in a break, yellow paused | the focus timer: `pomodoro` starts, pauses, goes on (its notifications say where it is) | right: skip this part; middle: stop |
 | Cup | keep the screen on (Noctalia's caffeine: hypridle waits) | |
-| CPU, memory, GPU, disk | the System tab: graphs | |
+| CPU, memory, GPU, temperature (the CPU's, with the thermometer Noctalia gives the GPU's), disk | the System tab: graphs | |
 | Fan, its speed in thousands of RPM (5.0k; only where a sensor has one: `sensors`) | the System tab | |
 | Network | the Network tab: Wi-Fi switch, the networks around (the icon is the connection in use: cable or Wi-Fi, not both) | right: network on/off |
 | Wi-Fi | the Network tab: the Wi-Fi networks (the icon is always Wi-Fi, with no signal) | |

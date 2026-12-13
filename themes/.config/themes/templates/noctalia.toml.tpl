@@ -88,6 +88,10 @@ show_value = {{ bar_values }}
 icon_color = "{{ cyan }}"
 show_value = {{ bar_values }}
 
+[widget.temp]
+icon_color = "{{ cyan }}"
+show_value = {{ bar_values }}
+
 [widget.disk]
 icon_color = "{{ cyan }}"
 show_value = {{ bar_values }}
