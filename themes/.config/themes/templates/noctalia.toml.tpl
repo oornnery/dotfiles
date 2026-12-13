@@ -50,6 +50,10 @@ on = "{{ yellow }}"
 focus = "{{ red }}"
 break = "{{ green }}"
 paused = "{{ yellow }}"
+[widget.pomodoro-active.colors]
+focus = "{{ red }}"
+break = "{{ green }}"
+paused = "{{ yellow }}"
 
 # The panels and pop-ups follow the bar's background (theme interface background):
 # solid and attached to a solid bar, glass (frosted) on a clear one, soft

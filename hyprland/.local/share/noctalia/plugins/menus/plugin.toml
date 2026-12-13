@@ -68,6 +68,12 @@ entry = "state.luau"
   default = {}
 
   [[widget.setting]]
+  key = "hidden"
+  type = "string_list"
+  label_key = "state.hidden"
+  default = []
+
+  [[widget.setting]]
   key = "tooltip"
   type = "string"
   label_key = "state.tooltip"

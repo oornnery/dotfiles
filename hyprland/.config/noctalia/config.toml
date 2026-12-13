@@ -85,7 +85,8 @@ action = "shutdown"
 # Full width, 30 px, each group of blocks on the theme's lighter background
 # (theme.toml sets the corners, the bar's opacity and the icons' colors). The
 # updates, the night light and the timer are the plugin's state buttons: their
-# icon takes the color of the state their command prints, with its count.
+# icon takes the color of the state their command prints, with its count. While
+# the timer runs, a second one stays out of the folded tools.
 # A click on a block opens Noctalia's own panel for it (system, calendar,
 # sound...); the buttons run the repo's commands. They open it
 # (panel-open) where Noctalia's own click toggles it: a click on the next block
@@ -104,8 +105,9 @@ capsule = true
 start = ["launcher", "workspaces", "active_window", "media"]
 center = ["clock"]
 end = [
-  "privacy", "tray", "group:tools", "group:system", "group:connect", "group:sound",
-  "keyboard_layout", "group:energy", "notifications", "session",
+  "privacy", "tray", "pomodoro-active", "group:tools", "group:system",
+  "group:connect", "group:sound", "keyboard_layout", "group:energy",
+  "notifications", "session",
 ]
 
 # The tools fold into their first icon, and open on hover.
@@ -212,6 +214,18 @@ glyph = "hourglass"
 command = "pomodoro bar"            # idle, focus 12m, break 3m, paused 12m
 tooltip = "Focus timer: start, pause, go on · right: skip this part · middle: stop"
 [widget.pomodoro-button.actions]
+left = "exec pomodoro"
+right = "exec pomodoro skip"
+middle = "exec pomodoro stop"
+
+# The same timer out of the folded tools, on the bar only while it runs.
+[widget.pomodoro-active]
+type = "dots/menus:state"
+glyph = "hourglass"
+command = "pomodoro bar"
+hidden = ["idle"]
+tooltip = "Focus timer: pause, go on · right: skip this part · middle: stop"
+[widget.pomodoro-active.actions]
 left = "exec pomodoro"
 right = "exec pomodoro skip"
 middle = "exec pomodoro stop"

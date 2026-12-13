@@ -222,8 +222,9 @@ color for a state where Noctalia or the plugin gives one:
 
 The updates, the night light and the timer are the plugin's `dots/menus:state`
 widget: its `command` prints a state and a label (`pomodoro bar`: `focus 12m`),
-`[widget.<name>.colors]` gives the color of a state. It asks again every half
-minute, and at once when `nightlight`, `pomodoro` or `update` change it
+`[widget.<name>.colors]` gives the color of a state, `hidden` the states that
+take it off the bar (a second timer, out of the folded tools, shows only while
+it runs: `hidden = ["idle"]`). It asks again every half minute, and at once when `nightlight`, `pomodoro` or `update` change it
 (`noctalia msg plugin dots/menus:state all refresh`).
 
 | Block | Click | Right click, scroll |
@@ -235,6 +236,7 @@ minute, and at once when `nightlight`, `pomodoro` or `update` change it
 | Clock | the Calendar tab | |
 | Camera, microphone, screen (only while in use) | who uses them | |
 | Tray | behind an arrow; the apps' own menus | |
+| Hourglass (only while the timer runs), as the one in the tools | the focus timer: pause, go on | right: skip this part; middle: stop |
 | Box (the tools open on hover), yellow with their count while updates are pending | the updates: `bar update` | |
 | Camera | `screenshot`, an area | right: a window; middle: the screen |
 | Clipboard | `launcher clipboard` | right: emoji; middle: pick a color |

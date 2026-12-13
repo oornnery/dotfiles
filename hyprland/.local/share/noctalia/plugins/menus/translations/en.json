@@ -4,5 +4,6 @@
   "state.glyph": "Icon",
   "state.glyphs": "Icon of a state",
   "state.colors": "Color of a state",
+  "state.hidden": "States that hide it",
   "state.tooltip": "Tooltip"
 }
