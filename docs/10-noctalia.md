@@ -248,7 +248,7 @@ where there is a sensor). It asks again every half minute, and at once when
 | Hourglass, with the minutes left: red in focus, green in a break, yellow paused | the focus timer: `pomodoro` starts, pauses, goes on (its notifications say where it is) | right: skip this part; middle: stop |
 | Cup | keep the screen on (Noctalia's caffeine: hypridle waits) | |
 | CPU, memory, GPU, disk | the System tab: graphs | |
-| Fan, with its RPM (only where a sensor has one: `sensors`) | the System tab | |
+| Fan, its speed in thousands of RPM (5.0k; only where a sensor has one: `sensors`) | the System tab | |
 | Network | the Network tab: Wi-Fi switch, the networks around (the icon is the connection in use: cable or Wi-Fi, not both) | right: network on/off |
 | Wi-Fi | the Network tab: the Wi-Fi networks (the icon is always Wi-Fi, with no signal) | |
 | Bluetooth | the Bluetooth tab: switch, devices, pairing | right: Bluetooth on/off |

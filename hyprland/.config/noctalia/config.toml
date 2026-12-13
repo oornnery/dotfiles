@@ -262,9 +262,9 @@ left = "panel-open control-center system"
 [widget.fan]
 type = "dots/menus:state"
 glyph = "propeller"
-command = '''for f in /sys/class/hwmon/*/fan1_input; do read -r rpm < "$f"; break; done 2>/dev/null; case ${rpm:-} in "") echo none ;; 0) echo off ;; *) echo "on $rpm rpm" ;; esac'''
+command = '''for f in /sys/class/hwmon/*/fan1_input; do read -r rpm < "$f"; break; done 2>/dev/null; case ${rpm:-} in "") echo none ;; 0) echo off ;; *) printf 'on %d.%dk\n' $((rpm / 1000)) $((rpm % 1000 / 100)) ;; esac'''
 hidden = ["none"]
-tooltip = "Fan speed, in RPM"
+tooltip = "Fan speed, in thousands of RPM (4.9k: 4900)"
 [widget.fan.glyphs]
 off = "propeller-off"
 [widget.fan.actions]
