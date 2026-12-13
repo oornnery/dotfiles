@@ -25,5 +25,5 @@ hl.config({
 -- almost always name it like this; `hyprctl devices` lists the names, if yours differs.
 hl.device({ name = "at-translated-set-2-keyboard", kb_layout = "br,us", kb_variant = "abnt2," })
 
--- Touchpad: three fingers to the side switch workspace.
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+-- Touchpad: four fingers to the side switch workspace.
+hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })

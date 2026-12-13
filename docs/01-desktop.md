@@ -101,7 +101,7 @@ clients` shows the class and title of each window).
 | `Super+Tab` / `Super+Shift+Tab`, `Super+Ctrl+→` / `←` | Next / previous workspace of the screen |
 | `Super+S` | Show or hide the scratchpad |
 | `Super+Shift+S` | Send the window to the scratchpad |
-| 3 fingers sideways | Switch workspace on the touchpad |
+| 4 fingers sideways | Switch workspace on the touchpad |
 
 One 1 to 5 for all the screens: `Super+2` shows 2 on the screen it is on, and
 every bar shows all five. `Super+Alt+←/→` sends the windows of this workspace
