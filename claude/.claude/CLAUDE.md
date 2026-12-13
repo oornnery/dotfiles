@@ -43,6 +43,9 @@ definition. `Explore` and `Plan` are built in — do not duplicate them.
   hook. It is transparent; see @RTK.md. `rtk gain` shows the savings.
 - **cavemem** (MCP) is durable cross-session memory. Recall before re-deriving project
   facts; remember decisions and stable facts, never secrets or raw transcripts.
+- **ai-memory** (plugin and a local server) captures each session through hooks and
+  hands it to the next one, in any agent. Its MCP tools search what earlier sessions
+  did; `ai-memory doctor` shows what it captured.
 - **caveman** compresses prose. `/caveman` for one session, or the `Caveman` output
   style in `/config` to make it the default. Code, commits and error text stay verbatim.
 - **ponytail** (plugin) cuts unnecessary *code*: YAGNI, reuse, stdlib first.

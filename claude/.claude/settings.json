@@ -151,7 +151,8 @@
     "impeccable@impeccable": true,
     "hyperframes@hyperframes": true,
     "gsap-skills@gsap-skills": true,
-    "dots-theme@dots": true
+    "dots-theme@dots": true,
+    "ai-memory@ai-memory": true
   },
   "extraKnownMarketplaces": {
     "cavekit-marketplace": {
@@ -219,10 +220,14 @@
         "source": "directory",
         "path": "/home/oornnery/dotfiles/extensions/claude"
       }
+    },
+    "ai-memory": {
+      "source": {
+        "source": "github",
+        "repo": "akitaonrails/ai-memory"
+      }
     }
   },
-  "autoCompactWindow": 300000,
-  "theme": "dark",
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": "auto"
@@ -254,5 +259,11 @@
     "claude-opus-4-7": {
       "autoCompactWindow": "auto"
     }
-  }
+  },
+  "autoCompactWindow": 300000,
+  "theme": "dark",
+  "env": {
+    "RTK_SUPPRESS_HOOK_WARNING": "1"
+  },
+  "agentPushNotifEnabled": true
 }
