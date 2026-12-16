@@ -11,7 +11,8 @@
 #
 # The folder is ~/Pictures/Wallpapers ($WALLPAPERS). A subfolder named after a
 # theme (~/Pictures/Wallpapers/nord) is where `theme nord` takes one from.
-# A video plays without sound, in a loop, and pauses while windows cover it.
+# A video plays without sound, in a loop, and pauses while windows cover it;
+# from a lighter copy (the monitors' size, 30 fps) once one is made.
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
@@ -47,9 +48,45 @@ show_image() {  # images and GIFs: awww, with a short transition
 }
 
 show_video() {  # videos: mpvpaper, alone on the background layer
+    local file=$1
+    is_light "$file" || file=$(light "$file")
     pkill -x mpvpaper || true
     awww kill >/dev/null 2>&1 || true
-    spawn mpvpaper -p -o 'no-audio loop-file=inf panscan=1.0 hwdec=auto' ALL "$1"
+    spawn mpvpaper -p -o 'no-audio loop-file=inf panscan=1.0 hwdec=auto' ALL "$file"
+}
+
+is_light() { [[ $1 == "$cache"/*.mp4 ]]; }
+
+light_path() {  # the light copy of a video, by its path and change time
+    printf '%s/%s.mp4\n' "$cache" "$(printf '%s' "$1:$(stat -c %Y "$1")" | md5sum | cut -c1-16)"
+}
+
+# A video plays at most at the size that fills the monitors, and 30 frames a second:
+# a 1440p 60 fps one kept a small GPU near 100%. The copy is made once, in the
+# background; until it is ready the video itself plays.
+light() {
+    local out
+    out=$(light_path "$1")
+    if [ -s "$out" ]; then printf '%s\n' "$out"; return; fi
+    # A .part younger than 10 minutes is a copy being made; an older one was cut off.
+    [ -n "$(find "$out.part" -mmin -10 2>/dev/null)" ] || spawn "$(realpath -- "$0")" make-light "$1"
+    printf '%s\n' "$1"
+}
+
+make_light() {  # ffmpeg the copy, then play it if the video is still the wallpaper
+    local file=$1 out width height rate vf
+    out=$(light_path "$file")
+    mkdir -p "$cache"
+    read -r width height < <(hyprctl monitors -j 2>/dev/null |
+        jq -r '"\([.[].width] | max // 1920) \([.[].height] | max // 1080)"' 2>/dev/null) || true
+    rate=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$file")
+    # Tall enough to fill the widest monitor too: panscan crops a 16:9 video to 21:9.
+    vf="scale=-2:'min(ih,max(${height:-1080},${width:-1920}*ih/iw))'"
+    awk -v r="$rate" 'BEGIN { split(r, f, "/"); exit !(f[1] / (f[2] ? f[2] : 1) > 30) }' && vf="$vf,fps=30"
+    ffmpeg -nostdin -loglevel error -y -i "$file" -an -vf "$vf" -c:v libx264 -preset veryfast \
+        -crf 18 -pix_fmt yuv420p -movflags +faststart -f mp4 "$out.part" || { rm -f "$out.part"; return 1; }
+    mv -f "$out.part" "$out"
+    if [ "$(current)" = "$file" ]; then show_video "$out"; fi
 }
 
 set_wallpaper() {
@@ -106,6 +143,7 @@ case ${1:-pick} in
     current) current ;;
     thumb)   thumb "${2:?usage: wallpaper thumb <video>}" ;;
     preview) preview "${2:?usage: wallpaper preview <file>}" ;;
+    make-light) make_light "${2:?usage: wallpaper make-light <video>}" ;;
     -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
     *)       set_wallpaper "$1" ;;
 esac

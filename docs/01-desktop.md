@@ -138,6 +138,8 @@ of the videos). `Enter` sets the one you are on.
 - Images and GIFs: awww, with a short transition.
 - Videos (mp4, webm, mkv, mov): mpvpaper, without sound and in a loop. It
   pauses while windows cover it, so it costs nothing when you are working.
+  It plays a lighter copy (the size that fills the monitors, 30 fps), made the first time,
+  so a 1440p 60 fps video does not keep the GPU busy.
 - The last one comes back when Hyprland starts.
 - A subfolder named after a theme (`~/Pictures/Wallpapers/gruvbox/`) goes with
   it: switching to that theme takes a wallpaper from there.
