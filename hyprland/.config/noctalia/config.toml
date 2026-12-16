@@ -279,11 +279,13 @@ off = "propeller-off"
 [widget.fan.actions]
 left = "panel-open control-center system"
 
-# Its network block shows the connection in use only (the cable, here): this
-# one is always Wi-Fi, and opens the networks around.
+# Its network block shows the connection in use only: this one is Wi-Fi, and
+# opens the networks around; on the bar only while that is another (the cable).
 [widget.wifi-button]
-type = "custom_button"
+type = "dots/menus:state"
 glyph = "wifi"
+command = '''busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager PrimaryConnectionType 2>/dev/null | grep -q wireless && echo shown || echo on'''
+hidden = ["shown"]
 tooltip = "Wi-Fi: the networks around"
 [widget.wifi-button.actions]
 left = "panel-open control-center network"

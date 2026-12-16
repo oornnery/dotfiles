@@ -250,7 +250,7 @@ where there is a sensor). It asks again every half minute, and at once when
 | CPU, memory, GPU, temperature (the CPU's, with the thermometer Noctalia gives the GPU's), disk | the System tab: graphs | |
 | Fan, its speed in thousands of RPM (5.0k; only where a sensor has one: `sensors`) | the System tab | |
 | Network | the Network tab: Wi-Fi switch, the networks around (the icon is the connection in use: cable or Wi-Fi, not both) | right: network on/off |
-| Wi-Fi | the Network tab: the Wi-Fi networks (the icon is always Wi-Fi, with no signal) | |
+| Wi-Fi (only while the connection in use is another, the cable; the network icon is Wi-Fi otherwise) | the Network tab: the Wi-Fi networks | |
 | Bluetooth | the Bluetooth tab: switch, devices, pairing | right: Bluetooth on/off |
 | Volume | the Audio tab: output and input, devices, each app | right: mute; scroll: volume |
 | Brightness | the Monitor tab: its slider | scroll: brightness |

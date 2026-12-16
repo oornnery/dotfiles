@@ -28,8 +28,6 @@ glyph = "{{ mode_glyph }}"                # the mode in use: moon or sun
 icon_color = "{{ accent }}"
 [widget.network]
 icon_color = "{{ blue }}"
-[widget.wifi-button]
-icon_color = "{{ blue }}"
 [widget.bluetooth]
 icon_color = "{{ blue }}"
 [widget.power_profile]
@@ -54,6 +52,8 @@ paused = "{{ yellow }}"
 focus = "{{ red }}"
 break = "{{ green }}"
 paused = "{{ yellow }}"
+[widget.wifi-button.colors]
+on = "{{ blue }}"                         # as the network block
 [widget.fan.colors]
 on = "{{ cyan }}"                         # as the system's other blocks
 off = "{{ cyan }}"
