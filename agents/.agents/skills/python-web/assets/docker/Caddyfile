@@ -1,0 +1,6 @@
+# {$SITE_ADDRESS} is a domain in production (Caddy gets its certificate) and
+# `localhost` in development.
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	reverse_proxy app:8000
+}

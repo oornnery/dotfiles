@@ -15,6 +15,8 @@ and tests, then CI. Existing project decisions override these defaults.
 - Async/concurrency/cancellation: `references/asyncio.md`
 - pytest and regression strategy: `references/testing.md`
 - Packaging, uv, scripts, and releases: `references/packaging.md`
+- A new project's `pyproject.toml` (uv, ruff, ty, bandit, pytest, taskipy with
+  `task check`): `assets/pyproject.toml`
 
 ## Rules
 
