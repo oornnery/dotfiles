@@ -83,6 +83,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "~/.claude/hooks/git-safety-gate.sh"
+          },
+          {
+            "type": "command",
             "command": "command -v rtk >/dev/null && rtk hook claude || true"
           }
         ]
