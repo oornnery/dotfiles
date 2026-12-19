@@ -7,12 +7,28 @@ Existing project decisions win. Tools and what they replace: `rules/preferences.
 
 ## Baseline
 
+The full version. Cut it to the project before using it; ask when unsure:
+
+| Project                         | Keeps                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| POC, MVP, validating an idea    | `[project]`, ruff, ty. No build system, no wheel, no tests unless I ask         |
+| Script or app that is only run  | The above plus bandit and taskipy. No `[build-system]`, no wheel                |
+| Installed package, CLI, library | All of it: `[build-system]` and the wheel target exist to build and publish     |
+
+A tool stays only when its target exists: no Markdown beyond a README → no
+rumdl (dev group, `[tool.rumdl]`, the lint task); no `src/` to scan → no bandit;
+nothing to run in sequence → no taskipy.
+
+Tests come in when the idea is validated and the project grows
+(`rules/preferences.md`, "Rigor grows with the project"). Without tests, drop
+pytest, `[tool.pytest.ini_options]`, `PT` and the `test` task from `check`.
+
 Set the name, then `uv sync` and `uv run task check`.
 
 ```toml
 [project]
 name = "myapp"
-version = "0.1.0"
+version = "0.0.1"
 description = ""
 readme = "README.md"
 requires-python = ">=3.12"
