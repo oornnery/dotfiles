@@ -104,12 +104,12 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
 | Environment, running, publishing | `uv`                                    | pip, poetry, pipenv, conda                  |
 | Format and lint                  | `ruff`                                  | black, isort, flake8, pylint                |
 | Types                            | `ty`                                    | mypy; pyright only as the editor's LSP      |
-| Security                         | `bandit`                                |                                             |
+| Security                         | `bandit`; `pip-audit` for dependencies  |                                             |
 | Tasks                            | `taskipy`                               | Makefile, justfile, shell scripts for tasks |
 | Markdown                         | `rumdl` (check and fmt; tables aligned) | markdownlint, prettier                      |
 
 `task check` order: `ruff format --check`, `ruff check`, `rumdl check`,
-`ty check`, `bandit -r src`, `pytest`. Starting `pyproject.toml`: `python` skill.
+`ty check`, `bandit -r src`, `pip-audit`, `pytest`. Starting `pyproject.toml`: `python` skill.
 
 Second layer, when the project is big enough for AI-written code to rot it. One
 tool each, in `task check` after `ty`:
@@ -120,6 +120,5 @@ tool each, in `task check` after `ty`:
 | Dead code                          | `vulture --min-confidence 100` |
 | Complexity                         | `xenon --max-absolute B`       |
 | Patterns and flows `bandit` misses | `semgrep`                      |
-| CVEs in dependencies               | `pip-audit`                    |
 
 Failing check → fix the code. Never turn it off, loosen it or skip it to pass.
