@@ -1,104 +1,34 @@
-# Coding Style
+# Coding style
 
-## Immutability
+## Principles
 
-Prefer new objects to mutating existing ones, above all for data that is shared
-or crosses a boundary. Local mutation that is the language's idiom (building a
-list, a counter) is fine:
+- **KISS**: simplest thing that works. Clarity over cleverness. No premature optimization.
+- **DRY**: repeated logic → shared function. Abstract when repetition is real, not guessed.
+- **YAGNI**: nothing before it is needed. No interface from one implementation,
+  no factory for one product, no option for a value that never varies. A deliberate
+  boundary (repository over storage, `patterns.md`) earns its place at the first use.
+- **Immutability**: prefer new objects to mutating shared data or data crossing a
+  boundary. Local mutation that is the language's idiom (building a list) is fine.
 
-```
-// Pseudocode
-WRONG:  modify(original, field, value) → changes original in-place
-CORRECT: update(original, field, value) → returns new copy with change
-```
+## Files
 
-Rationale: Immutable data prevents hidden side effects, makes debugging easier, and enables safe concurrency.
+Many small files over few large. 200-400 lines typical, 800 soft ceiling (tests,
+generated and vendored files excepted). High cohesion, low coupling. Organize by
+feature, not by type.
 
-## Core Principles
+## Errors and input
 
-### KISS (Keep It Simple)
+- Handle errors where they can be dealt with. Never swallow silently.
+- User-facing message friendly; detailed context in the server log.
+- Validate at system boundaries, with a schema where one exists. Fail fast, clear
+  message. Never trust external data (API responses, user input, file content).
 
-- Prefer the simplest solution that actually works
-- Avoid premature optimization
-- Optimize for clarity over cleverness
+## Names
 
-### DRY (Don't Repeat Yourself)
+Language rule wins on casing. Name says what the thing holds or does. Booleans
+read as claims. Constants and types visually distinct where the language does it.
 
-- Extract repeated logic into shared functions or utilities
-- Avoid copy-paste implementation drift
-- Introduce abstractions when repetition is real, not speculative
+## Smells
 
-### YAGNI (You Aren't Gonna Need It)
-
-- Do not build features or abstractions before they are needed
-- Avoid speculative generality
-- Start simple, then refactor when the pressure is real
-- No speculative abstraction before the second caller: no interface extracted
-  from a single implementation, no factory for one product, no config option
-  for a value that never varies. A deliberate boundary is not speculative: a
-  repository interface that isolates business logic from storage (see
-  `patterns.md`) earns its place at the first implementation
-
-## File Organization
-
-MANY SMALL FILES > FEW LARGE FILES:
-- High cohesion, low coupling
-- 200-400 lines typical, with 800 lines as a soft maintainability ceiling for source files
-- Test, generated, and vendored files may exceed the ceiling when their size is justified by their role
-- Extract utilities from large modules
-- Organize by feature/domain, not by type
-
-## Error Handling
-
-Handle errors where they can be dealt with:
-- Handle errors explicitly at every level
-- Provide user-friendly error messages in UI-facing code
-- Log detailed error context on the server side
-- Never silently swallow errors
-
-## Input Validation
-
-Validate at system boundaries:
-- Validate all user input before processing
-- Use schema-based validation where available
-- Fail fast with clear error messages
-- Never trust external data (API responses, user input, file content)
-
-## Naming Conventions
-
-> **Language note**: This rule may be overridden by language-specific rules for
-> languages where a pattern is not idiomatic. Casing and framework-specific
-> prefixes belong to the applicable language or package rule.
-
-Language-independent:
-
-- Descriptive names: the name says what the thing holds or does, without a comment.
-- Boolean names read clearly as claims under the applicable language or package
-  convention.
-- Where the language draws the distinction, constants and types are visually
-  distinct from ordinary values in the form its language or package rule defines.
-
-## Code Smells to Avoid
-
-### Deep Nesting
-
-Prefer early returns over nested conditionals once the logic starts stacking.
-
-### Magic Numbers
-
-Use named constants for meaningful thresholds, delays, and limits.
-
-### Long Functions
-
-Split large functions into focused pieces with clear responsibilities.
-
-## Code Quality Checklist
-
-Before marking work complete:
-- [ ] Code is readable and well-named
-- [ ] Functions are small (<50 lines)
-- [ ] Files are focused (<800 lines)
-- [ ] No deep nesting (>4 levels)
-- [ ] Proper error handling
-- [ ] No hardcoded values (use constants or config)
-- [ ] No mutation of shared data
+Deep nesting (>4) → early returns. Magic numbers → named constants. Long
+functions (>50 lines) → split by responsibility.

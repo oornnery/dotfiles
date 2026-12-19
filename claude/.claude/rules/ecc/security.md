@@ -1,30 +1,22 @@
-# Security Guidelines
+# Security
 
-## Mandatory Security Checks
+## Before a commit
 
-Before a commit, each one that the code has a surface for (a script has no
-CSRF, a CLI has no rate limit):
-- [ ] No hardcoded secrets (API keys, passwords, tokens)
-- [ ] All user inputs validated
-- [ ] SQL injection prevention (parameterized queries)
-- [ ] XSS prevention (sanitized HTML)
-- [ ] CSRF protection enabled
-- [ ] Authentication/authorization verified
-- [ ] Rate limiting on all endpoints
-- [ ] Error messages don't leak sensitive data
+Each one the code has a surface for (a script has no CSRF, a CLI no rate limit):
 
-## Secret Management
+- No hardcoded secrets (API keys, passwords, tokens).
+- User input validated.
+- Queries parameterized. HTML sanitized. CSRF protection on.
+- Authentication and authorization verified.
+- Rate limiting on endpoints.
+- Error messages leak nothing sensitive.
 
-- NEVER hardcode secrets in source code
-- ALWAYS use environment variables or a secret manager
-- Validate that required secrets are present at startup
-- Rotate any secrets that may have been exposed
+## Secrets
 
-## Security Response Protocol
+Environment variables or a secret manager, never source. Validate required
+secrets at startup. Rotate anything that may have been exposed.
 
-If security issue found:
-1. STOP immediately
-2. Use **security-reviewer** agent
-3. Fix CRITICAL issues before continuing
-4. Rotate any exposed secrets
-5. Review entire codebase for similar issues
+## On a finding
+
+Stop → `security-reviewer` agent → fix CRITICAL before going on → rotate exposed
+secrets → look for the same issue elsewhere in the codebase.

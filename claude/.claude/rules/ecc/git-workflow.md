@@ -1,24 +1,21 @@
-# Git Workflow
+# Git workflow
 
-## Commit Message Format
+Branches, versions and tags: `../preferences.md`.
+
+## Commit message
+
+Repository's own style wins. Otherwise:
+
 ```
 <type>: <description>
 
 <optional body>
 ```
 
-Types: feat, fix, refactor, docs, test, chore, perf, ci
+Types: feat, fix, refactor, docs, test, chore, perf, ci. No `Co-Authored-By`.
 
-Note: ECC-managed installs set `"includeCoAuthoredBy": false` in `~/.claude/settings.json`, so commits carry no `Co-Authored-By` trailer by default. To keep Claude attribution, set `"includeCoAuthoredBy": true` or configure `attribution`; ECC never overwrites an explicit choice.
+## Pull request
 
-## Pull Request Workflow
-
-When creating PRs:
-1. Analyze full commit history (not just latest commit)
-2. Use `git diff [base-branch]...HEAD` to see all changes
-3. Draft comprehensive PR summary
-4. Include test plan with TODOs
-5. Push with `-u` flag if new branch
-
-> For the full development process (planning, TDD, code review) before git operations,
-> see [development-workflow.md](./development-workflow.md).
+1. Read the whole commit history, not the last commit: `git diff <base>...HEAD`.
+2. Summary of what changed and why; test plan.
+3. `git push -u` on a new branch.

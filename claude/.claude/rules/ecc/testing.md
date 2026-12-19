@@ -1,30 +1,27 @@
 # Testing
 
-How much of this applies follows the project's size: see "Rigor grows with the
-project" in `../preferences.md`. In a small project, check the change the way it
-will be used; a test file is not an obligation.
+Dose follows the project's size: "Rigor grows with the project", `../preferences.md`.
+Small project: check the change the way it is used; no obligatory test file.
 
-## What a growing project gets
+## Growing project
 
-- A test for each new non-trivial behavior, and a regression test for each bug fixed.
-- Unit tests for functions and components; integration tests for API endpoints
-  and database operations; end-to-end tests for the critical user flows.
+- Test per new non-trivial behavior; regression test per bug fixed.
+- Unit (functions, components), integration (API endpoints, database), end to
+  end (critical user flows).
 
-## What a large or complex project gets, or any project when asked
+## Large or complex, or when asked
 
-- Tests first: write the test, see it fail, write the least code that passes,
-  refactor.
-- 80% coverage as the floor.
+- Tests first: write, see it fail, least code that passes, refactor.
+- 80% coverage floor.
 
-## When a test fails
+## Failing test
 
-1. Check test isolation.
-2. Verify the mocks are correct.
-3. Fix the implementation, not the test, unless the test is wrong.
+Check isolation → check mocks → fix the implementation, not the test (unless the
+test is wrong).
 
-## Structure
+## Shape
 
-Arrange, act, assert. Names that say the behavior under test:
+Arrange, act, assert. Name says the behavior:
 
 ```python
 def test_returns_empty_list_when_no_market_matches() -> None: ...
