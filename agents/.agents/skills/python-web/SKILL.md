@@ -8,8 +8,8 @@ description: FastAPI, Jinja2, Preact, Pydantic, SQLModel, Alembic, HTML-first UI
 Prefer repository stack. For new HTML-first apps, default to FastAPI + Jinja2 with
 small progressive enhancement, in this order: plain JavaScript, small and direct,
 for a little interaction; a Preact component built by Vite, mounted on the page,
-for a real interface; Alpine or HTMX only where one clearly fits, Datastar
-rarely. The rest stays server-rendered.
+for a real interface (React only when Preact truly cannot do it); Alpine or HTMX
+only where one clearly fits, Datastar rarely. The rest stays server-rendered.
 
 ## Read
 
