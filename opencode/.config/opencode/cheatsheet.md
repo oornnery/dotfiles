@@ -11,7 +11,7 @@
 
 Daily implementation: build. Quick changes: fast. Hard work: deep.
 Product brief: shape. Technical plan: plan. UI: frontend.
-Diagnosis: debugger. Audits: reviewer/security-reviewer. Evidence: verifier.
+Diagnosis: debugger. Audits: reviewer/security. Evidence: verifier.
 
 Use /impeccable with a design command, for example /impeccable polish src/.
 Run /safe-commit only when you want to create a commit.

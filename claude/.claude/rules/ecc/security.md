@@ -18,5 +18,5 @@ secrets at startup. Rotate anything that may have been exposed.
 
 ## On a finding
 
-Stop → `security-reviewer` agent → fix CRITICAL before going on → rotate exposed
+Stop → `security` agent → fix CRITICAL before going on → rotate exposed
 secrets → look for the same issue elsewhere in the codebase.

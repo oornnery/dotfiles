@@ -33,7 +33,7 @@ check passed. Commit or publish only when the user asked for it.
 ## Subagents
 
 `deep` for difficult cross-cutting work, `debugger` for root cause, `fast` for small
-bounded edits, `reviewer` and `security-reviewer` for read-only audits, `verifier` for
+bounded edits, `reviewer` and `security` for read-only audits, `verifier` for
 PASS/FAIL/BLOCKED evidence, `frontend` for impeccable UI work, `shape` for product
 definition. `Explore` and `Plan` are built in — do not duplicate them.
 

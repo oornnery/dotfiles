@@ -10,7 +10,7 @@ permission:
     fast: allow
     plan: allow
     reviewer: allow
-    security-reviewer: allow
+    security: allow
     verifier: allow
 ---
 

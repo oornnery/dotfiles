@@ -5,7 +5,7 @@ Small change in a small project: read it over, no agent.
 
 - **When**, in a project with users or CI: after non-trivial code, before a commit
   to a shared branch, before merging a PR.
-- **`security-reviewer` agent** when the change touches auth, user input,
+- **`security` agent** when the change touches auth, user input,
   database queries, file system, external API calls, crypto or payments.
 - **Order**: `git diff` → security → quality → the relevant tests.
 - **Bug fix at the cause**: check the function's other callers; one guard in the
