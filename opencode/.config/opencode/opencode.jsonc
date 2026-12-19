@@ -3,8 +3,9 @@
   "lsp": true,
   // Installed by pacman: it cannot update itself; `update` (pacman) does.
   "update": "disable",
-  // The rules Claude loads too, from agents/.
+  // The contract and the rules Claude loads too, from agents/.
   "instructions": [
+    "~/.agents/CONTRACT.md",
     "~/.agents/rules/preferences.md",
     "~/.agents/rules/ecc/*.md"
   ],
