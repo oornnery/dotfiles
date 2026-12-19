@@ -1,6 +1,6 @@
 # A new project's baseline
 
-uv, ruff, ty, bandit, pytest, and taskipy as the task runner. Set the name, then
+uv, ruff, ty, bandit, pytest, rumdl for Markdown, and taskipy as the task runner. Set the name, then
 `uv sync` and `uv run task check`.
 
 ```toml
@@ -25,6 +25,7 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=6.0",
     "ruff>=0.11",
+    "rumdl>=0.4",
     "taskipy>=1.14",
     "ty>=0.0.26",
 ]
@@ -72,9 +73,16 @@ addopts = ["--strict-markers", "--tb=short"]
 source = ["src"]
 branch = true
 
+[tool.rumdl]
+disable = ["MD013", "MD033"]   # line length, inline HTML
+
+[tool.rumdl.MD060]
+enabled = true
+style = "aligned"              # table columns padded to line up
+
 [tool.taskipy.tasks]
-fmt = "ruff format . && ruff check . --fix"
-lint = "ruff format --check . && ruff check ."
+fmt = "ruff format . && ruff check . --fix && rumdl fmt ."
+lint = "ruff format --check . && ruff check . && rumdl check ."
 type = "ty check"
 sec = "bandit -q -r src"
 test = "pytest"

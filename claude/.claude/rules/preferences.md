@@ -12,6 +12,9 @@ Every project. Project's own instructions win where they differ.
 - Code without its docs is half a change: README and docs land in the same commit.
 - Say it plainly. No filler, no AI slop.
 - One tool for each job. Tool not listed below → ask first.
+- The big model manages, the small ones work: Fable or Opus plans, hands each
+  piece to the cheapest agent that can do it (Haiku, Sonnet, another model that
+  is available), and always checks what comes back. Routing: CLAUDE.md.
 
 ponytail keeps code small, caveman text, rtk commands (efficiency stack, CLAUDE.md).
 Prompts, skills, rules and agents are written the same way: terse, no filler.
@@ -20,11 +23,11 @@ Prompts, skills, rules and agents are written the same way: terse, no filler.
 
 `ecc/` rules describe full rigor. What a project gets:
 
-| Project | Gets |
-| ------- | ---- |
-| Script, config, small tool | The change, checked the way it is used. No plan, no obligatory test file |
-| App with users, several modules, CI | Test per new behavior, diff review, security checklist where the surface exists, `docs/log.md` |
-| Large or complex: many contributors, money, auth, data that cannot be lost | Tests first, 80% coverage, written plan, RFC before a change of direction |
+| Project                                                                    | Gets                                                                                           |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Script, config, small tool                                                 | The change, checked the way it is used. No plan, no obligatory test file                       |
+| App with users, several modules, CI                                        | Test per new behavior, diff review, security checklist where the surface exists, `docs/log.md` |
+| Large or complex: many contributors, money, auth, data that cannot be lost | Tests first, 80% coverage, written plan, RFC before a change of direction                      |
 
 Move a project up when it grows into the next row; say so. I can ask for any of
 it at any size, and that wins. Log and RFC format: `project-state` skill.
@@ -38,34 +41,34 @@ it at any size, and that wins. Log and RFC format: `project-state` skill.
   PR required, no force-push, checks green where there is CI.
 - Public repo: CI, and CD where it applies:
 
-| Kind | Gets |
-| ---- | ---- |
-| Any | lint, types, tests on push and PR |
+| Kind    | Gets                                                                                      |
+| ------- | ----------------------------------------------------------------------------------------- |
+| Any     | lint, types, tests on push and PR                                                         |
 | Library | matrix: several Python versions × Linux and Windows; PyPI publish from the tag, automatic |
-| App | Docker image built and pushed from the tag, when it ships as one |
+| App     | Docker image built and pushed from the tag, when it ships as one                          |
 
 - Private repo: usually none of the above, unless I ask.
 
 ## Stack
 
-| Job | Tool | Not |
-| --- | ---- | --- |
-| API | FastAPI | Flask, Django |
-| Models and validation | Pydantic | dataclasses at a boundary |
-| Database | SQLModel on PostgreSQL | bare SQLAlchemy models, another ORM |
-| Settings | pydantic-settings | `os.environ` read around the code, python-dotenv |
-| AI agents | Pydantic AI (slim, graph, harness) | LangChain and the like |
-| HTTP client | httpx2 | requests, aiohttp |
-| Server-rendered pages | Jinja2 | |
-| A little interaction on a page | plain JavaScript, small and direct | a library for what ten lines do |
-| Interactive frontend | Preact, built by Vite (Vite+ in a new project) | another bundler |
-| React | only when Preact truly cannot do it (a library that needs it) | by default |
-| Between the two, now and then | Alpine or HTMX where one clearly fits; Datastar rarely | reaching for them by default |
-| Styling | Tailwind CSS | |
-| Email | templates, password recovery by email, Mailpit in development | |
-| Proxy | Caddy | Traefik, nginx |
-| Tests | pytest; Playwright end to end | unittest |
-| CI | GitHub Actions | |
+| Job                            | Tool                                                          | Not                                              |
+| ------------------------------ | ------------------------------------------------------------- | ------------------------------------------------ |
+| API                            | FastAPI                                                       | Flask, Django                                    |
+| Models and validation          | Pydantic                                                      | dataclasses at a boundary                        |
+| Database                       | SQLModel on PostgreSQL                                        | bare SQLAlchemy models, another ORM              |
+| Settings                       | pydantic-settings                                             | `os.environ` read around the code, python-dotenv |
+| AI agents                      | Pydantic AI (slim, graph, harness)                            | LangChain and the like                           |
+| HTTP client                    | httpx2                                                        | requests, aiohttp                                |
+| Server-rendered pages          | Jinja2                                                        |                                                  |
+| A little interaction on a page | plain JavaScript, small and direct                            | a library for what ten lines do                  |
+| Interactive frontend           | Preact, built by Vite (Vite+ in a new project)                | another bundler                                  |
+| React                          | only when Preact truly cannot do it (a library that needs it) | by default                                       |
+| Between the two, now and then  | Alpine or HTMX where one clearly fits; Datastar rarely        | reaching for them by default                     |
+| Styling                        | Tailwind CSS                                                  |                                                  |
+| Email                          | templates, password recovery by email, Mailpit in development |                                                  |
+| Proxy                          | Caddy                                                         | Traefik, nginx                                   |
+| Tests                          | pytest; Playwright end to end                                 | unittest                                         |
+| CI                             | GitHub Actions                                                |                                                  |
 
 New web project: the full-stack FastAPI template (JWT auth, hashed passwords,
 dark mode, generated frontend client) with the choices above.
@@ -84,26 +87,27 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
 
 ## Python tooling
 
-| Job | Tool | Not |
-| --- | ---- | --- |
-| Environment, running, publishing | `uv` | pip, poetry, pipenv, conda |
-| Format and lint | `ruff` | black, isort, flake8, pylint |
-| Types | `ty` | mypy; pyright only as the editor's LSP |
-| Security | `bandit` | |
-| Tasks | `taskipy` | Makefile, justfile, shell scripts for tasks |
+| Job                              | Tool                                    | Not                                         |
+| -------------------------------- | --------------------------------------- | ------------------------------------------- |
+| Environment, running, publishing | `uv`                                    | pip, poetry, pipenv, conda                  |
+| Format and lint                  | `ruff`                                  | black, isort, flake8, pylint                |
+| Types                            | `ty`                                    | mypy; pyright only as the editor's LSP      |
+| Security                         | `bandit`                                |                                             |
+| Tasks                            | `taskipy`                               | Makefile, justfile, shell scripts for tasks |
+| Markdown                         | `rumdl` (check and fmt; tables aligned) | markdownlint, prettier                      |
 
-`task check` order: `ruff format --check`, `ruff check`, `ty check`,
-`bandit -r src`, `pytest`. Starting `pyproject.toml`: Python skill.
+`task check` order: `ruff format --check`, `ruff check`, `rumdl check`,
+`ty check`, `bandit -r src`, `pytest`. Starting `pyproject.toml`: Python skill.
 
 Second layer, when the project is big enough for AI-written code to rot it. One
 tool each, in `task check` after `ty`:
 
-| Job | Tool |
-| --- | ---- |
-| Module boundaries, import cycles | `tach` |
-| Dead code | `vulture --min-confidence 100` |
-| Complexity | `xenon --max-absolute B` |
-| Patterns and flows `bandit` misses | `semgrep` |
-| CVEs in dependencies | `pip-audit` |
+| Job                                | Tool                           |
+| ---------------------------------- | ------------------------------ |
+| Module boundaries, import cycles   | `tach`                         |
+| Dead code                          | `vulture --min-confidence 100` |
+| Complexity                         | `xenon --max-absolute B`       |
+| Patterns and flows `bandit` misses | `semgrep`                      |
+| CVEs in dependencies               | `pip-audit`                    |
 
 Failing check → fix the code. Never turn it off, loosen it or skip it to pass.

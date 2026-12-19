@@ -6,7 +6,7 @@ Branches, versions and tags: `../preferences.md`.
 
 Repository's own style wins. Otherwise:
 
-```
+```text
 <type>: <description>
 
 <optional body>

@@ -36,11 +36,11 @@ project holds a floor.
 
 ## Severity
 
-| Level | Means | Action |
-| ----- | ----- | ------ |
-| CRITICAL | Vulnerability or data loss | Block: fix before merge |
-| HIGH | Bug or significant quality issue | Should fix before merge |
-| MEDIUM | Maintainability (unexplained file over 800 lines) | Consider |
-| LOW | Style | Optional |
+| Level    | Means                                             | Action                  |
+| -------- | ------------------------------------------------- | ----------------------- |
+| CRITICAL | Vulnerability or data loss                        | Block: fix before merge |
+| HIGH     | Bug or significant quality issue                  | Should fix before merge |
+| MEDIUM   | Maintainability (unexplained file over 800 lines) | Consider                |
+| LOW      | Style                                             | Optional                |
 
 Approve with no CRITICAL or HIGH. HIGH only → merge with caution. CRITICAL → block.
