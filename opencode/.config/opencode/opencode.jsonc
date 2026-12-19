@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "lsp": true,
+  // The rules Claude loads, from the same files.
+  "instructions": [
+    "~/.claude/rules/preferences.md",
+    "~/.claude/rules/ecc/*.md"
+  ],
   "provider": {
     "zai": {
       "npm": "@ai-sdk/openai-compatible",
