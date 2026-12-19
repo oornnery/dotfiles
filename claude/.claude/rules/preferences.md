@@ -18,6 +18,19 @@ In the manner of the Zen of Python:
 ponytail keeps the code small, caveman the text, rtk the commands (the
 efficiency stack in CLAUDE.md).
 
+## Rigor grows with the project
+
+The rules in `ecc/` describe full rigor. How much of it a project gets:
+
+| The project | What it gets |
+| ----------- | ------------ |
+| A script, a config, a small tool | The change, checked the way it will be used. No plan, no test file by obligation |
+| An app with users, several modules, CI | A test for each new behavior, a review of the diff, the security checklist where the code has that surface |
+| Large or complex: many contributors, money, auth, data that cannot be lost | Tests first, 80% coverage, a written plan, an RFC before a change of direction |
+
+Move a project up when it grows into the next row, and say so when you do. I
+can ask for any of it at any size, and that wins.
+
 ## Stack
 
 | Job | Tool | Not |
@@ -29,7 +42,9 @@ efficiency stack in CLAUDE.md).
 | AI agents | Pydantic AI (slim, graph, harness) | LangChain and the like |
 | HTTP client | httpx2 | requests, aiohttp |
 | Server-rendered pages | Jinja2 | |
+| A little interaction on a page | plain JavaScript, small and direct | a library for what ten lines do |
 | Interactive frontend | Preact, built by Vite (Vite+ in a new project) | React, another bundler |
+| Between the two, now and then | Alpine or HTMX, where one clearly fits; Datastar rarely | reaching for them by default |
 | Styling | Tailwind CSS | |
 | Email | templates, password recovery by email, Mailpit in development | |
 | Proxy | Caddy | Traefik, nginx |

@@ -1,44 +1,28 @@
-# Development Workflow
+# Development workflow
 
-> This file extends [common/git-workflow.md](./git-workflow.md) with the full feature development process that happens before git operations.
+> Extends [git-workflow.md](./git-workflow.md) with what happens before git.
 
-The Feature Implementation Workflow describes the development pipeline: research, planning, TDD, code review, and then committing to git.
+How much of this applies follows the project's size: see "Rigor grows with the
+project" in `../preferences.md`.
 
-## Feature Implementation Workflow
+## Always
 
-0. **Research & Reuse** _(mandatory before any new implementation)_
-   - **GitHub code search first:** Run `gh search repos` and `gh search code` to find existing implementations, templates, and patterns before writing anything new.
-   - **Library docs second:** Use Context7 or primary vendor docs to confirm API behavior, package usage, and version-specific details before implementing.
-   - **Exa only when the first two are insufficient:** Use Exa for broader web research or discovery after GitHub search and primary docs.
-   - **Check package registries:** Search npm, PyPI, crates.io, and other registries before writing utility code. Prefer battle-tested libraries over hand-rolled solutions.
-   - **Search for adaptable implementations:** Look for open-source projects that solve 80%+ of the problem and can be forked, ported, or wrapped.
-   - Prefer adopting or porting a proven approach over writing net-new code when it meets the requirement.
+- **Reuse first.** Look in the codebase, the standard library and the installed
+  dependencies before writing. For something new and non-trivial, check the
+  library's docs and whether a maintained package already does it.
+- **Verify what changed**, in proportion to the change.
 
-1. **Plan First**
-   - Use **planner** agent to create implementation plan
-   - Generate planning docs before coding: PRD, architecture, system_design, tech_doc, task_list
-   - Identify dependencies and risks
-   - Break down into phases
+## As the project grows
 
-2. **TDD Approach**
-   - Use **tdd-guide** agent
-   - Write tests first (RED)
-   - Implement to pass tests (GREEN)
-   - Refactor (IMPROVE)
-   - Verify 80%+ coverage
+1. **Plan** a change that spans several files or modules before writing it; a
+   short plan in the conversation is enough.
+2. **Test** the new behavior (see [testing.md](./testing.md)).
+3. **Review** the diff before it is called done (see [code-review.md](./code-review.md)).
+4. **Commit** with the format in [git-workflow.md](./git-workflow.md), when asked.
 
-3. **Code Review**
-   - Use **code-reviewer** agent immediately after writing code
-   - Address CRITICAL and HIGH issues
-   - Fix MEDIUM issues when possible
+## Large or complex, or when asked
 
-4. **Commit & Push**
-   - Detailed commit messages
-   - Follow conventional commits format
-   - See [git-workflow.md](./git-workflow.md) for commit message format and PR process
-
-5. **Pre-Review Checks**
-   - Verify all automated checks (CI/CD) are passing
-   - Resolve any merge conflicts
-   - Ensure branch is up to date with target branch
-   - Only request review after these checks pass
+- A written plan before coding: the requirement, the design, the tasks. An RFC
+  for a change of direction.
+- Tests first, 80% coverage.
+- CI green, conflicts resolved and the branch up to date before asking for review.

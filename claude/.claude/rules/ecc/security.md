@@ -2,7 +2,8 @@
 
 ## Mandatory Security Checks
 
-Before ANY commit:
+Before a commit, each one that the code has a surface for (a script has no
+CSRF, a CLI has no rate limit):
 - [ ] No hardcoded secrets (API keys, passwords, tokens)
 - [ ] All user inputs validated
 - [ ] SQL injection prevention (parameterized queries)

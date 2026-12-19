@@ -1,8 +1,10 @@
 # Coding Style
 
-## Immutability (CRITICAL)
+## Immutability
 
-ALWAYS create new objects, NEVER mutate existing ones:
+Prefer new objects to mutating existing ones, above all for data that is shared
+or crosses a boundary. Local mutation that is the language's idiom (building a
+list, a counter) is fine:
 
 ```
 // Pseudocode
@@ -48,7 +50,7 @@ MANY SMALL FILES > FEW LARGE FILES:
 
 ## Error Handling
 
-ALWAYS handle errors comprehensively:
+Handle errors where they can be dealt with:
 - Handle errors explicitly at every level
 - Provide user-friendly error messages in UI-facing code
 - Log detailed error context on the server side
@@ -56,7 +58,7 @@ ALWAYS handle errors comprehensively:
 
 ## Input Validation
 
-ALWAYS validate at system boundaries:
+Validate at system boundaries:
 - Validate all user input before processing
 - Use schema-based validation where available
 - Fail fast with clear error messages
@@ -99,4 +101,4 @@ Before marking work complete:
 - [ ] No deep nesting (>4 levels)
 - [ ] Proper error handling
 - [ ] No hardcoded values (use constants or config)
-- [ ] No mutation (immutable patterns used)
+- [ ] No mutation of shared data

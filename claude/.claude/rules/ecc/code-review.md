@@ -6,9 +6,13 @@ Code review ensures quality, security, and maintainability before code is merged
 
 ## When to Review
 
-**MANDATORY review triggers:**
+How deep a review goes follows the project's size ("Rigor grows with the
+project" in `../preferences.md`): a small change in a small project is read
+over, not put through an agent.
 
-- After writing or modifying code
+**Review triggers, in a project with users or CI:**
+
+- After writing or modifying non-trivial code
 - Before any commit to shared branches
 - When security-sensitive code is changed (auth, payments, user data)
 - When architectural changes are made
@@ -33,8 +37,8 @@ Before marking code complete:
 - [ ] Errors are handled explicitly
 - [ ] No hardcoded secrets or credentials
 - [ ] No console.log or debug statements
-- [ ] Tests exist for new functionality
-- [ ] Test coverage meets 80% minimum
+- [ ] Tests exist for new functionality, at the level the project asks
+- [ ] Coverage meets 80%, in a project that holds that floor
 
 ## Security Review Triggers
 
@@ -77,7 +81,7 @@ Use these agents for code review:
 2. Check security checklist first
 3. Review code quality checklist
 4. Run relevant tests
-5. Verify coverage >= 80%
+5. Verify coverage, where the project holds a floor
 6. Use appropriate agent for detailed review
 ```
 

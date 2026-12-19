@@ -1,57 +1,32 @@
-# Testing Requirements
+# Testing
 
-## Minimum Test Coverage: 80%
+How much of this applies follows the project's size: see "Rigor grows with the
+project" in `../preferences.md`. In a small project, check the change the way it
+will be used; a test file is not an obligation.
 
-Test Types (ALL required):
-1. **Unit Tests** - Individual functions, utilities, components
-2. **Integration Tests** - API endpoints, database operations
-3. **E2E Tests** - Critical user flows (framework chosen per language)
+## What a growing project gets
 
-## Test-Driven Development
+- A test for each new non-trivial behavior, and a regression test for each bug fixed.
+- Unit tests for functions and components; integration tests for API endpoints
+  and database operations; end-to-end tests for the critical user flows.
 
-MANDATORY workflow:
-1. Write test first (RED)
-2. Run test - it should FAIL
-3. Write minimal implementation (GREEN)
-4. Run test - it should PASS
-5. Refactor (IMPROVE)
-6. Verify coverage (80%+)
+## What a large or complex project gets, or any project when asked
 
-## Troubleshooting Test Failures
+- Tests first: write the test, see it fail, write the least code that passes,
+  refactor.
+- 80% coverage as the floor.
 
-1. Use **tdd-guide** agent
-2. Check test isolation
-3. Verify mocks are correct
-4. Fix implementation, not tests (unless tests are wrong)
+## When a test fails
 
-## Agent Support
+1. Check test isolation.
+2. Verify the mocks are correct.
+3. Fix the implementation, not the test, unless the test is wrong.
 
-- **tdd-guide** - Use PROACTIVELY for new features, enforces write-tests-first
+## Structure
 
-## Test Structure (AAA Pattern)
+Arrange, act, assert. Names that say the behavior under test:
 
-Prefer Arrange-Act-Assert structure for tests:
-
-```typescript
-test('calculates similarity correctly', () => {
-  // Arrange
-  const vector1 = [1, 0, 0]
-  const vector2 = [0, 1, 0]
-
-  // Act
-  const similarity = calculateCosineSimilarity(vector1, vector2)
-
-  // Assert
-  expect(similarity).toBe(0)
-})
-```
-
-### Test Naming
-
-Use descriptive names that explain the behavior under test:
-
-```typescript
-test('returns empty array when no markets match query', () => {})
-test('throws error when API key is missing', () => {})
-test('falls back to substring search when Redis is unavailable', () => {})
+```python
+def test_returns_empty_list_when_no_market_matches() -> None: ...
+def test_raises_when_api_key_is_missing() -> None: ...
 ```
