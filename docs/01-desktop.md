@@ -105,7 +105,8 @@ clients` shows the class and title of each window).
 
 One 1 to 5 for all the screens: `Super+2` shows 2 on the screen it is on, and
 every bar shows all five. `Super+Alt+←/→` sends the windows of this workspace
-to the one showing on the screen at that side.
+to the one showing on the screen at that side, and `Super+Alt+↓` swaps the
+screens' windows (with three, each screen's go to the next one at the right).
 The number keys are bound by key code, so they are the same on the US and the
 ABNT2 keyboard.
 

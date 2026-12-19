@@ -172,9 +172,10 @@ desktop, and the screenshot button of the bar.
 
 ```bash
 workspace send right   # this workspace's windows to the screen at the right
+workspace swap         # the screens trade windows (round, with more than two)
 ```
 
-`Super+Alt+←` and `Super+Alt+→` run it.
+`Super+Alt+←` and `Super+Alt+→` send, `Super+Alt+↓` swaps.
 
 ## pomodoro
 
