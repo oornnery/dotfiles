@@ -1,5 +1,9 @@
-# The baseline of a new Python project: uv, ruff, ty, bandit, pytest, taskipy.
-# Copy it, set the name, then `uv sync` and `uv run task check`.
+# A new project's baseline
+
+uv, ruff, ty, bandit, pytest, and taskipy as the task runner. Set the name, then
+`uv sync` and `uv run task check`.
+
+```toml
 [project]
 name = "myapp"
 version = "0.1.0"
@@ -75,3 +79,7 @@ type = "ty check"
 sec = "bandit -q -r src"
 test = "pytest"
 check = "task lint && task type && task sec && task test"
+```
+
+`task fmt` rewrites; `task check` only reports, in the order lint, types,
+security, tests. A check that fails is fixed in the code, never loosened.

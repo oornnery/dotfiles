@@ -14,9 +14,8 @@ component built by Vite, mounted on that page; the rest stays server-rendered.
 - Route/template/data/auth boundaries: `references/architecture.md`
 - Implementation workflow and patterns: `references/implementation.md`
 - Final behavior and release checks: `references/checklists.md`
-- Docker for a new project: `assets/docker/` (the Dockerfile, the Caddyfile) goes
-  to `docker/`; `assets/compose.yml`, `assets/dockerignore` (as `.dockerignore`)
-  and `assets/env.example` (as `.env`) go to the project root
+- Docker for a new project (the Dockerfile and the Caddyfile in `docker/`;
+  compose, `.dockerignore` and `.env` at the root): `references/docker.md`
 
 ## Rules
 
