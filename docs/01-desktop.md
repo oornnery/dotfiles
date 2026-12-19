@@ -101,11 +101,12 @@ clients` shows the class and title of each window).
 | `Super+Tab` / `Super+Shift+Tab`, `Super+Ctrl+→` / `←` | Next / previous workspace of the screen |
 | `Super+S` | Show or hide the scratchpad |
 | `Super+Shift+S` | Send the window to the scratchpad |
-| 3 fingers sideways | Switch workspace on the touchpad |
+| 4 fingers sideways | Switch workspace on the touchpad |
 
 One 1 to 5 for all the screens: `Super+2` shows 2 on the screen it is on, and
 every bar shows all five. `Super+Alt+←/→` sends the windows of this workspace
-to the one showing on the screen at that side.
+to the one showing on the screen at that side, and `Super+Alt+↓` swaps the
+screens' windows (with three, each screen's go to the next one at the right).
 The number keys are bound by key code, so they are the same on the US and the
 ABNT2 keyboard.
 
@@ -138,6 +139,8 @@ of the videos). `Enter` sets the one you are on.
 - Images and GIFs: awww, with a short transition.
 - Videos (mp4, webm, mkv, mov): mpvpaper, without sound and in a loop. It
   pauses while windows cover it, so it costs nothing when you are working.
+  It plays a lighter copy (the size that fills the monitors, 30 fps), made the first time,
+  so a 1440p 60 fps video does not keep the GPU busy.
 - The last one comes back when Hyprland starts.
 - A subfolder named after a theme (`~/Pictures/Wallpapers/gruvbox/`) goes with
   it: switching to that theme takes a wallpaper from there.

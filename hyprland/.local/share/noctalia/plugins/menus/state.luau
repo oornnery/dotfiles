@@ -1,7 +1,8 @@
 --!nonstrict
 -- A button of the bar whose icon says a state. Its command prints
 -- `<state> [label]`; the state picks the glyph and the color, the label goes
--- beside the icon. A state with no color keeps the bar's own.
+-- beside the icon. A state with no color keeps the bar's own; a state in
+-- `hidden` takes the button off the bar.
 --
 --   [widget.nightlight-button]
 --   type = "dots/menus:state"
@@ -9,6 +10,10 @@
 --   glyph = "sunset"
 --   [widget.nightlight-button.colors]
 --   on = "#e0af68"
+--
+--   [widget.pomodoro-active]
+--   command = "pomodoro bar"           # idle, focus 12m...
+--   hidden = ["idle"]                  # only while the timer runs
 --
 -- It asks again every half minute, and at once when a script says so:
 --   noctalia msg plugin dots/menus:state all refresh
@@ -28,6 +33,7 @@ local function refresh()
     barWidget.setColor(color)
     barWidget.setText(label or "")
     barWidget.setTooltip(noctalia.getConfig("tooltip"))
+    barWidget.setVisible(table.find(noctalia.getConfig("hidden") or {}, state) == nil)
   end)
 end
 

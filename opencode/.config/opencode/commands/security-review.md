@@ -1,6 +1,6 @@
 ---
 description: Audit this scope for concrete security issues. Do not edit.
-agent: security-reviewer
+agent: security
 subtask: false
 ---
 

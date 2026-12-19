@@ -1,12 +1,22 @@
 # OpenCode
 
-The maintained setup guide is [docs/configuration/ai-agents.md](../../../docs/configuration/ai-agents.md)
-in the dotfiles repository.
+Setup guide: [docs/07-ai.md](../../../docs/07-ai.md) in the dotfiles repository.
 
-Select modes with Tab or leader+a. The default is build/Terra; fast uses Luna,
-plan/reviewer use Sol, and deep/debugger/frontend/security-reviewer use Astra.
-Frontend work uses the shared impeccable skill. Commands are shortcuts to these
-modes, not separate agent implementations.
+Modes: Tab or leader+a. Each agent file names its model:
 
-Configuration: opencode.jsonc, agents/, commands/, tui.json.
-Runtime data and authentication are not distributed by Stow.
+| Agent                              | Model               |
+| ---------------------------------- | ------------------- |
+| build (default), verifier          | DeepSeek V4.1 Flash |
+| fast, explore                      | Qwen3.8 Flash       |
+| plan, reviewer, shape              | GLM 5.3             |
+| deep, debugger, frontend, security | Qwen3.8 Max         |
+
+Commands are shortcuts to these modes, not separate agents. Frontend work uses
+the shared impeccable skill.
+
+Rules: `opencode.jsonc` loads `~/.agents/rules/`, the files Claude links to, so
+the preferences and the coding rules are written once.
+
+Configuration: opencode.jsonc, cli.json (keys and interface plugins), agents/,
+commands/. Runtime data and
+authentication are not distributed by Stow.

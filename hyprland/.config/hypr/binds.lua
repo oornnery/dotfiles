@@ -96,6 +96,7 @@ for n = 1, 5 do
 end
 bind("SUPER + ALT + Left", "Send this workspace's windows to the left screen", hl.dsp.exec_cmd("workspace send left"))
 bind("SUPER + ALT + Right", "Send this workspace's windows to the right screen", hl.dsp.exec_cmd("workspace send right"))
+bind("SUPER + ALT + Down", "Swap the screens' windows (round, with more than two)", hl.dsp.exec_cmd("workspace swap"))
 bind("SUPER + Tab", "Next workspace (of this screen)", hl.dsp.focus({ workspace = "m+1" }))
 bind("SUPER + SHIFT + Tab", "Previous workspace (of this screen)", hl.dsp.focus({ workspace = "m-1" }))
 bind("SUPER + CTRL + Right", "Next workspace (of this screen)", hl.dsp.focus({ workspace = "m+1" }))

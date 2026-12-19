@@ -84,8 +84,9 @@ action = "shutdown"
 # --- The bar --------------------------------------------------------------------
 # Full width, 30 px, each group of blocks on the theme's lighter background
 # (theme.toml sets the corners, the bar's opacity and the icons' colors). The
-# updates, the night light and the timer are the plugin's state buttons: their
-# icon takes the color of the state their command prints, with its count.
+# updates, the night light, the timer and the fan are the plugin's state
+# buttons: their icon takes the color of the state their command prints, with
+# its count. While the timer runs, a second one stays out of the folded tools.
 # A click on a block opens Noctalia's own panel for it (system, calendar,
 # sound...); the buttons run the repo's commands. They open it
 # (panel-open) where Noctalia's own click toggles it: a click on the next block
@@ -104,8 +105,9 @@ capsule = true
 start = ["launcher", "workspaces", "active_window", "media"]
 center = ["clock"]
 end = [
-  "privacy", "tray", "group:tools", "group:system", "group:connect", "group:sound",
-  "keyboard_layout", "group:energy", "notifications", "session",
+  "privacy", "tray", "pomodoro-active", "group:tools", "group:system",
+  "group:connect", "group:sound", "keyboard_layout", "group:energy",
+  "notifications", "session",
 ]
 
 # The tools fold into their first icon, and open on hover.
@@ -119,7 +121,7 @@ members = [
 
 [[bar.main.capsule_group]]
 id = "system"
-members = ["cpu", "ram", "gpu", "disk"]
+members = ["cpu", "ram", "gpu", "temp", "fan", "disk"]
 
 [[bar.main.capsule_group]]
 id = "connect"
@@ -216,6 +218,18 @@ left = "exec pomodoro"
 right = "exec pomodoro skip"
 middle = "exec pomodoro stop"
 
+# The same timer out of the folded tools, on the bar only while it runs.
+[widget.pomodoro-active]
+type = "dots/menus:state"
+glyph = "hourglass"
+command = "pomodoro bar"
+hidden = ["idle"]
+tooltip = "Focus timer: pause, go on · right: skip this part · middle: stop"
+[widget.pomodoro-active.actions]
+left = "exec pomodoro"
+right = "exec pomodoro skip"
+middle = "exec pomodoro stop"
+
 [widget.caffeine]
 type = "caffeine"           # keep the screen on: hypridle waits
 
@@ -237,17 +251,41 @@ stat = "gpu_usage"
 [widget.gpu.actions]
 left = "panel-open control-center system"
 
+# The CPU's temperature with the thermometer, as Noctalia shows the GPU's (its
+# own icon for the CPU's is a flame).
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+glyph = "temperature"
+[widget.temp.actions]
+left = "panel-open control-center system"
+
 [widget.disk]
 type = "sysmon"
 stat = "disk_used_pct"
 [widget.disk.actions]
 left = "panel-open control-center system"
 
-# Its network block shows the connection in use only (the cable, here): this
-# one is always Wi-Fi, and opens the networks around.
+# The fan, from the first sensor that has one (sensors: acpi_fan here); not on
+# the bar where there is none. Noctalia's own blocks have no fan.
+[widget.fan]
+type = "dots/menus:state"
+glyph = "propeller"
+command = '''for f in /sys/class/hwmon/*/fan1_input; do read -r rpm < "$f"; break; done 2>/dev/null; case ${rpm:-} in "") echo none ;; 0) echo off ;; *) printf 'on %d.%dk\n' $((rpm / 1000)) $((rpm % 1000 / 100)) ;; esac'''
+hidden = ["none"]
+tooltip = "Fan speed, in thousands of RPM (4.9k: 4900)"
+[widget.fan.glyphs]
+off = "propeller-off"
+[widget.fan.actions]
+left = "panel-open control-center system"
+
+# Its network block shows the connection in use only: this one is Wi-Fi, and
+# opens the networks around; on the bar only while that is another (the cable).
 [widget.wifi-button]
-type = "custom_button"
+type = "dots/menus:state"
 glyph = "wifi"
+command = '''busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager PrimaryConnectionType 2>/dev/null | grep -q wireless && echo shown || echo on'''
+hidden = ["shown"]
 tooltip = "Wi-Fi: the networks around"
 [widget.wifi-button.actions]
 left = "panel-open control-center network"

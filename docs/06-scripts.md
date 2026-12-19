@@ -172,9 +172,10 @@ desktop, and the screenshot button of the bar.
 
 ```bash
 workspace send right   # this workspace's windows to the screen at the right
+workspace swap         # the screens trade windows (round, with more than two)
 ```
 
-`Super+Alt+←` and `Super+Alt+→` run it.
+`Super+Alt+←` and `Super+Alt+→` send, `Super+Alt+↓` swaps.
 
 ## pomodoro
 
@@ -220,7 +221,9 @@ wallpaper                                  # pick one, previews on the right
 ```
 
 Images and GIFs go through awww (with a transition), videos through mpvpaper:
-no sound, in a loop, paused while windows cover it. The files live in
+no sound, in a loop, paused while windows cover it. A video plays from a lighter
+copy (big enough to fill the monitors, the ultrawide included; at most 30 fps), made once in the background
+into `~/.cache/wallpaper`; until it is ready the video itself plays. The files live in
 `~/Pictures/Wallpapers`; `Super+Ctrl+W` lists them in the menus panel, with their picture,
 `Super+Ctrl+Shift+W` takes a random one. Hyprland sets the last one again when it
 starts. A subfolder with the name of a theme (`~/Pictures/Wallpapers/nord/`)

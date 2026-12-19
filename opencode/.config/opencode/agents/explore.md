@@ -21,8 +21,6 @@ permission:
   question: allow
   webfetch: allow
   websearch: allow
-  playwright_*: allow
-  chrome_devtools_*: allow
   bash:
     "*": deny
     "pwd": allow

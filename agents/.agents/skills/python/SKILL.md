@@ -1,36 +1,119 @@
 ---
 name: python
-description: Modern Python implementation, debugging, typing, packaging, asyncio, testing, and uv guidance. Use for Python source, pyproject.toml, pytest, Ruff, ty, libraries, CLIs, or services.
+description: My Python baseline - the pyproject.toml a project starts from (uv, ruff, ty, bandit, pytest, rumdl, taskipy), the task check order, and how I build a library or an API. Use when starting or configuring a Python project, a library release, or a FastAPI service.
 ---
 
-# Python engineering
+Existing project decisions win. Tools and what they replace: `rules/preferences.md`.
 
-Read project contract, `pyproject.toml`, active lockfile, Python version, nearest code
-and tests, then CI. Existing project decisions override these defaults.
+## Baseline
 
-## Reference map
+Set the name, then `uv sync` and `uv run task check`.
 
-- Core implementation and data modeling: `references/modern.md`
-- Type design and type-checking: `references/typing.md`
-- Async/concurrency/cancellation: `references/asyncio.md`
-- pytest and regression strategy: `references/testing.md`
-- Packaging, uv, scripts, and releases: `references/packaging.md`
+```toml
+[project]
+name = "myapp"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
 
-## Rules
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-- Prefer stdlib and installed packages.
-- Type public boundaries and non-obvious structures.
-- Validate external data before domain logic.
-- Keep exceptions specific and preserve cause when translating.
-- Use context managers for files, locks, transactions, clients, and resources.
-- Keep async code non-blocking and cancellation-safe.
-- Avoid mutable defaults, import side effects, hidden globals, broad exception
-  swallowing, and speculative abstractions.
-- Match configured formatter, linter, type checker, tests, and supported Python.
-- New non-trivial behavior gets a focused regression test.
+[tool.hatch.build.targets.wheel]
+packages = ["src/myapp"]
 
-## Verification
+[dependency-groups]
+dev = [
+    "bandit>=1.8",
+    "pytest>=8.0",
+    "pytest-cov>=6.0",
+    "ruff>=0.11",
+    "rumdl>=0.4",
+    "taskipy>=1.14",
+    "ty>=0.0.26",
+]
 
-Use the project's commands for the affected behavior. Packaging changes need an
-artifact/import check; typing changes need the configured checker. Ordinary edits
-do not require running every tool or the full suite after focused checks suffice.
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # import order
+    "UP",           # modern syntax
+    "B", "SIM",     # likely bugs, needless branches
+    "RUF", "C4",    # ruff's own, comprehensions
+    "N",            # naming
+    "PT",           # pytest style
+    "TC", "TID",    # typing-only imports, tidy imports
+    "PTH",          # pathlib over os.path
+    "PERF",         # small performance wins
+    "LOG", "G",     # logging
+    "S",            # security, with bandit
+    "C90",          # complexity (mccabe)
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]    # assert is what a test is for
+"**/__init__.py" = ["F401"]   # re-exports
+
+[tool.ruff.format]
+quote-style = "single"
+docstring-code-format = true
+
+[tool.ty.rules]
+all = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--tb=short"]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.rumdl]
+disable = ["MD013", "MD033"]   # line length, inline HTML
+
+[tool.rumdl.MD060]
+enabled = true
+style = "aligned"              # table columns padded to line up
+
+[tool.taskipy.tasks]
+fmt = "ruff format . && ruff check . --fix && rumdl fmt ."
+lint = "ruff format --check . && ruff check . && rumdl check ."
+type = "ty check"
+sec = "bandit -q -r src"
+test = "pytest"
+check = "task lint && task type && task sec && task test"
+```
+
+`task fmt` rewrites. `task check` only reports: lint (ruff, rumdl) → types (ty) →
+security (bandit) → tests (pytest). Failing check → fix the code, never loosen it.
+
+## Library
+
+- Public API small and explicit: what `__init__.py` exports is the contract; the
+  rest is private (`_module`).
+- Version from `0.0.1`, next patch per release, tag `vX.Y.Z`; minor for something
+  big or a beta line.
+- Public repo: CI matrix, several Python versions × Linux and Windows.
+- PyPI publish from the tag, automatic (trusted publishing, `uv build` + `uv publish`).
+- `py.typed`, a README that shows the first use, a changelog entry per release.
+
+## API
+
+- FastAPI, SQLModel on PostgreSQL, pydantic-settings.
+- Validate at the edge: request and response models at the route, nothing
+  unvalidated past it.
+- Logic out of the routes: route → service → storage. Routes parse, call, answer.
+- Settings in one `Settings` class, read once; no `os.environ` around the code.
+- Explicit transactions; schema changes by Alembic migration, never by hand.
+- Server owns authorization; check it in the service, not only in the route.

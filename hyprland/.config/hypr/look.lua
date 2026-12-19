@@ -53,6 +53,6 @@ hl.animation({ leaf = "fade", enabled = true, speed = 2.4, bezier = "quick" })
 hl.animation({ leaf = "layers", enabled = true, speed = 3, bezier = "easeOutQuint" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 3.2, bezier = "easeOutQuint", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.2, bezier = "linear", style = "fade" })
--- Side to side, like the three finger swipe (input.lua); the scratchpad from above.
+-- Side to side, like the four finger swipe (input.lua); the scratchpad from above.
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slidevert" })

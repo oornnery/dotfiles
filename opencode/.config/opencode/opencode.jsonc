@@ -1,6 +1,14 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "lsp": true,
+  // Installed by pacman: it cannot update itself; `update` (pacman) does.
+  "update": "disable",
+  // The contract and the rules Claude loads too, from agents/.
+  "instructions": [
+    "~/.agents/CONTRACT.md",
+    "~/.agents/rules/preferences.md",
+    "~/.agents/rules/ecc/*.md"
+  ],
   "provider": {
     "zai": {
       "npm": "@ai-sdk/openai-compatible",
@@ -65,11 +73,9 @@
     }
   },
   "plugin": [
-    "@franlol/opencode-md-table-formatter@0.0.6",
-    "@tarquinen/opencode-dcp@3.1.14",
-    "@mohak34/opencode-notifier@0.2.8",
-    "cc-safety-net@1.0.6",
-    "opencode-update-notifier@0.3.3"
+    "@tarquinen/opencode-dcp@3.2.2",
+    "@mohak34/opencode-notifier@1.4.0",
+    "cc-safety-net@2.10.1"
   ],
   "model": "opencode-go/deepseek-v4.1-flash",
   "small_model": "opencode-go/qwen3.8-flash",
@@ -77,32 +83,6 @@
     "context7": {
       "type": "remote",
       "url": "https://mcp.context7.com/mcp",
-      "enabled": true
-    },
-    "playwright": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@playwright/mcp@0.0.78"
-      ],
-      "enabled": true
-    },
-    "chrome_devtools": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "chrome-devtools-mcp@1.8.0",
-        "--headless",
-        "--isolated",
-        "--no-usage-statistics",
-        "--no-performance-crux"
-      ],
-      "environment": {
-        "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1"
-      },
-      "timeout": 60000,
       "enabled": true
     },
     "cloudflare": {
@@ -124,8 +104,6 @@
   "permission": {
     "github_*": "ask",
     "cloudflare_*": "ask",
-    "chrome_devtools_*": "allow",
-    "playwright_*": "allow",
     "external_directory": {
       "~/proj/**": "allow"
     },
