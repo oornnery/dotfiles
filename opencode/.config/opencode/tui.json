@@ -10,7 +10,7 @@
     "agent_cycle_reverse": "shift+tab"
   },
   "plugin": [
-    "@tarquinen/opencode-dcp@3.1.14",
+    "@tarquinen/opencode-dcp@3.2.2",
     [
       "oc-plugin-gitgud@0.1.8",
       {
@@ -18,7 +18,7 @@
       }
     ],
     "opencode-statusline@2.0.4",
-    "opencode-project-panel@0.1.4",
-    "opencode-subagent-statusline@1.2.1"
+    "opencode-project-panel@0.1.9",
+    "opencode-subagent-statusline@2.1.2"
   ]
 }

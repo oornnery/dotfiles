@@ -70,11 +70,10 @@
     }
   },
   "plugin": [
-    "@franlol/opencode-md-table-formatter@0.0.6",
-    "@tarquinen/opencode-dcp@3.1.14",
-    "@mohak34/opencode-notifier@0.2.8",
-    "cc-safety-net@1.0.6",
-    "opencode-update-notifier@0.3.3"
+    "@tarquinen/opencode-dcp@3.2.2",
+    "@mohak34/opencode-notifier@1.4.0",
+    "cc-safety-net@2.10.1",
+    "opencode-update-notifier@0.4.0"
   ],
   "model": "opencode-go/deepseek-v4.1-flash",
   "small_model": "opencode-go/qwen3.8-flash",
@@ -89,7 +88,7 @@
       "command": [
         "npx",
         "-y",
-        "@playwright/mcp@0.0.78"
+        "@playwright/mcp@0.0.88"
       ],
       "enabled": true
     },
@@ -98,7 +97,7 @@
       "command": [
         "npx",
         "-y",
-        "chrome-devtools-mcp@1.8.0",
+        "chrome-devtools-mcp@1.17.0",
         "--headless",
         "--isolated",
         "--no-usage-statistics",
