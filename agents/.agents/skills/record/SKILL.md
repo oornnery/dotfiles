@@ -1,5 +1,5 @@
 ---
-name: project-state
+name: record
 description: Keep a project's record - the work log (docs/log.md) and RFCs (docs/rfc/) - and hand work over across sessions. Use when work spans sessions, a decision changes direction, or the user asks for history, a log, an RFC or a handoff.
 ---
 

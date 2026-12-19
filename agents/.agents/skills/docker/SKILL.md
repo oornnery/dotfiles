@@ -1,4 +1,7 @@
-# Docker
+---
+name: docker
+description: My Docker layout - Dockerfiles in docker/, compose.yml, .dockerignore and .env at the root, Caddy as the proxy. Use when adding Docker, compose or a reverse proxy to a project.
+---
 
 The Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
 `.env` at the project root. Caddy is the proxy.

@@ -31,7 +31,7 @@ Prompts, skills, rules and agents are written the same way: terse, no filler.
 | Large or complex: many contributors, money, auth, data that cannot be lost | Tests first, 80% coverage, written plan, RFC before a change of direction                      |
 
 Move a project up when it grows into the next row; say so. I can ask for any of
-it at any size, and that wins. Log and RFC format: `project-state` skill.
+it at any size, and that wins. Log and RFC format: `record` skill.
 
 ## Versions, branches, repos
 
@@ -98,7 +98,7 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
 | Markdown                         | `rumdl` (check and fmt; tables aligned) | markdownlint, prettier                      |
 
 `task check` order: `ruff format --check`, `ruff check`, `rumdl check`,
-`ty check`, `bandit -r src`, `pytest`. Starting `pyproject.toml`: Python skill.
+`ty check`, `bandit -r src`, `pytest`. Starting `pyproject.toml`: `python` skill.
 
 Second layer, when the project is big enough for AI-written code to rot it. One
 tool each, in `task check` after `ty`:
