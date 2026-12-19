@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "keybinds": {
+    "session.interrupt": "escape,ctrl+c",
+    "session.child.first": "<leader>down,ctrl+alt+j",
+    "session.parent": "ctrl+alt+k",
+    "agent.list": "<leader>a",
+    "agent.cycle": "tab",
+    "agent.cycle.reverse": "shift+tab"
+  },
+  "plugins": [
+    "@tarquinen/opencode-dcp@3.2.2",
+    {
+      "package": "oc-plugin-gitgud@0.1.8",
+      "options": {
+        "replace_sidebar_files": true
+      }
+    },
+    "opencode-statusline@2.0.4",
+    "opencode-project-panel@0.1.9",
+    "opencode-subagent-statusline@2.1.2"
+  ]
+}

@@ -17,5 +17,6 @@ the shared impeccable skill.
 Rules: `opencode.jsonc` loads the files Claude loads (`~/.claude/rules/`), so
 the preferences and the coding rules are written once.
 
-Configuration: opencode.jsonc, agents/, commands/, tui.json. Runtime data and
+Configuration: opencode.jsonc, cli.json (keys and interface plugins), agents/,
+commands/. Runtime data and
 authentication are not distributed by Stow.
