@@ -94,7 +94,6 @@
     ]
   },
   "enabledPlugins": {
-    "ck@cavekit-marketplace": true,
     "ponytail@ponytail": true,
     "pyright-lsp@claude-plugins-official": true,
     "codex@openai-codex": true,
@@ -109,12 +108,6 @@
     "ai-memory@ai-memory": true
   },
   "extraKnownMarketplaces": {
-    "cavekit-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/cavekit"
-      }
-    },
     "ponytail": {
       "source": {
         "source": "github",

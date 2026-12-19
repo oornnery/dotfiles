@@ -27,6 +27,8 @@ One entry per work session, newest first, append-only. Facts verified, not plans
 - `Checked` names the command and the real result. Not run → say not run.
 - `Left` only when something is. Move it to `TODO.md` if it outlives the week.
 - Write the entry at the end of the session, in the same commit as the work or right after.
+- A bug gets one more line, so it cannot come back the same way:
+  `Bug: <root cause> → <the rule that would have caught it> → <test that holds it>`.
 
 ## RFC: `docs/rfc/NNNN-short-title.md`
 

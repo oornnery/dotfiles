@@ -12,9 +12,10 @@ Every project. Project's own instructions win where they differ.
 - Code without its docs is half a change: README and docs land in the same commit.
 - Say it plainly. No filler, no AI slop.
 - One tool for each job. Tool not listed below → ask first.
-- The big model manages, the small ones work: Fable or Opus plans, hands each
-  piece to the cheapest agent that can do it (Haiku, Sonnet, another model that
-  is available), and always checks what comes back. Routing: CLAUDE.md.
+- The big model manages, the small ones work: the strongest model in the session
+  plans, hands each piece to the cheapest model that does that piece well, and
+  always checks what comes back. No fixed list: Claude or not, and a newer,
+  cheaper model that does the job takes the place. Today's names: CLAUDE.md.
 
 ponytail keeps code small, caveman text, rtk commands (efficiency stack, CLAUDE.md).
 Prompts, skills, rules and agents are written the same way: terse, no filler.
