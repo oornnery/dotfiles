@@ -86,6 +86,17 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
 - Patterns: <https://component.gallery/components/>. basicmachines-co/basic-components:
   reference only, unmaintained, never a dependency.
 
+## Shell
+
+- Glue, automation, one-off data work → a Bash script, not Python calling
+  `subprocess`. In a session too: a pipeline before a throwaway Python file.
+- Unix tools first: `grep`, `sed`, `awk`, `jq` (JSON), `yq` (YAML, TOML),
+  `curl` (HTTP), `rtk`.
+- `set -euo pipefail`, variables quoted, `shellcheck` clean.
+- Becomes Python when it needs real data structures, error handling beyond exit
+  codes, or tests. Then it is a program, not a script that shells out.
+- taskipy still names a Python project's tasks; a task may call a script.
+
 ## Python tooling
 
 | Job                              | Tool                                    | Not                                         |
