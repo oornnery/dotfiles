@@ -3,6 +3,8 @@
   "keybinds": {
     "session.interrupt": "escape,ctrl+c",
     "session.child.first": "<leader>down,ctrl+alt+j",
+    "session.child.next": "ctrl+alt+l",
+    "session.child.previous": "ctrl+alt+h",
     "session.parent": "ctrl+alt+k",
     "agent.list": "<leader>a",
     "agent.cycle": "tab",
@@ -17,7 +19,6 @@
       }
     },
     "opencode-statusline@2.0.4",
-    "opencode-project-panel@0.1.9",
     "opencode-subagent-statusline@2.1.2"
   ]
 }
