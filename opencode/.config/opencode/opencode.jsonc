@@ -3,10 +3,10 @@
   "lsp": true,
   // Installed by pacman: it cannot update itself; `update` (pacman) does.
   "update": "disable",
-  // The rules Claude loads, from the same files.
+  // The rules Claude loads too, from agents/.
   "instructions": [
-    "~/.claude/rules/preferences.md",
-    "~/.claude/rules/ecc/*.md"
+    "~/.agents/rules/preferences.md",
+    "~/.agents/rules/ecc/*.md"
   ],
   "provider": {
     "zai": {

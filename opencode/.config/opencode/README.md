@@ -14,7 +14,7 @@ Modes: Tab or leader+a. Each agent file names its model:
 Commands are shortcuts to these modes, not separate agents. Frontend work uses
 the shared impeccable skill.
 
-Rules: `opencode.jsonc` loads the files Claude loads (`~/.claude/rules/`), so
+Rules: `opencode.jsonc` loads `~/.agents/rules/`, the files Claude links to, so
 the preferences and the coding rules are written once.
 
 Configuration: opencode.jsonc, cli.json (keys and interface plugins), agents/,
