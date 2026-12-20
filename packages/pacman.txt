@@ -22,4 +22,5 @@ bash-language-server lua-language-server marksman taplo-cli yaml-language-server
 
 # AI (claude-code is in the AUR)
 opencode
+ollama                  # local models, on 127.0.0.1:11434
 nodejs npm              # npm tools
