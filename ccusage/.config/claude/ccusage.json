@@ -1,0 +1,7 @@
+{
+  "$schema": "https://ccusage.com/config-schema.json",
+  "defaults": {
+    "noCost": true,
+    "offline": true
+  }
+}

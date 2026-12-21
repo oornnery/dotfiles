@@ -47,6 +47,7 @@ dots help theme       # the docs of one: its section here, in glow
 | `reload [what]` | Load a part again: `hypr`, `noctalia` (its config and colors; started when it is not running), `hypridle`, `shell`, `wallpaper`, `portal` (screen sharing), `audio` (PipeWire), or `all` (the desktop ones and the shell) |
 | `edit` | Pick a file of the repo and open it in the editor |
 | `status` | What changed in the repo and was not committed or pushed |
+| `usage [args]` | Tokens used per day, by model (`ccusage`; `blocks --live` for the 5-hour window) |
 | `link` | Link the repo into `$HOME` again (`install.sh links`), after adding or moving files |
 | `pull` | The one command after a change: `git pull`, then what changed since the last `dots pull` (so a `git pull` of your own counts too): `install.sh packages links`, the theme again, a reload of the desktop parts, and of the shell when its files changed |
 | `install [step]...` | `install.sh` |

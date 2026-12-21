@@ -2,7 +2,14 @@
 # (`mise use node@22` writes it), and entering the folder switches to them.
 [tools]
 "github:thehumanworks/jevgrep" = "latest"
+# Tokens used per day and per 5-hour block, from the logs of Claude Code, Codex and
+# opencode. Pinned to the version whose package was read.
+"npm:ccusage" = "20.1.4"
 node = "lts"
+
+# Opt out of the anonymous usage pings a tool may send (ccusage honors it).
+[env]
+DO_NOT_TRACK = "1"
 
 [settings]
 # Also read the .nvmrc and .node-version files projects already have.
