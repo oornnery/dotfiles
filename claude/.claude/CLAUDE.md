@@ -30,6 +30,8 @@ models available in the current session; availability and names can change.
   did; `ai-memory doctor` shows what it captured.
 - **caveman** compresses prose. `/caveman` for one session, or the `Caveman` output
   style in `/config` to make it the default. Code, commits and error text stay verbatim.
+- **ccusage** (mise) reports the tokens used from the local logs of Claude Code, Codex
+  and opencode: `cu`, `cu blocks --live` for the 5-hour window, `dots usage`.
 - **ponytail** (plugin) cuts unnecessary *code*: YAGNI, reuse, stdlib first.
 - **impeccable** is the UI design and critique playbook set.
 - **emil-design-eng** (on trial) covers interaction and animation polish.

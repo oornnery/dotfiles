@@ -1,6 +1,6 @@
 ---
 name: python
-description: My Python baseline - the pyproject.toml a project starts from (uv, ruff, ty, bandit, pip-audit, pytest, rumdl, taskipy), the task check order, and how I build a library or an API. Use when starting or configuring a Python project, a library release, or a FastAPI service.
+description: My Python baseline - the pyproject.toml a project starts from (uv, ruff, ty, bandit, pip-audit, pytest, rumdl, taskipy), the task check order, the GitHub Actions workflows (check, test, publish), and how I build a library or an API. Use when starting or configuring a Python project, its CI, a library release, or a FastAPI service.
 ---
 
 Existing project decisions win. Tools and what they replace: `rules/preferences.md`.
@@ -115,14 +115,110 @@ check = "task lint && task type && task sec && task test"
 `task fmt` rewrites. `task check` only reports: lint (ruff, rumdl) → types (ty) →
 security (bandit, pip-audit for CVEs in dependencies) → tests (pytest). Failing check → fix the code, never loosen it.
 
+## CI
+
+GitHub Actions, public repos. One file per job; the file name, the workflow
+`name:` and the check the PR shows are the same word, fixed across projects:
+
+| File          | Runs on  | Does                                                        |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `check.yml`   | push, PR | `task lint`, `task type`, `task sec`. Linux only            |
+| `test.yml`    | push, PR | `task test`. A library: Python versions × Linux and Windows |
+| `publish.yml` | tag `v*` | `uv build`, then PyPI (library only)                        |
+| `image.yml`   | tag `v*` | The Docker image to ghcr.io (app only: `docker` skill)      |
+
+`check` and `test` are the required checks on `master`. Triggers: `push` to
+`master` and `dev`, `pull_request` to `master`. Third-party actions by major tag
+(`@v7`); `permissions: contents: read` on top, wider only on the job that needs it.
+A private repo gets none of this unless asked.
+
+`.github/workflows/check.yml`:
+
+```yaml
+name: check
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked
+      - name: Format and lint
+        run: uv run task lint
+      - name: Types
+        run: uv run task type
+      - name: Security
+        run: uv run task sec
+```
+
+`.github/workflows/test.yml` (an app: drop the matrix, keep `ubuntu-latest`):
+
+```yaml
+name: test
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]   # `requires-python` up to the newest stable
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run task test
+```
+
+`.github/workflows/publish.yml`: trusted publishing, no token stored. Register the
+project at pypi.org (Publishing → GitHub, workflow `publish.yml`, environment
+`pypi`) once.
+
+```yaml
+name: publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write          # trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+```
+
+The tag must equal `version` in `pyproject.toml` (`vX.Y.Z`): bump, commit, then tag.
+
 ## Library
 
 - Public API small and explicit: what `__init__.py` exports is the contract; the
   rest is private (`_module`).
 - Version from `0.0.1`, next patch per release, tag `vX.Y.Z`; minor for something
   big or a beta line.
-- Public repo: CI matrix, several Python versions × Linux and Windows.
-- PyPI publish from the tag, automatic (trusted publishing, `uv build` + `uv publish`).
+- Public repo: CI as above, with the matrix and `publish.yml` from the tag.
 - `py.typed`, a README that shows the first use, a changelog entry per release.
 
 ## API

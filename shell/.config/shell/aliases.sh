@@ -70,6 +70,9 @@ alias va='source .venv/bin/activate'
 # Snippets: snip runs one, Ctrl-X Ctrl-R puts one on the line
 alias snip='pet exec'
 
+# Tokens used (ccusage): cu, cu blocks --live, cu session
+alias cu='ccusage'
+
 # Network
 alias ports='ss -tulpn'
 alias myip='curl -s https://ifconfig.me; echo'
