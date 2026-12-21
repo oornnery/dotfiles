@@ -32,7 +32,9 @@ Prompts, skills, rules and agents are written the same way: terse, no filler.
 | Large or complex: many contributors, money, auth, data that cannot be lost | Tests first, 80% coverage, written plan, RFC before a change of direction                      |
 
 Move a project up when it grows into the next row; say so. I can ask for any of
-it at any size, and that wins. Log and RFC format: `record` skill.
+it at any size, and that wins. Log and RFC format: `record` skill. Pending
+items of a started project with a GitHub repo go to issues and a board (`record`
+skill); an idea that is only a `TODO.md` stays that.
 
 ## Versions, branches, repos
 

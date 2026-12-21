@@ -1,6 +1,6 @@
 ---
 name: record
-description: Keep a project's record - the work log (docs/log.md) and RFCs (docs/rfc/) - and hand work over across sessions. Use when work spans sessions, a decision changes direction, or the user asks for history, a log, an RFC or a handoff.
+description: Keep a project's record - the work log (docs/log.md) and RFCs (docs/rfc/) - keep the pending items of a started project as GitHub issues and a board, and hand work over across sessions. Use when work spans sessions, a decision changes direction, or the user asks for history, a log, an RFC, a handoff, issues or a board.
 ---
 
 Two files carry a project's history. Nothing else: no SPEC/DESIGN/.spec/.mem
@@ -57,6 +57,34 @@ What gets better, what gets worse, what must be watched.
 - An accepted RFC is not edited to mean something else: write a new one, mark
   the old `superseded by`.
 - Rejected ones stay: they stop the same debate from reopening.
+
+## Pending work on GitHub
+
+Every project with a GitHub repo whose work has started. `TODO.md` stays the list;
+issues and a board mirror it, so closing an item changes both in the same change.
+A project that is only a `TODO.md` (an idea, not started) stays that way: no issues,
+no board. When the work starts, mirror the file then.
+
+- One issue per real pending item: what is left, bugs whose cause is not found,
+  manual checks never done. Short title; body with the context and a checklist.
+  Labels the repo already has (`bug`, `enhancement`, `documentation`); make none.
+- A milestone per plan in phases, one issue per phase pointing to its RFC.
+- A board named like the project, linked to the repo, issues in `Todo`:
+
+  ```bash
+  gh project create --owner <owner> --title <name>
+  gh project link <number> --owner <owner> --repo <repo>
+  gh project item-add <number> --owner <owner> --url <issue-url>
+  gh project field-list <number> --owner <owner>    # the Status ids
+  gh project item-edit --id <item> --project-id <project> --field-id <status> --single-select-option-id <option>
+  ```
+
+  Needs the `project` scope: `gh auth refresh -s project`, which only the user
+  runs. The board starts private, as a table; the Board (columns) view is made
+  on the page, because the API cannot create views.
+- List what is pending from what the project records (log, `TODO.md`, RFCs, open
+  PRs); invent no item. No private data or secret in an issue of a public repo.
+  An issue that no longer makes sense is closed as not planned, with the reason.
 
 ## Handoff
 
