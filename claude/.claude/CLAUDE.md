@@ -11,14 +11,25 @@ definition. `Explore` and `Plan` are built in — do not duplicate them.
 
 ### Model routing
 
-All custom subagent models may be used across projects. Use Opus and Fable to orchestrate
-and validate that work meets the request with high quality and accuracy. Default coding and
-mechanical work goes to DeepSeek V4.1 Flash 1214; reserve Kimi K3.1 Pro, DeepSeek V4 Pro,
-GLM, Qwen, Grok, Gemini, and Jev for the hard parts. Use decision-specialized models for
-choices and trade-offs. These models share one OpenCode Go 5-hour limit, and the heavy
-ones exhaust it quickly: run at most 2 agents at once, keep briefs short, do small tasks
-directly, and ask before falling back to Claude models when the limit is hit. Check the
-models available in the current session; availability and names can change.
+Opus and Fable orchestrate: they plan, hand each piece to the cheapest model that does
+it well, and check what comes back. Two pools:
+
+| Piece                                           | OpenCode Go, first choice                              | Claude, fallback                                              |
+| ----------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
+| Mechanical, bounded: docs, renames, small edits | DeepSeek V4.1 Flash 1214                               | Haiku (`fast`)                                                |
+| Default coding, tests, a small diff             | DeepSeek V4.1 Flash 1214, Qwen                         | Sonnet (`verifier`, `claude-sonnet-5-5`)                      |
+| The hard parts: design, root cause, security    | Kimi K3.1 Pro, DeepSeek V4 Pro, GLM, Grok, Gemini, Jev | Opus (`deep`, `debugger`, `reviewer`, `security`, `frontend`) |
+| Choices and trade-offs                          | The decision models (Gemini Decision, Luna Decision)   | Opus, or the orchestrator itself                              |
+
+The named agents above already run on Claude, so the OpenCode limit never stops them.
+OpenCode Go shares one 5-hour limit and the heavy models exhaust it: at most 2 agents
+at once, short briefs, small tasks done directly. Check the models the session lists;
+names change.
+
+**Limit hit** (the error says quota, rate limit or usage limit): do not ask, do not wait,
+do not stop. Re-run the same brief on the Claude tier of its row, say in one line which
+model took over, and keep going. Never retry the limited model in a loop; try OpenCode
+again at the next dispatch after the window (5 hours) has passed.
 
 ## Efficiency stack
 

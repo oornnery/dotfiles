@@ -1,6 +1,6 @@
 ---
 name: python
-description: My Python baseline - the pyproject.toml a project starts from (uv, ruff, ty, bandit, pip-audit, pytest, rumdl, taskipy), the task check order, the GitHub Actions workflows (check, test, publish), and how I build a library or an API. Use when starting or configuring a Python project, its CI, a library release, or a FastAPI service.
+description: My Python baseline - the pyproject.toml a project starts from (uv, ruff, ty, bandit, pip-audit, pytest, rumdl, taskipy), the task check order, the GitHub Actions workflows (lint, test, publish), and how I build a library or an API. Use when starting or configuring a Python project, its CI, a library release, or a FastAPI service.
 ---
 
 Existing project decisions win. Tools and what they replace: `rules/preferences.md`.
@@ -122,20 +122,21 @@ GitHub Actions, public repos. One file per job; the file name, the workflow
 
 | File          | Runs on  | Does                                                        |
 | ------------- | -------- | ----------------------------------------------------------- |
-| `check.yml`   | push, PR | `task lint`, `task type`, `task sec`. Linux only            |
+| `lint.yml`    | push, PR | `task lint`, `task type`, `task sec`. Linux only            |
 | `test.yml`    | push, PR | `task test`. A library: Python versions × Linux and Windows |
 | `publish.yml` | tag `v*` | `uv build`, then PyPI (library only)                        |
 | `image.yml`   | tag `v*` | The Docker image to ghcr.io (app only: `docker` skill)      |
 
-`check` and `test` are the required checks on `master`. Triggers: `push` to
+`lint` and `test` are the required checks on `master`. (`task check` locally
+runs all of them, tests included.) Triggers: `push` to
 `master` and `dev`, `pull_request` to `master`. Third-party actions by major tag
 (`@v7`); `permissions: contents: read` on top, wider only on the job that needs it.
 A private repo gets none of this unless asked.
 
-`.github/workflows/check.yml`:
+`.github/workflows/lint.yml`:
 
 ```yaml
-name: check
+name: lint
 on:
   push:
     branches: [master, dev]
@@ -144,7 +145,7 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -216,8 +217,7 @@ The tag must equal `version` in `pyproject.toml` (`vX.Y.Z`): bump, commit, then 
 
 - Public API small and explicit: what `__init__.py` exports is the contract; the
   rest is private (`_module`).
-- Version from `0.0.1`, next patch per release, tag `vX.Y.Z`; minor for something
-  big or a beta line.
+- Version and tag: `rules/preferences.md` (from `0.0.1`, tag `vX.Y.Z`).
 - Public repo: CI as above, with the matrix and `publish.yml` from the tag.
 - `py.typed`, a README that shows the first use, a changelog entry per release.
 

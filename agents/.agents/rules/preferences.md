@@ -11,7 +11,8 @@ Every project. Project's own instructions win where they differ.
 - Reuse before writing. Delete before adding.
 - Code without its docs is half a change: README and docs land in the same commit.
 - Say it plainly. No filler, no AI slop.
-- One tool for each job. Tool not listed below → ask first.
+- One tool for each job. Tool not listed below or in the efficiency stack
+  (`CLAUDE.md`) → ask first.
 - The big model manages, the small ones work: the strongest model in the session
   plans, hands each piece to the cheapest model that does that piece well, and
   always checks what comes back. No fixed list: Claude or not, and a newer,
@@ -41,11 +42,11 @@ it at any size, and that wins. Log and RFC format: `record` skill.
 - New repo starts private; I usually ask you to create it. Protect `master`:
   PR required, no force-push, checks green where there is CI.
 - Public repo: CI, and CD where it applies. One workflow per job, named
-  `check`, `test`, `publish`, `image` (templates: `python` and `docker` skills):
+  `lint`, `test`, `publish`, `image` (templates: `python` and `docker` skills):
 
 | Kind    | Gets                                                                                       |
 | ------- | ------------------------------------------------------------------------------------------ |
-| Any     | `check` (format, lint, types, security) and `test`, on push and PR; required on `master`   |
+| Any     | `lint` (format, lint, types, security) and `test`, on push and PR; required on `master`    |
 | Library | `test` as a matrix: several Python versions × Linux and Windows; `publish` to PyPI on tag  |
 | App     | `image`: the Docker image to ghcr.io on tag, when it ships as one                          |
 
