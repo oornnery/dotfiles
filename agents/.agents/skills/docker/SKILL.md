@@ -1,6 +1,6 @@
 ---
 name: docker
-description: My Docker layout - Dockerfiles in docker/, compose.yml, .dockerignore and .env at the root, Caddy as the proxy. Use when adding Docker, compose or a reverse proxy to a project.
+description: My Docker layout - Dockerfiles in docker/, compose.yml, .dockerignore and .env at the root, Caddy as the proxy, the image workflow to ghcr.io. Use when adding Docker, compose, a reverse proxy or an image build to a project.
 ---
 
 The Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
@@ -104,3 +104,49 @@ __pycache__
 node_modules
 dist
 ```
+
+## Image on GitHub
+
+A public app that ships as an image: `image.yml`, from the tag `vX.Y.Z`, to
+`ghcr.io/<owner>/<repo>` with the tags `X.Y.Z` and `latest`. The name is fixed
+across projects (`ci` section of the `python` skill). No token: the built-in
+`GITHUB_TOKEN` pushes to the repo's own package.
+
+```yaml
+name: image
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+```
+
+The package is private until set public in its GitHub settings.

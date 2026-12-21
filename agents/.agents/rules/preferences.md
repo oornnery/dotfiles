@@ -40,13 +40,14 @@ it at any size, and that wins. Log and RFC format: `record` skill.
 - Branches: `master` and `dev`. Work lands on `dev`; `master` gets it by PR.
 - New repo starts private; I usually ask you to create it. Protect `master`:
   PR required, no force-push, checks green where there is CI.
-- Public repo: CI, and CD where it applies:
+- Public repo: CI, and CD where it applies. One workflow per job, named
+  `check`, `test`, `publish`, `image` (templates: `python` and `docker` skills):
 
-| Kind    | Gets                                                                                      |
-| ------- | ----------------------------------------------------------------------------------------- |
-| Any     | lint, types, tests on push and PR                                                         |
-| Library | matrix: several Python versions × Linux and Windows; PyPI publish from the tag, automatic |
-| App     | Docker image built and pushed from the tag, when it ships as one                          |
+| Kind    | Gets                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------ |
+| Any     | `check` (format, lint, types, security) and `test`, on push and PR; required on `master`   |
+| Library | `test` as a matrix: several Python versions × Linux and Windows; `publish` to PyPI on tag  |
+| App     | `image`: the Docker image to ghcr.io on tag, when it ships as one                          |
 
 - Private repo: usually none of the above, unless I ask.
 

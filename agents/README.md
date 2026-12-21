@@ -31,17 +31,17 @@ opencode/.config/opencode/   opencode.jsonc, cli.json, agents/, commands/
 Each opens only when its subject comes up, and holds what is mine, not general
 knowledge.
 
-| Skill               | Holds                                                               |
-| ------------------- | ------------------------------------------------------------------- |
-| `python`            | Starting `pyproject.toml`, `task check` order, library and API      |
-| `web`               | What to reach for, components, shadcn style, `DESIGN.md` and tokens |
-| `docker`            | `docker/`, `compose.yml`, `.dockerignore`, `.env`, Caddy            |
-| `record`            | `docs/log.md` and `docs/rfc/`                                       |
-| `no-ai-slop`        | Editing a draft into plain writing                                  |
-| `safe-commit`       | A reviewed commit, without pushing                                  |
-| `tests`             | Tests for a behavior, with the repository's setup                   |
-| `docs`              | Documentation from verified code                                    |
-| `project-bootstrap` | A project foundation from a brief                                   |
+| Skill               | Holds                                                                            |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `python`            | Starting `pyproject.toml`, `task check`, CI (check, test, publish), library, API |
+| `web`               | What to reach for, components, shadcn style, `DESIGN.md` and tokens              |
+| `docker`            | `docker/`, `compose.yml`, `.dockerignore`, `.env`, Caddy, the image workflow     |
+| `record`            | `docs/log.md` and `docs/rfc/`                                                    |
+| `no-ai-slop`        | Editing a draft into plain writing                                               |
+| `safe-commit`       | A reviewed commit, without pushing                                               |
+| `tests`             | Tests for a behavior, with the repository's setup                                |
+| `docs`              | Documentation from verified code                                                 |
+| `project-bootstrap` | A project foundation from a brief                                                |
 
 ## Agents
 
