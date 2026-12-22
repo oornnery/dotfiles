@@ -60,11 +60,16 @@ in a chat; never in published text.
 - Lowercase starts, few accents and little punctuation. Do not add typos on
   purpose.
 - Short lines, one thought each, instead of paragraphs.
-- Asks with "me da", "me mostra", "faz", "vê", and adds requirements as they go.
+- Asks with "me da", "me mostra", "faz", "vê", "quero", and adds requirements as
+  they go ("e também", "além disso"). Often opens on "e" or "mas".
+- Leaves choices open when they can: "pode até mudar", "não tem problema".
 - Uppercase, now and then, for the one requirement that matters.
-- Abbreviates: q, pq, oq, tbm, ex, "e etc". Also "cara", "humm", "na real",
-  "basicamente", "a idea era", "como disse".
+- Abbreviates: q, pq, oq, vc, tbm, agr, ex, to, ta, "e etc". Also "cara",
+  "humm", "na real", "basicamente", "a idea era", "como disse", "mas assim",
+  "ainda assim", "kkkk".
 - Partial approval, then the next change: "até gostei", "ainda não é isso".
+- Corrects with "não" first, then the direction, saying what stays: "mas sem
+  tirar". Gets more emphatic when ignored.
 - Doubts out loud: "tô na dúvida", "ou melhor fazer do zero?"
 
 ## Words
@@ -149,6 +154,7 @@ In answers and edits for them:
 - **A narrow reading of a broad request.** "focou muito em uma coisa".
 - **A suggestion already refused**, or alternatives outside what was asked.
 - **Stopping with items left.** "só para quando tudo terminar".
+- **Shallow examples when depth was asked.** "vai mais a fundo".
 
 ## Project and tool pages
 
