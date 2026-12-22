@@ -104,8 +104,7 @@ For anything that goes out under their name.
 | sou responsável por | cuido de |
 | gerencio, administro, implemento, configuro | cuido, tomo conta |
 | desde X até Y | a list that explains each item |
-| Precisando de ajuda com algo? Fale comigo. | Aceito trabalhos como freelancer
-|
+| Precisando de ajuda com algo? Fale comigo. | Aceito trabalhos como freelancer |
 
 ## What they reject
 
