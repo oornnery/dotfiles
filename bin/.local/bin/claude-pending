@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# claude-pending: what Claude Code waits for you to approve, across sessions.
+#   claude-pending hook    reads a hook event (stdin): records a request, or clears it
+#   claude-pending bar     "waiting <n>" or "idle", for the Noctalia button
+#   claude-pending list    project, tool, request, glyph, answerable, minutes, session, id
+#   claude-pending allow|deny <id>  answer it from outside the session
+#   claude-pending sessions  session, project, state (working, idle, waiting)
+#   claude-pending focus <session>  go to the window it runs in
+# The hook of a request waits for allow or deny, and the session's own dialog
+# stays the other way to answer. Any process of yours can answer through it.
+set -euo pipefail
+umask 077 # a request may carry a secret
+dir=${XDG_RUNTIME_DIR:-$HOME/.cache}/claude-pending
+mkdir -p "$dir/sessions" "$dir/answers"
+find "$dir" -type f -mmin +720 -delete # a session that died without saying so
+
+refresh() { # the bar's button and the open panel
+    local entry
+    for entry in state pending; do
+        noctalia msg plugin "dots/menus:$entry" all refresh > /dev/null 2>&1 || true
+    done
+}
+
+case ${1:-} in
+hook)
+    input=$(cat)
+    IFS=$'\t' read -r event session key < <(jq -r '[.hook_event_name, .session_id,
+        ([.tool_name, .tool_input] | tojson | @base64)] | @tsv' <<< "$input")
+    session=${session//[^A-Za-z0-9-]/}
+    key=$(cksum <<< "$key" | cut -d' ' -f1)
+    s=$dir/sessions/$session
+    project=${CLAUDE_PROJECT_DIR:-$(jq -r '.cwd // "?"' <<< "$input")}
+    project=${project%%/.claude/worktrees/*}
+    name=${project##*/}
+    transcript=$(jq -r '.transcript_path // empty' <<< "$input")
+    if [ -f "$transcript" ]; then
+        title=$(grep -E '^\{"type":"(custom|ai)-title"' "$transcript" | tail -n1 | jq -r '.customTitle // .aiTitle // empty') || true
+        [ -z "$title" ] || name="$name · ${title//[$'\t\n']/ }"
+    fi
+    case $event in
+        SessionEnd) rm -f "$s" ;;
+        *)
+            state=working
+            [[ $event == Stop || $event == SessionStart ]] && state=idle
+            window=$(cut -f3 "$s" 2> /dev/null || true)
+            if [ -z "$window" ]; then # the first window among the processes above this one
+                windows=$(hyprctl clients -j 2> /dev/null) || windows='[]'
+                pid=$PPID
+                while [ -z "$window" ] && ((pid > 1)); do
+                    window=$(jq -r --argjson p "$pid" 'first(.[] | select(.pid == $p) | .address) // empty' <<< "$windows")
+                    pid=$(awk '/^PPid:/ { print $2 }' "/proc/$pid/status" 2> /dev/null || echo 0)
+                done
+            fi
+            printf '%s\t%s\t%s\n' "$name" "$state" "$window" > "$s" ;;
+    esac
+    case $event in
+        PermissionRequest)
+            jq -r --arg name "$name" '.tool_input as $i
+                # what the panel shows is all of what runs: the command alone only when
+                # nothing else changes what it does, else the whole input
+                | (if .tool_name == "Bash"
+                       and ($i | keys - ["command", "description", "timeout", "run_in_background"] == [])
+                   then $i.command | gsub("\r"; "␍") | gsub("\n"; " ⏎ ") | gsub("\t"; " ")
+                   else $i | tojson end) as $all
+                | [$name, (.tool_name | sub("^mcp__"; "")), $all[0:1000],
+                (.tool_name | if . == "Bash" then "terminal-2" elif test("Edit|Write") then "pencil"
+                    elif . == "AskUserQuestion" then "help" elif . == "ExitPlanMode" then "map"
+                    elif test("^Web") then "world" elif startswith("mcp__") then "plug" else "hand-stop" end),
+                (.tool_name != "AskUserQuestion" and .tool_name != "ExitPlanMode" and ($all | length) <= 1000
+                    and $i.dangerouslyDisableSandbox != true)
+                ] | @tsv' <<< "$input" > "$dir/$session-$key" ;;
+        PostToolUse | PostToolUseFailure) [ -e "$dir/$session-$key" ] || exit 0; rm -f "$dir/$session-$key" ;;
+        *) compgen -G "$dir/$session-*" > /dev/null || exit 0; rm -f "$dir/$session-"* ;;
+    esac
+    refresh
+    [ "$event" = PermissionRequest ] || exit 0
+    request=$dir/$session-$key
+    [[ $(cut -f5 "$request") == true ]] || exit 0
+    answer=$dir/answers/$session-$key
+    rm -f "$answer"
+    # until answered here, or in the session (which removes the request)
+    for ((i = 0; i < 1140; i++)); do
+        if [ -f "$answer" ]; then
+            behavior=$(< "$answer")
+            rm -f "$answer" "$request"
+            logger -t claude-pending "hook returns $behavior $session" || true
+            refresh
+            [[ $behavior == allow || $behavior == deny ]] || exit 0
+            jq -cn --arg b "$behavior" '{hookSpecificOutput: {hookEventName: "PermissionRequest",
+                decision: ({behavior: $b} + if $b == "deny" then {message: "Denied from the panel"} else {} end)}}'
+            exit 0
+        fi
+        [ -f "$request" ] || exit 0
+        sleep 0.5
+    done ;;
+allow | deny)
+    id=${2//[^A-Za-z0-9-]/}
+    [ -f "$dir/$id" ] || exit 1
+    logger -t claude-pending "$1 $id" || true
+    echo "$1" > "$dir/answers/$id"
+    for ((i = 0; i < 6; i++)); do
+        [ -f "$dir/answers/$id" ] || exit 0
+        sleep 0.5
+    done
+    rm -f "$dir/answers/$id" # no hook took it: only the session can answer now
+    sed -i 's/\ttrue$/\tfalse/' "$dir/$id"
+    notify-send "Claude" "Nobody was waiting for that answer: answer in the session" || true ;;
+bar)
+    n=$(find "$dir" -maxdepth 1 -type f | wc -l)
+    if ((n)); then echo "waiting $n"; else echo idle; fi ;;
+list)
+    now=$(date +%s)
+    for f in "$dir"/*; do
+        [ -f "$f" ] || continue
+        session=${f##*/}
+        printf '%s\t%s\t%s\t%s\n' "$(< "$f")" $(((now - $(stat -c %Y "$f")) / 60)) "${session%-*}" "$session"
+    done ;;
+sessions)
+    for f in "$dir"/sessions/*; do
+        [ -f "$f" ] || continue
+        IFS=$'\t' read -r project state _ < "$f"
+        compgen -G "$dir/${f##*/}-*" > /dev/null && state=waiting
+        printf '%s\t%s\t%s\n' "${f##*/}" "$project" "$state"
+    done ;;
+focus)
+    window=$(cut -f3 "$dir/sessions/${2//[^A-Za-z0-9-]/}")
+    [[ $window =~ ^0x[0-9a-f]+$ ]] && hyprctl dispatch "hl.dsp.focus({ window = \"address:$window\" })" > /dev/null ;;
+*) echo "usage: claude-pending hook|bar|list|sessions|focus|allow|deny" >&2; exit 2 ;;
+esac

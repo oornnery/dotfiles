@@ -211,6 +211,7 @@ What the bar's buttons and the keys run when it is more than one command:
 | `bar clear` | Empty the clipboard |
 | `power-profile` | The next power profile, named in a notification (`power-profile balanced`: that one) |
 | `nightlight` | The night light on or off: hyprsunset at 4500 K (`on`, `off`, `status`). `Super+N`, the bar's sunset button, and the theme menu run it |
+| `claude-pending` | What Claude Code waits for you to approve, and its sessions: hooks in `claude/.claude/settings.json` record them, the bar's hand button (only while something waits) opens the panel; a click goes to the window. Allow and Deny answer from the panel (the session's dialog still works); any process of yours can answer the same way, an agent with a shell included |
 
 ## wallpaper
 

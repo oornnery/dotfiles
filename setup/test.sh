@@ -109,6 +109,21 @@ configs() {
     parses "${files[@]}"
 }
 
+claude_pending_shows_all() {  # the panel offers Allow only for what it shows whole
+    local run input want got
+    run=$(mktemp -d)
+    while IFS=$'\t' read -r want input; do
+        rm -rf "$run/claude-pending"
+        printf '{"hook_event_name":"PermissionRequest","session_id":"t","cwd":"/x","tool_name":"Bash","tool_input":%s}' "$input" |
+            XDG_RUNTIME_DIR=$run PATH="$run:$PATH" timeout 2 bin/.local/bin/claude-pending hook >/dev/null 2>&1 || true
+        got=$(cut -f5 "$run"/claude-pending/t-*)
+        [ "$got" = "$want" ] || { echo "$input: answerable=$got, want $want"; return 1; }
+    done <<'CASES'
+true	{"command":"echo hi"}
+false	{"command":"ls","dangerouslyDisableSandbox":true}
+CASES
+}
+
 plugin_requires() {  # every require("./x.luau") in a Noctalia plugin names a file beside it
     local f r bad=0
     for f in hyprland/.local/share/noctalia/plugins/*/*.luau; do
@@ -316,6 +331,7 @@ quick() {
     if has zsh; then check "zsh reads the zsh and shell files" zsh_parses; else skip "zsh: not installed"; fi
     check "scripts in .local/bin are executable" executable
     check "TOML, JSON, YAML and Lua files parse" configs
+    if has jq; then check "claude-pending offers Allow only for what it shows" claude_pending_shows_all; fi
     check "the Noctalia plugin's requires are files" plugin_requires
     if has luau-compile; then
         check "the Noctalia plugin's Luau compiles" luau-compile --null hyprland/.local/share/noctalia/plugins/*/*.luau

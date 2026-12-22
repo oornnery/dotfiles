@@ -105,7 +105,7 @@ capsule = true
 start = ["launcher", "workspaces", "active_window", "media"]
 center = ["clock"]
 end = [
-  "privacy", "tray", "pomodoro-active", "group:tools", "group:system",
+  "privacy", "tray", "claude-pending", "pomodoro-active", "group:tools", "group:system",
   "group:connect", "group:sound", "keyboard_layout", "group:energy",
   "notifications", "session",
 ]
@@ -229,6 +229,18 @@ tooltip = "Focus timer: pause, go on · right: skip this part · middle: stop"
 left = "exec pomodoro"
 right = "exec pomodoro skip"
 middle = "exec pomodoro stop"
+
+# What Claude Code waits for you to approve, on the bar only while something does.
+[widget.claude-pending]
+type = "dots/menus:state"
+glyph = "hand-stop"
+command = "claude-pending bar"      # idle, waiting 2
+hidden = ["idle"]
+tooltip = "Claude is waiting for you"
+[widget.claude-pending.colors]
+waiting = "#e0af68"
+[widget.claude-pending.actions]
+left = "panel-toggle dots/menus:pending"
 
 [widget.caffeine]
 type = "caffeine"           # keep the screen on: hypridle waits
