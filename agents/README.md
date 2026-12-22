@@ -36,8 +36,10 @@ knowledge.
 | `python`            | Starting `pyproject.toml`, `task check`, CI (lint, test, publish), library, API |
 | `web`               | What to reach for, components, shadcn style, `DESIGN.md` and tokens             |
 | `docker`            | `docker/`, `compose.yml`, `.dockerignore`, `.env`, Caddy, the image workflow    |
-| `record`            | `docs/log.md` and `docs/rfc/`                                                   |
+| `record`            | `docs/log.md`, `docs/rfc/`, issues and a board for the pending items            |
 | `no-ai-slop`        | Editing a draft into plain writing                                              |
+| `voice`             | How I speak and write: phrasing, words, what I reject                           |
+| `backlog`           | `/backlog`: every pending item, one after another: commit, push, CI, next       |
 | `safe-commit`       | A reviewed commit, without pushing                                              |
 | `tests`             | Tests for a behavior, with the repository's setup                               |
 | `docs`              | Documentation from verified code                                                |

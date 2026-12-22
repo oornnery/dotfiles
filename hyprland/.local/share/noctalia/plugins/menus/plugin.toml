@@ -36,6 +36,16 @@ position = "center"
 keyboard_focus = "exclusive"
 capture_keys = ["up", "down", "return", "kp_enter", "tab", "shift+tab", "shift+iso_left_tab"]
 
+# What Claude Code waits for you to approve (claude-pending).
+[[panel]]
+id = "pending"
+entry = "pending.luau"
+width = 460
+height = 520
+placement = "attached"
+position = "top_right"
+keyboard_focus = "on_demand"
+
 # A button of the bar whose icon takes the color of a state (state.luau):
 # type = "dots/menus:state" in a [widget.<name>] of the config.
 [[widget]]

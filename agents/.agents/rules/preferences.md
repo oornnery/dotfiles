@@ -32,12 +32,15 @@ Prompts, skills, rules and agents are written the same way: terse, no filler.
 | Large or complex: many contributors, money, auth, data that cannot be lost | Tests first, 80% coverage, written plan, RFC before a change of direction                      |
 
 Move a project up when it grows into the next row; say so. I can ask for any of
-it at any size, and that wins. Log and RFC format: `record` skill.
+it at any size, and that wins. Log and RFC format: `record` skill. Pending
+items of a started project with a GitHub repo go to issues and a board (`record`
+skill); an idea that is only a `TODO.md` stays that.
 
 ## Versions, branches, repos
 
-- Versions start at `0.0.1`. Each release is the next patch (`0.0.2`, `0.0.3`),
-  tagged `vX.Y.Z`. Something big, or a beta line → next minor (`0.1.0`).
+- Versions start at `0.0.1`. Every release is the next patch (`0.0.2`, `0.0.3`),
+  tagged `vX.Y.Z`: features, redesigns and large batches too. Next minor
+  (`0.1.0`) only when I ask for it; never decide it yourself.
 - Branches: `master` and `dev`. Work lands on `dev`; `master` gets it by PR.
 - New repo starts private; I usually ask you to create it. Protect `master`:
   PR required, no force-push, checks green where there is CI.
