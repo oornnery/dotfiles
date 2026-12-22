@@ -26,6 +26,9 @@ check passed. Commit or publish only when the user asked for it.
 ## Git and safety
 
 - Never `git add .` or `git add -A`; stage explicit paths.
+- `git push` always goes in a call of its own: never chained (`&&`, `;`, newline) or
+  in one script with `git add`, `git commit` or `gh pr create`. Same in briefs to
+  subagents.
 - Version bump = next patch only (`0.0.7` → `0.0.8`), whatever the size of the change.
   Minor or major only when I ask. Before bumping or tagging, read the last tag
   (`git tag --sort=-v:refname`).

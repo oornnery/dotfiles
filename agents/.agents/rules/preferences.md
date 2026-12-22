@@ -109,7 +109,9 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
   when single commands do.
   `set -euo pipefail` is for script files, not for commands typed in a session.
 - Prefer what the settings already allow.
-- `git commit` and `git push` in separate calls.
+- `git push` alone in its call, always: `git add` + `git commit` in one call, the
+  push in the next, `gh pr create` in another. A combined block is wrong even when
+  it would be approved.
 - Never wrap a command to get past a permission rule.
 
 ## Python tooling
