@@ -32,6 +32,13 @@ check passed. Commit or publish only when the user asked for it.
 - Version bump = next patch only (`0.0.7` → `0.0.8`), whatever the size of the change.
   Minor or major only when I ask. Before bumping or tagging, read the last tag
   (`git tag --sort=-v:refname`).
+- Every release has notes saying what changed, for a user of the project: GitHub
+  release on the tag, matching `CHANGELOG.md` where there is one. A tag without
+  notes is an unfinished release.
+- Project differs from my standards (branches, versions, CI names, stack, tooling,
+  layout)? List the differences and ask whether to standardize. Never convert it
+  unasked, never pass over it in silence. Ask once, all together; "no" stays no
+  (record it in the project's docs).
 - Never amend, force-push, skip hooks, or commit to a protected branch unless asked.
 - Never discard or revert work the user did not ask to discard.
 - Warn before anything destructive, hard to reverse, or visible to other people.

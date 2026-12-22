@@ -41,6 +41,8 @@ skill); an idea that is only a `TODO.md` stays that.
 - Versions start at `0.0.1`. Every release is the next patch (`0.0.2`, `0.0.3`),
   tagged `vX.Y.Z`: features, redesigns and large batches too. Next minor
   (`0.1.0`) only when I ask for it; never decide it yourself.
+- A release is tag plus notes (GitHub release, `CHANGELOG.md` where there is one):
+  what changed, what breaks, what to do on upgrade.
 - Branches: `master` and `dev`. Work lands on `dev`; `master` gets it by PR.
 - New repo starts private; I usually ask you to create it. Protect `master`:
   PR required, no force-push, checks green where there is CI.
