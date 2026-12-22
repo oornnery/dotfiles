@@ -26,6 +26,9 @@ check passed. Commit or publish only when the user asked for it.
 ## Git and safety
 
 - Never `git add .` or `git add -A`; stage explicit paths.
+- Version bump = next patch only (`0.0.7` → `0.0.8`), whatever the size of the change.
+  Minor or major only when I ask. Before bumping or tagging, read the last tag
+  (`git tag --sort=-v:refname`).
 - Never amend, force-push, skip hooks, or commit to a protected branch unless asked.
 - Never discard or revert work the user did not ask to discard.
 - Warn before anything destructive, hard to reverse, or visible to other people.
