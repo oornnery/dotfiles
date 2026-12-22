@@ -102,6 +102,16 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
   codes, or tests. Then it is a program, not a script that shells out.
 - taskipy still names a Python project's tasks; a task may call a script.
 
+## Fewer approval prompts
+
+- Write and edit files with the edit tools, not `python3`, heredocs or `sed -i`.
+- One plain command per call: no leading `cd`, no script with loops or functions
+  when single commands do.
+  `set -euo pipefail` is for script files, not for commands typed in a session.
+- Prefer what the settings already allow.
+- `git commit` and `git push` in separate calls.
+- Never wrap a command to get past a permission rule.
+
 ## Python tooling
 
 | Job                              | Tool                                    | Not                                         |
