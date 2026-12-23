@@ -333,6 +333,16 @@ right = "notification-dnd-toggle"
 [widget.keyboard_layout.actions]
 left = "exec keyboard-layout"       # the next layout, with its notification
 
+# --- The cable -----------------------------------------------------------------
+# Out: power saver, dimmer, the video wallpaper frozen. Back: as before (at 100%
+# Noctalia says plugged, not charging).
+
+[hooks]
+started = "power-profile sync"      # the cable may have moved while it was off
+battery_discharging = "power-profile unplugged"
+battery_charging = "power-profile plugged"
+battery_plugged = "power-profile plugged"
+
 # --- Notifications and the volume pop-up --------------------------------------
 
 [notification]

@@ -4,6 +4,9 @@
 #
 #   power-profile          the next one: power saver -> balanced -> performance
 #   power-profile <name>   that one: power-saver, balanced or performance
+#   power-profile unplugged | plugged   on battery: power saver, the screen at 40% at
+#                          most and a video wallpaper frozen; then all as before
+#   power-profile sync     one of those two, by what the battery says now
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${DOTS_LIB:-$HOME/.local/lib/dots}/core.sh"
@@ -29,7 +32,33 @@ icon() {
 # performance).
 available() { powerprofilesctl list | sed -nE 's/^[* ] ([a-z-]+):$/\1/p'; }
 
+# The profile and brightness to go back to when the cable returns. On disk, not in the runtime
+# dir: the computer may be off by then.
+saved=${XDG_STATE_HOME:-$HOME/.local/state}/power-profile-before-battery
+
 case ${1:-next} in
+    unplugged)
+        if [ ! -s "$saved" ]; then
+            mkdir -p "${saved%/*}"
+            echo "$(powerprofilesctl get) $(brightnessctl -c backlight get)" > "$saved"
+            if [ "$(brightnessctl -c backlight -m | cut -d, -f4 | tr -d %)" -gt 40 ]; then
+                brightnessctl -q -c backlight set 40% || true
+            fi
+        fi
+        pkill -STOP -x mpvpaper || true
+        exec "$0" power-saver ;;
+    plugged)    # also runs when the charge is full: nothing saved, nothing to do
+        [ -s "$saved" ] || exit 0
+        read -r before brightness < "$saved"
+        rm -f "$saved"
+        pkill -CONT -x mpvpaper || true
+        brightnessctl -q -c backlight set "$brightness" || true
+        exec "$0" "$before" ;;
+    sync)       # Noctalia's start: the cable may have moved while the computer was off
+        if grep -qx Discharging /sys/class/power_supply/BAT*/status 2>/dev/null; then
+            exec "$0" unplugged
+        fi
+        exec "$0" plugged ;;
     next|power-saver|balanced|performance)
         target=${1:-next}
         if [ "$target" = next ]; then
@@ -46,6 +75,6 @@ case ${1:-next} in
         fi
         powerprofilesctl set "$target"
         ui_notify --replace power-profile --time 2000 'Power profile' "$(icon "$target")  Power profile" "$(label "$target")" ;;
-    -h|--help) sed -n '2,6p' "$0" | cut -c3- ;;
+    -h|--help) sed -n '2,9p' "$0" | cut -c3- ;;
     *) echo "power-profile: unknown profile '$1' (power-saver, balanced, performance)" >&2; exit 1 ;;
 esac

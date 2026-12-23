@@ -124,6 +124,35 @@ false	{"command":"ls","dangerouslyDisableSandbox":true}
 CASES
 }
 
+power_profile_returns() {  # cable out and back, with stubs: the profile and brightness from before
+    local d c
+    d=$(mktemp -d)
+    cat > "$d/powerprofilesctl" <<'STUB'
+#!/bin/sh
+if [ "$1" = get ]; then cat "$STUBS/profile"; else echo "$2" > "$STUBS/profile"; fi
+STUB
+    cat > "$d/brightnessctl" <<'STUB'
+#!/bin/sh
+case "$*" in
+    *get) cat "$STUBS/light" ;;
+    *-m) echo "x,backlight,1,$(cat "$STUBS/light")%,100" ;;
+    *) for v; do :; done; echo "$v" | tr -d % > "$STUBS/light" ;;
+esac
+STUB
+    for c in pkill notify-send; do printf '#!/bin/sh\n' > "$d/$c"; done
+    chmod +x "$d"/*
+    pp() { STUBS=$d PATH="$d:$PATH" XDG_STATE_HOME=$d/state DOTS_LIB=$PWD/bin/.local/lib/dots hyprland/.local/bin/power-profile "$1"; }
+    now() {  # <profile> <brightness> <when>
+        [ "$(cat "$d/profile") $(cat "$d/light")" = "$1 $2" ] || { echo "$3: $(cat "$d/profile" "$d/light"), want $1 $2"; return 1; }
+    }
+    echo performance > "$d/profile"; echo 90 > "$d/light"
+    pp unplugged && now power-saver 40 "cable out" || return
+    pp unplugged && pp plugged && now performance 90 "cable back" || return
+    echo balanced > "$d/profile"; echo 20 > "$d/light"
+    pp plugged && now balanced 20 "full charge" || return
+    pp unplugged && now power-saver 20 "cable out, dim already"
+}
+
 plugin_requires() {  # every require("./x.luau") in a Noctalia plugin names a file beside it
     local f r bad=0
     for f in hyprland/.local/share/noctalia/plugins/*/*.luau; do
@@ -332,6 +361,7 @@ quick() {
     check "scripts in .local/bin are executable" executable
     check "TOML, JSON, YAML and Lua files parse" configs
     if has jq; then check "claude-pending offers Allow only for what it shows" claude_pending_shows_all; fi
+    check "power-profile: the cable out and back" power_profile_returns
     check "the Noctalia plugin's requires are files" plugin_requires
     if has luau-compile; then
         check "the Noctalia plugin's Luau compiles" luau-compile --null hyprland/.local/share/noctalia/plugins/*/*.luau

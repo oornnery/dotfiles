@@ -38,8 +38,13 @@ spawn() {  # a daemon that outlives this script: its own unit in a uwsm session
     fi
 }
 
-show_image() {  # images and GIFs: awww, with a short transition
+stop_video() {  # CONT too: `power-profile` freezes it on battery, and frozen it never ends
     pkill -x mpvpaper || true
+    pkill -CONT -x mpvpaper || true
+}
+
+show_image() {  # images and GIFs: awww, with a short transition
+    stop_video
     if ! awww query >/dev/null 2>&1; then
         spawn awww-daemon
         for _ in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.1; done
@@ -50,7 +55,7 @@ show_image() {  # images and GIFs: awww, with a short transition
 show_video() {  # videos: mpvpaper, alone on the background layer
     local file=$1
     is_light "$file" || file=$(light "$file")
-    pkill -x mpvpaper || true
+    stop_video
     awww kill >/dev/null 2>&1 || true
     spawn mpvpaper -p -o 'no-audio loop-file=inf panscan=1.0 hwdec=auto' ALL "$file"
 }
