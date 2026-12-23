@@ -1,0 +1,12 @@
+# FreeSWITCH 1.10 for SIP and RTP tests. Host networking keeps the addresses in SIP and
+# SDP the same inside and outside the container. See README.md.
+services:
+  freeswitch:
+    build: .
+    container_name: freeswitch
+    network_mode: host
+    environment:
+      LAB_IP: ${LAB_IP:-127.0.0.1}
+      LAB_PASSWORD_1001: ${LAB_PASSWORD_1001:?}
+      LAB_PASSWORD_1002: ${LAB_PASSWORD_1002:?}
+      LAB_PASSWORD_ESL: ${LAB_PASSWORD_ESL:?}

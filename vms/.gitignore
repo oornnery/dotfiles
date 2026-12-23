@@ -1,0 +1,15 @@
+# What a lab writes or keeps secret; it belongs in ~/vms/<lab>/.
+storage/
+data/
+key
+key.pub
+*.pem
+*.key
+.env
+*.img
+*.qcow2
+*.iso
+*.log
+*.pcap
+*.pcapng
+*.wav

@@ -1,0 +1,30 @@
+# Windows 11 test VM (dockur/windows on KVM). Reachable only from this machine.
+# The disk and the SSH key stay in ~/vms/win11, outside the repo. See README.md.
+services:
+  win11:
+    image: dockurr/windows
+    container_name: win11
+    environment:
+      VERSION: "11"
+      RAM_SIZE: "8G"
+      CPU_CORES: "6"
+      DISK_SIZE: "48G"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 127.0.0.1:8006:8006
+      - 127.0.0.1:2222:22
+    volumes:
+      - ${HOME}/vms/win11/storage:/storage
+      - ./oem/install.bat:/oem/install.bat:ro
+      - type: bind  # without the key it stops here, instead of making a folder
+        source: ${HOME}/vms/win11/key.pub
+        target: /oem/key.pub
+        read_only: true
+        bind:
+          create_host_path: false
+      - ${HOME}/projects:/data:ro  # \\host.lan\Data in Windows, read-only
+    stop_grace_period: 2m

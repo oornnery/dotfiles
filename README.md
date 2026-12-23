@@ -85,7 +85,8 @@ one is ever needed, go in `~/.config/helium-browser-flags.conf`, one per line.
 
 Not linked: `packages/` (the pacman, AUR and desktop lists),
 `docs/`, `extensions/` (the Claude Desktop theme plugin),
-`windows/` (the Windows side of WSL, copied by `windows push`) and `setup/`
+`windows/` (the Windows side of WSL, copied by `windows push`),
+[`vms/`](vms/README.md) (test labs in Docker: Windows 11 and others) and `setup/`
 (`arch-wsl.sh`, run as root before `install.sh`, and `test.sh`, the checks).
 
 `.stowrc` links file by file (`--no-folding`): the folders in `$HOME` stay real,

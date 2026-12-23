@@ -1,0 +1,12 @@
+# RTPengine 12 for media relay tests, in user space (no kernel module). Host networking
+# keeps the addresses in SDP the same inside and outside the container. See README.md.
+services:
+  rtpengine:
+    build: .
+    container_name: rtpengine
+    network_mode: host
+    # The control port has no password: it stays on this machine.
+    command: >-
+      --foreground --log-stderr --log-level=6 --table=-1
+      --interface=${LAB_IP:-127.0.0.1} --listen-ng=127.0.0.1:2223
+      --port-min=30000 --port-max=30100

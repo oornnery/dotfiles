@@ -36,6 +36,7 @@ knowledge.
 | `python`            | Starting `pyproject.toml`, `task check`, CI (lint, test, publish), library, API |
 | `web`               | What to reach for, components, shadcn style, `DESIGN.md` and tokens             |
 | `docker`            | `docker/`, `compose.yml`, `.dockerignore`, `.env`, Caddy, the image workflow    |
+| `labs`              | The test labs in `vms/`: which one, how to start, share and stop it             |
 | `record`            | `docs/log.md`, `docs/rfc/`, issues and a board for the pending items            |
 | `no-ai-slop`        | Editing a draft into plain writing                                              |
 | `voice`             | How I speak and write: phrasing, words, what I reject                           |
