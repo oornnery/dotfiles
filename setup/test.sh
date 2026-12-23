@@ -124,6 +124,32 @@ false	{"command":"ls","dangerouslyDisableSandbox":true}
 CASES
 }
 
+git_gate_blocks() {  # the Claude hook: what it stops and what it lets pass; %n is a line break
+    local want cmd got nl=$'\n'
+    while IFS=$'\t' read -r want cmd; do
+        got=0
+        jq -n --arg c "${cmd//%n/$nl}" '{tool_input: {command: $c}}' | claude/.claude/hooks/git-safety-gate.sh 2>/dev/null || got=$?
+        [ "$got" = "$want" ] || { echo "$cmd: exit $got, want $want"; return 1; }
+    done <<'CASES'
+2	git add .
+2	cd x && git add -A
+2	git commit --amend
+2	git commit -m "x" --amend
+2	rtk git -C dir commit -q --amend --no-edit
+2	.venv/bin/ruff check . --unsafe-fixes
+2	git commit -m "title%n%nbody" --amend
+2	git commit \%n --amend
+2	git commit 2>&1 --amend
+2	echo don't%ngit add .%necho don't
+2	rm -rf ~
+0	git commit -m "title%n%nnever --amend" && git log
+0	git add a.py && git commit -m "never --amend"
+0	git commit -m x; git log --grep amend
+0	ruff check . --fix
+0	rm -rf build
+CASES
+}
+
 power_profile_returns() {  # cable out and back, with stubs: the profile and brightness from before
     local d c
     d=$(mktemp -d)
@@ -361,6 +387,7 @@ quick() {
     check "scripts in .local/bin are executable" executable
     check "TOML, JSON, YAML and Lua files parse" configs
     if has jq; then check "claude-pending offers Allow only for what it shows" claude_pending_shows_all; fi
+    if has jq; then check "the git safety hook stops what it should" git_gate_blocks; fi
     check "power-profile: the cable out and back" power_profile_returns
     check "the Noctalia plugin's requires are files" plugin_requires
     if has luau-compile; then
