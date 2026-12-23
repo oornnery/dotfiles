@@ -5,17 +5,17 @@ Helium as the browser (Firefox for when it fails); the same without the desktop
 on WSL. Each folder is a GNU Stow package; there is no
 framework around them.
 
-![The desktop in tokyo-night: Noctalia's bar on the wallpaper, its icons in the theme's colors, fastfetch in Alacritty](docs/screenshots/01-desktop.webp)
+![The desktop in tokyo-night: Noctalia's bar on the wallpaper, its icons in the theme's colors, fastfetch in Alacritty](docs/assets/images/01-desktop.webp)
 
 One command, `theme <name>`, recolors all of it; each picture below is in another theme.
 
 | The menus (`Super+R`), catppuccin | The theme picker (`Super+Ctrl+T`), gruvbox |
 | --------------------------------- | ------------------------------------------ |
-| ![The menus panel at Apps: a tab for each menu, the list, and the app under the cursor with its icon and command](docs/screenshots/03-launcher.webp) | ![The theme picker: the themes with their colors in circles, and a terminal painted with the one under the cursor](docs/screenshots/04-theme.webp) |
+| ![The menus panel at Apps: a tab for each menu, the list, and the app under the cursor with its icon and command](docs/assets/images/03-launcher.webp) | ![The theme picker: the themes with their colors in circles, and a terminal painted with the one under the cursor](docs/assets/images/04-theme.webp) |
 | **The keys (`Super+/`), nord** | **The wallpapers (`Super+Ctrl+W`), everforest** |
-| ![The Keys tab: each key binding, its keys as caps and lit on a drawn keyboard](docs/screenshots/06-keys.webp) | ![The Wallpapers tab: the picture under the cursor and the colors found in it](docs/screenshots/07-wallpapers.webp) |
+| ![The Keys tab: each key binding, its keys as caps and lit on a drawn keyboard](docs/assets/images/06-keys.webp) | ![The Wallpapers tab: the picture under the cursor and the colors found in it](docs/assets/images/07-wallpapers.webp) |
 | **The control center, rose-pine** | **Its System tab, kanagawa** |
-| ![The control center at Home: the Arch logo, the player, the clock, the switches](docs/screenshots/02-control-center.webp) | ![The control center's System tab: CPU, memory, GPU and network graphs](docs/screenshots/05-system.webp) |
+| ![The control center at Home: the Arch logo, the player, the clock, the switches](docs/assets/images/02-control-center.webp) | ![The control center's System tab: CPU, memory, GPU and network graphs](docs/assets/images/05-system.webp) |
 
 ## New machine
 
