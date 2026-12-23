@@ -20,6 +20,20 @@ The rest is ponytail and `../preferences.md`. These are the fixed limits:
 
   Apply it to new files, and to old ones when you are already working in that
   area; do not rename a project only for this.
+- Images, fonts and other static files live in `assets/`, one folder per kind, as in
+  a plain HTML site. Never loose at the root or beside the code:
+
+  ```text
+  assets/images/   photos, screenshots, logo, the README's pictures
+  assets/icons/    favicon, SVG icons
+  assets/fonts/
+  assets/css/, assets/js/   only where no build makes them
+  ```
+
+  Only the folders in use. Lowercase names that say what the picture is
+  (`login-dark.png`, not `image1.png`). A framework or a package that fixes the
+  place wins (Vite: `src/assets/`, `public/`; FastAPI: `static/`), with the same
+  folders inside. Moving a file → update every reference to it in the same commit.
 - No abstraction before the second caller. A deliberate boundary (storage behind
   an interface) is not one.
 - Validate at system boundaries; never trust external data.
