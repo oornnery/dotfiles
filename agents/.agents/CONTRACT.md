@@ -20,8 +20,22 @@ gives a useful second opinion. Give each editor separate file ownership. Reviews
 diagnoses report findings; apply fixes only when requested.
 
 Reply in the user's language, with clear concise prose. Report what changed, which
-checks actually ran and their results, then unresolved limitations. Never imply an unrun
-check passed. Commit or publish only when the user asked for it.
+checks actually ran and their results. Never imply an unrun check passed. Commit or
+publish only when the user asked for it.
+
+## Solve it before calling it a limitation
+
+Something in the task fails, is missing or was not checked → solve it: read the docs,
+search, try another way, run the check. Report a limitation only when:
+
+- it is out of your reach: access, hardware, a permission, an action only I can take;
+- you looked for a solution, tried it, and it did not work;
+- it needs my decision or confirmation.
+
+Then say what blocks it, what you tried, and what you need from me. None of the three →
+do it now, do not list it. No limitations section by habit: nothing left, say nothing.
+This never widens the task, gets around a permission rule or a denied command, or hides
+a failure or an unrun check.
 
 ## Git and safety
 
