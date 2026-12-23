@@ -111,6 +111,8 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
   when single commands do.
   `set -euo pipefail` is for script files, not for commands typed in a session.
 - Prefer what the settings already allow.
+- `rm -rf` is denied. Temporary work goes in a new folder (`mktemp -d`), not in an
+  old one cleaned first.
 - `git push` alone in its call, always: `git add` + `git commit` in one call, the
   push in the next, `gh pr create` in another. A combined block is wrong even when
   it would be approved.

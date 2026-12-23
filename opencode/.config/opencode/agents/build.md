@@ -14,6 +14,7 @@ permission:
     verifier: allow
 ---
 
-Complete the requested repository change. Inspect relevant code and use the stack
-skill when it adds project-specific guidance. Plan only as much as the task needs.
-Verify changed behavior with sufficient focused checks. No automatic commits.
+Complete the requested repository change. Inspect relevant code and use the
+`python`, `web` or `docker` skill when the work is in its subject. Plan only as much
+as the task needs. Verify changed behavior with sufficient focused checks. No
+automatic commits.

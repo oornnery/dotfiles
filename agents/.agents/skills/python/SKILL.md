@@ -130,7 +130,7 @@ GitHub Actions, public repos. One file per job; the file name, the workflow
 `lint` and `test` are the required checks on `master`. (`task check` locally
 runs all of them, tests included.) Triggers: `push` to
 `master` and `dev`, `pull_request` to `master`. Third-party actions by major tag
-(`@v7`); `permissions: contents: read` on top, wider only on the job that needs it.
+(`@v7`), or the full one where there is no major (`setup-uv`); `permissions: contents: read` on top, wider only on the job that needs it.
 A private repo gets none of this unless asked.
 
 `.github/workflows/lint.yml`:
@@ -150,7 +150,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
       - name: Format and lint
         run: uv run task lint
@@ -177,12 +177,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.12", "3.13", "3.14"]   # `requires-python` up to the newest stable
+        python: ["3.12", "3.13", "3.14", "3.15"]   # `requires-python` up to the newest stable
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run task test
 ```
@@ -206,7 +206,7 @@ jobs:
       id-token: write          # trusted publishing
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv build
       - uses: pypa/gh-action-pypi-publish@release/v1
 ```

@@ -4,7 +4,7 @@ description: Keep a project's record - the work log (docs/log.md) and RFCs (docs
 ---
 
 Two files carry a project's history. Nothing else: no SPEC/DESIGN/.spec/.mem
-copies of the same state. `TODO.md` stays the list of what is left.
+copies of the same state (the `DESIGN.md` of a UI, `web` skill, is not one). `TODO.md` stays the list of what is left.
 
 When: project has users, several modules or CI → log. Large or complex → RFC
 before a change of direction. Any size when asked. Repo already has its own

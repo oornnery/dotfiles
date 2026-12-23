@@ -14,17 +14,18 @@ definition. `Explore` and `Plan` are built in — do not duplicate them.
 Opus and Fable orchestrate: they plan, hand each piece to the cheapest model that does
 it well, and check what comes back. Two pools:
 
-| Piece                                           | OpenCode Go, first choice                              | Claude, fallback                                              |
-| ----------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
-| Mechanical, bounded: docs, renames, small edits | DeepSeek V4.1 Flash 1214                               | Haiku (`fast`)                                                |
-| Default coding, tests, a small diff             | DeepSeek V4.1 Flash 1214, Qwen                         | Sonnet (`verifier`, `claude-sonnet-5-5`)                      |
-| The hard parts: design, root cause, security    | Kimi K3.1 Pro, DeepSeek V4 Pro, GLM, Grok, Gemini, Jev | Opus (`deep`, `debugger`, `reviewer`, `security`, `frontend`) |
-| Choices and trade-offs                          | The decision models (Gemini Decision, Luna Decision)   | Opus, or the orchestrator itself                              |
+| Piece                                           | OpenCode Go, first choice                  | Claude, fallback                                              |
+| ----------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| Mechanical, bounded: docs, renames, small edits | DeepSeek Flash                             | Haiku (`fast`)                                                |
+| Default coding, tests, a small diff             | DeepSeek Flash, Qwen                       | Sonnet (`general-purpose` with `model: sonnet`)               |
+| Checking a claim or a diff before delivery      | none: Claude checks                        | Sonnet (`verifier`)                                           |
+| The hard parts: design, root cause, security    | Kimi, DeepSeek Pro, GLM, Grok, Gemini, Jev | Opus (`deep`, `debugger`, `reviewer`, `security`, `frontend`) |
+| Choices and trade-offs                          | The decision models (Gemini, Luna)         | Opus, or the orchestrator itself                              |
 
 The named agents above already run on Claude, so the OpenCode limit never stops them.
 OpenCode Go shares one 5-hour limit and the heavy models exhaust it: at most 2 agents
-at once, short briefs, small tasks done directly. Check the models the session lists;
-names change.
+at once, short briefs, small tasks done directly. The table names families: use the
+newest version the session lists. No OpenCode model listed → the Claude column.
 
 **Limit hit** (the error says quota, rate limit or usage limit): do not ask, do not wait,
 do not stop. Re-run the same brief on the Claude tier of its row, say in one line which

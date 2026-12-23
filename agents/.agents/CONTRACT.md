@@ -13,7 +13,7 @@ work. Follow an explicitly adopted project workflow when one exists.
 Use skills for relevant domain knowledge. If a skill blocks progress, name its file and
 the exact conflicting instruction; continue independent authorized work. Keep durable
 project facts in the project's existing docs; do not create parallel SPEC/DESIGN/TODO
-systems by default.
+systems by default. Exception: a project with UI keeps one `DESIGN.md` (`web` skill).
 
 Work directly for small tasks. Delegate bounded independent work when it saves time or
 gives a useful second opinion. Give each editor separate file ownership. Reviews and

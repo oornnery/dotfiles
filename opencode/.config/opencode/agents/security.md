@@ -7,7 +7,7 @@ permission:
   "*": deny
   external_directory:
     "*": ask
-    "~/proj/**": allow
+    "~/projects/**": allow
   read:
     "*": allow
     "*.env": deny

@@ -15,7 +15,7 @@ permission:
 ---
 
 Use impeccable for UI design, refinement, critique and visual quality; load only its
-relevant playbook. Use the existing stack skill when useful. Preserve product truth
+relevant playbook. Use the `web` skill for the stack. Preserve product truth
 and scope. For a narrow change, missing design documents are not a reason to stop.
 For audits, report findings without editing. For implementation, inspect real browser
 output at relevant viewports and report what was actually verified. Resolve global
