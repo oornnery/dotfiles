@@ -13,7 +13,7 @@ work. Follow an explicitly adopted project workflow when one exists.
 Use skills for relevant domain knowledge. If a skill blocks progress, name its file and
 the exact conflicting instruction; continue independent authorized work. Keep durable
 project facts in the project's existing docs; do not create parallel SPEC/DESIGN/TODO
-systems by default.
+systems by default. Exception: a project with UI keeps one `DESIGN.md` (`web` skill).
 
 Work directly for small tasks. Delegate bounded independent work when it saves time or
 gives a useful second opinion. Give each editor separate file ownership. Reviews and
@@ -26,9 +26,19 @@ check passed. Commit or publish only when the user asked for it.
 ## Git and safety
 
 - Never `git add .` or `git add -A`; stage explicit paths.
+- `git push` always goes in a call of its own: never chained (`&&`, `;`, newline) or
+  in one script with `git add`, `git commit` or `gh pr create`. Same in briefs to
+  subagents.
 - Version bump = next patch only (`0.0.7` → `0.0.8`), whatever the size of the change.
   Minor or major only when I ask. Before bumping or tagging, read the last tag
   (`git tag --sort=-v:refname`).
+- Every release has notes saying what changed, for a user of the project: GitHub
+  release on the tag, matching `CHANGELOG.md` where there is one. A tag without
+  notes is an unfinished release.
+- Project differs from my standards (branches, versions, CI names, stack, tooling,
+  layout)? List the differences and ask whether to standardize. Never convert it
+  unasked, never pass over it in silence. Ask once, all together; "no" stays no
+  (record it in the project's docs).
 - Never amend, force-push, skip hooks, or commit to a protected branch unless asked.
 - Never discard or revert work the user did not ask to discard.
 - Warn before anything destructive, hard to reverse, or visible to other people.

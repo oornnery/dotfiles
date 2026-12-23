@@ -41,6 +41,8 @@ skill); an idea that is only a `TODO.md` stays that.
 - Versions start at `0.0.1`. Every release is the next patch (`0.0.2`, `0.0.3`),
   tagged `vX.Y.Z`: features, redesigns and large batches too. Next minor
   (`0.1.0`) only when I ask for it; never decide it yourself.
+- A release is tag plus notes (GitHub release, `CHANGELOG.md` where there is one):
+  what changed, what breaks, what to do on upgrade.
 - Branches: `master` and `dev`. Work lands on `dev`; `master` gets it by PR.
 - New repo starts private; I usually ask you to create it. Protect `master`:
   PR required, no force-push, checks green where there is CI.
@@ -101,6 +103,20 @@ Docker: Dockerfiles in `docker/`; `compose.yml`, `.dockerignore` and the Docker
 - Becomes Python when it needs real data structures, error handling beyond exit
   codes, or tests. Then it is a program, not a script that shells out.
 - taskipy still names a Python project's tasks; a task may call a script.
+
+## Fewer approval prompts
+
+- Write and edit files with the edit tools, not `python3`, heredocs or `sed -i`.
+- One plain command per call: no leading `cd`, no script with loops or functions
+  when single commands do.
+  `set -euo pipefail` is for script files, not for commands typed in a session.
+- Prefer what the settings already allow.
+- `rm -rf` is denied. Temporary work goes in a new folder (`mktemp -d`), not in an
+  old one cleaned first.
+- `git push` alone in its call, always: `git add` + `git commit` in one call, the
+  push in the next, `gh pr create` in another. A combined block is wrong even when
+  it would be approved.
+- Never wrap a command to get past a permission rule.
 
 ## Python tooling
 
